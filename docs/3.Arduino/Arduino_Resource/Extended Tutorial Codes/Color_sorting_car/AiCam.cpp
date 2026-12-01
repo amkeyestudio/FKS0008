@@ -1,27 +1,27 @@
 #include "AiCam.h"
 
-// ---------- 构造函数 ----------
+// ---------- Constructors ----------
 AiCam::AiCam() : AiCam(DEFAULT_ESP_RX, DEFAULT_ESP_TX) {}
 
 AiCam::AiCam(uint8_t rxPin, uint8_t txPin) :
   _rxPin(rxPin),
   _txPin(txPin)
   #ifdef ARDUINO_AVR_UNO
-    , _espSerial(rxPin, txPin)   // SoftwareSerial 需要在此构造
+    , _espSerial(rxPin, txPin)   // SoftwareSerial must be constructed here
   #endif
 {
   #ifdef ESP32
-    _espSerial = &Serial2;       // 指向 ESP32 硬件串口 2
+    _espSerial = &Serial2;       // Point to ESP32 hardware serial port 2
   #endif
 }
 
-// ---------- 初始化 ----------
+// ---------- Initialisation ----------
 void AiCam::begin() {
-  // USB 监视串口
+  // USB monitor serial port
   // Serial.begin(USB_BAUD);
   // delay(200);
 
-  // 启动 ESP 串口
+  // Start the ESP serial port
   #ifdef ESP32
     _espSerial->begin(ESP_BAUD, SERIAL_8N1, _rxPin, _txPin);
   #elif defined(ARDUINO_AVR_UNO)
@@ -36,14 +36,14 @@ void AiCam::begin() {
   Serial.print(F("TX pin = "));
   Serial.println(_txPin);
 
-  // 上电查询主机状态（可选）
+  // Query the host status at power-on (optional)
   sendToEsp(F("GET:MODE"));
   delay(50);
   sendToEsp(F("GET:OUTPUT"));
   delay(50);
 }
 
-// ---------- 发送命令 ----------
+// ---------- Send a command ----------
 void AiCam::sendToEsp(const String &cmd) {
   if (cmd.length() == 0) return;
   #ifdef ESP32
@@ -57,7 +57,7 @@ void AiCam::sendToEsp(const String &cmd) {
   Serial.println(cmd);
 }
 
-// ---------- USB 命令处理 ----------
+// ---------- USB command handling ----------
 void AiCam::setAiCamMode(String cmd) {
   cmd.trim();
   if (cmd.length() == 0) return;
@@ -80,7 +80,7 @@ void AiCam::setAiCamMode(String cmd) {
   }
 }
 
-// ---------- 解析响应 ----------
+// ---------- Parse the response ----------
 bool AiCam::parseEspResponse(const String &strData, String &mode, String &data) {
   int firstColon = strData.indexOf(':');
   int secondColon = strData.indexOf(':', firstColon + 1);
@@ -92,7 +92,7 @@ bool AiCam::parseEspResponse(const String &strData, String &mode, String &data) 
   return false;
 }
 
-// ---------- 更新数据缓存 ----------
+// ---------- Update the cached values ----------
 void AiCam::updateEspData(const String &mode, const String &data) {
   if (mode.equalsIgnoreCase("FACE")) {
     int comma = data.indexOf(',');
@@ -121,7 +121,7 @@ void AiCam::updateEspData(const String &mode, const String &data) {
             _data.lineAngle  = data.substring(firstComma + 1, secondComma).toInt();
             _data.lineValid  = data.substring(secondComma + 1).toInt();
         } else {
-            // 如果只有两个字段，可以按需处理，或打印错误
+            // With only two fields, handle as needed or print an error
             Serial.println(F("LINE data missing third field"));
         }
     }
@@ -131,7 +131,7 @@ void AiCam::updateEspData(const String &mode, const String &data) {
   }
 }
 
-// ---------- 读取 ESP 串口 ----------
+// ---------- Read the ESP serial port ----------
 void AiCam::readEspSerial() {
   #ifdef ESP32
     while (_espSerial->available()) {
@@ -154,7 +154,7 @@ void AiCam::readEspSerial() {
     }
 }
 
-// ---------- 读取 USB 串口 ----------
+// ---------- Read the USB serial port ----------
 void AiCam::readUsbSerial() {
   while (Serial.available()) {
     char c = (char)Serial.read();
@@ -169,7 +169,7 @@ void AiCam::readUsbSerial() {
   }
 }
 
-// ---------- Getter 实现 ----------
+// ---------- Getter implementations ----------
 int AiCam::getFaceX()     { return _data.faceX; }
 int AiCam::getFaceY()     { return _data.faceY; }
 String AiCam::getColor()  { return _data.color; }

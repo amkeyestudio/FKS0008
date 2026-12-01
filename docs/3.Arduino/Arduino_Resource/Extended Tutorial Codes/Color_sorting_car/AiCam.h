@@ -3,14 +3,14 @@
 
 #include <Arduino.h>
 
-// ---------- 平台类型别名 ----------
+// ---------- Platform type aliases ----------
 #ifdef ESP32
-  // ESP32 用硬件串口指针
+  // ESP32 uses a hardware serial pointer
   #define AiCamSerial HardwareSerial*
   #define DEFAULT_ESP_RX 16
   #define DEFAULT_ESP_TX 17
 #elif defined(ARDUINO_AVR_UNO)
-  // Uno 用软件串口对象
+  // Uno uses a software serial object
   #include <SoftwareSerial.h>
   #define AiCamSerial SoftwareSerial
   #define DEFAULT_ESP_RX 2
@@ -19,7 +19,7 @@
   #error "Unsupported board. Only ESP32 and Arduino Uno are supported."
 #endif
 
-// ---------- 默认波特率（仍允许用户覆盖） ----------
+// ---------- Default baud rate (can still be overridden) ----------
 // #ifndef USB_BAUD
 //   #define USB_BAUD 115200
 // #endif
@@ -27,7 +27,7 @@
   #define ESP_BAUD 9600
 #endif
 
-// ---------- 数据存储结构 ----------
+// ---------- Data structures ----------
 struct EspData {
   int faceX = 0;
   int faceY = 0;
@@ -49,24 +49,24 @@ struct EspData {
 
 class AiCam {
 public:
-  // 构造函数
-  AiCam();                                 // 使用默认引脚
-  AiCam(uint8_t rxPin, uint8_t txPin);    // 自定义引脚
+  // Constructors
+  AiCam();                                 // Use the default pins
+  AiCam(uint8_t rxPin, uint8_t txPin);    // Use custom pins
 
-  // 初始化（必须在 setup() 中调用）
+  // Initialise (must be called in setup())
   void begin();
 
-  // 发送命令
+  // Send a command
   void sendToEsp(const String &cmd);
 
-  // 设置AI Cam 功能模式
+  // Select the AiCam detection mode
   void setAiCamMode(String cmd);
 
-  // 处理串口数据（需在 loop 中反复调用）
+  // Process serial data (call repeatedly in loop())
   void readEspSerial();
   void readUsbSerial();
 
-  // 数据访问
+  // Data access
   int getFaceX();
   int getFaceY();
   String getColor();
@@ -80,15 +80,15 @@ public:
 private:
   uint8_t _rxPin, _txPin;
 
-  // 统一的串口成员（类型根据平台不同）
+  // Common serial member (type depends on the platform)
   AiCamSerial _espSerial;
 
-  // 内部数据
+  // Internal data
   EspData _data;
-  String _espLine;   // 接收缓冲区
-  String _usbLine;   // USB 命令缓冲区
+  String _espLine;   // Receive buffer
+  String _usbLine;   // USB command buffer
 
-  // 内部辅助函数
+  // Internal helper functions
   bool parseEspResponse(const String &strData, String &mode, String &data);
   void updateEspData(const String &mode, const String &data);
 };

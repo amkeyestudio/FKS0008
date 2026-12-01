@@ -3,7 +3,7 @@ import time
 
 class AiCam:
 
-    # AI模式
+    # AI detection modes
     FACE = 0
     COLOR = 1
     QR = 2
@@ -13,7 +13,7 @@ class AiCam:
     def __init__(self):
         self.uart = None
 
-        # 数据缓存
+        # Cached result values
         self.faceXValue = 0
         self.faceYValue = 0
         self.faceValid = False
@@ -27,16 +27,16 @@ class AiCam:
         self.lineValidValue = 0
 
     # =====================
-    # 初始化串口（传入引脚编号或 Pin 对象，波特率）
+    # Initialise the UART (accepts pin numbers or Pin objects, plus baud rate)
     # =====================
     def begin(self, tx, rx, baud):
-        # 如果传入的是数字，转为 Pin 对象
+        # Convert plain pin numbers into Pin objects
         if isinstance(tx, int):
             tx = Pin(tx, Pin.OUT)
         if isinstance(rx, int):
             rx = Pin(rx, Pin.IN)
 
-        # ESP32 常用 UART2（或 UART1），这里以 2 为例，可根据实际修改
+        # ESP32 usually uses UART2 (or UART1); change the id here if needed
         self.uart = UART(2, baudrate=baud, tx=tx, rx=rx, timeout=0)
         time.sleep_ms(200)
         
@@ -45,7 +45,7 @@ class AiCam:
             self.uart.read()
 
     # =====================
-    # 读取数据
+    # Read incoming data
     # =====================
     def readData(self):
         if self.uart is None:
@@ -60,7 +60,7 @@ class AiCam:
                     pass
 
     # =====================
-    # 数据解析
+    # Parse one received line
     # =====================
     def parseLine(self, line):
         if len(line) == 0:
@@ -69,7 +69,7 @@ class AiCam:
         if len(parts) < 3:
             return
         mode = parts[1]
-        # 防止二维码中出现冒号
+        # Rejoin the tail so colons inside a QR code are preserved
         data = ":".join(parts[2:])
 
         if mode == "FACE":
@@ -101,7 +101,7 @@ class AiCam:
                 self.lineValidValue = int(lineVal[2])                    
 
     # =====================
-    # 设置模式
+    # Select a detection mode
     # =====================
     def setMode(self, mode):
         if self.uart is None:
@@ -124,7 +124,7 @@ class AiCam:
             time.sleep_ms(50)
 
     # =====================
-    # 人脸接口
+    # Face detection getters
     # =====================
     def faceDetected(self):
         return self.faceValid
@@ -136,24 +136,24 @@ class AiCam:
         return self.faceYValue
 
     # =====================
-    # 颜色接口
+    # Colour detection getter
     # =====================
     def color(self):
         return self.colorValue
 
     # =====================
-    # 二维码接口
+    # QR code getter
     # =====================
     def qr(self):
         return self.qrValue
 
     # =====================
-    # 卡片接口
+    # Card detection getter
     # =====================
     def card(self):
         return self.cardValue
     # =====================
-    # 线识别接口
+    # Line detection getters
     # =====================
     def lineOffset(self):
         return self.lineOffsetValue

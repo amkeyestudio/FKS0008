@@ -5,18 +5,17 @@ import network
 import socket           
 # Import time module to pause the program (delay)
 import time             
-# Import the car control class and web page code from our own ESP32S3_4WD_Car file
-from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD, INDEX_HTML
-#from webpage import INDEX_HTML               # Import webpage content from webpage.py (this line is commented out and not currently used)
+# Import the car control class and the INDEX_HTML web page from our soccer-specific library
+from ESP32S3_4WD_Car_Football import Keyes_ESP32S3_4WD, INDEX_HTML
 
 # Create a "car" object, equivalent to naming the car "car", so you can control it using car later
 car = Keyes_ESP32S3_4WD()
 
 # ==================== WiFi Configuration ====================
 # Please modify "your_SSID" to your Wi-Fi name (be sure to keep the English double quotes)
-SSID = "your_SSID"         
+SSID = "your_SSID"
 # Please modify "your_PASSWORD" to your Wi-Fi password (be sure to keep the English double quotes)
-PASSWORD = "your_PASSWORD"   
+PASSWORD = "your_PASSWORD"
 
 # ==================== Motor Pin Definitions ====================
 # Define the interface number connected to the left wheel direction control as 40

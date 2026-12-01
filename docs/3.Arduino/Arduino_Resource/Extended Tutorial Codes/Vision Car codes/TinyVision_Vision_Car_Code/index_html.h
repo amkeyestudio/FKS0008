@@ -1,6 +1,6 @@
 // =====================================================
 // index_html.h
-// ESP32-S3 智能小车 网页界面
+// ESP32-S3 smart car web interface
 // =====================================================
 
 #ifndef INDEX_HTML_H
@@ -131,36 +131,36 @@ body {
 
 <div class="title">Smart Car</div>
 
-<!-- 视频 -->
+<!-- Video -->
 <div class="video-container">
   <img id="cameraStream" src="/stream" alt="Camera video">
 </div>
 
-<!-- 状态 -->
+<!-- Status -->
 <div class="status">Current Status:<span id="statusText">Stop</span></div>
 
-<!-- 九宫格控制 -->
+<!-- 3x3 control pad -->
 <div class="control-panel">
 <div class="control-grid">
 
-  <!-- 功能1 -->
+  <!-- Function 1 -->
   <button class="control-btn extension" onclick="sendCommand('1')">
     <div class="button-text"><span>A</span><span class="button-small">A</span></div>
   </button>
 
-  <!-- 前进 -->
+  <!-- Forward -->
   <button class="control-btn direction"
     onpointerdown="startMove(event,'F')"
     onpointerup="stopMove(event)"
     onpointercancel="stopMove(event)"
     onpointerleave="stopMove(event)">&#8593;</button>
 
-  <!-- 功能2 -->
+  <!-- Function 2 -->
   <button class="control-btn extension" onclick="sendCommand('2')">
     <div class="button-text"><span>a</span><span class="button-small">a</span></div>
   </button>
 
-  <!-- 左转 -->
+  <!-- Turn left -->
   <button class="control-btn direction"
     onpointerdown="startMove(event,'L')"
     onpointerup="stopMove(event)"
@@ -170,26 +170,26 @@ body {
   <!-- STOP -->
   <button class="control-btn stop" onclick="sendCommand('S')">STOP</button>
 
-  <!-- 右转 -->
+  <!-- Turn right -->
   <button class="control-btn direction"
     onpointerdown="startMove(event,'R')"
     onpointerup="stopMove(event)"
     onpointercancel="stopMove(event)"
     onpointerleave="stopMove(event)">&#8594;</button>
 
-  <!-- 舵机开 -->
+  <!-- Servo open -->
   <button class="control-btn servo" onclick="sendCommand('O')">
     <div class="button-text"><span>Open</span><span class="button-small">OPEN</span></div>
   </button>
 
-  <!-- 后退 -->
+  <!-- Backward -->
   <button class="control-btn direction"
     onpointerdown="startMove(event,'B')"
     onpointerup="stopMove(event)"
     onpointercancel="stopMove(event)"
     onpointerleave="stopMove(event)">&#8595;</button>
 
-  <!-- 舵机关 -->
+  <!-- Servo close -->
   <button class="control-btn servo" onclick="sendCommand('C')">
     <div class="button-text"><span>Close</span><span class="button-small">CLOSE</span></div>
   </button>
@@ -200,7 +200,7 @@ body {
 <script>
 let currentMove = null;
 
-// 命令 → 状态文字 映射表
+// Command -> status text mapping
 const STATUS_MAP = {
   F: "F",  B: "B",
   L: "L",     R: "R",
@@ -209,7 +209,7 @@ const STATUS_MAP = {
   1: "A", 2: "a"
 };
 
-// 键盘 → 命令 映射表
+// Keyboard key -> command mapping
 const KEY_MAP = {
   ArrowUp: "F",  ArrowDown: "B",
   ArrowLeft: "L",   ArrowRight: "R"
@@ -247,7 +247,7 @@ function stopMove(event) {
   }
 }
 
-// 键盘按下
+// Key pressed
 document.addEventListener("keydown", function(event) {
   if (event.repeat) return;
 
@@ -265,7 +265,7 @@ document.addEventListener("keydown", function(event) {
   }
 });
 
-// 键盘松开
+// Key released
 document.addEventListener("keyup", function(event) {
   if (KEY_MAP[event.key]) {
     event.preventDefault();
@@ -273,7 +273,7 @@ document.addEventListener("keyup", function(event) {
   }
 });
 
-// 失去焦点自动停止（切窗口 / 手机切后台）
+// Auto-stop when focus is lost (window switch / phone background)
 window.addEventListener("blur", () => stopMove(null));
 </script>
 

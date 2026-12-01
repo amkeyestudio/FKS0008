@@ -42,17 +42,17 @@ We have 5 such "eyes" arranged in a row. The middle eye is the most important be
 The ESP32S3 Pro development board is our commander. It checks the sensor status hundreds of times per second. Its thinking logic is very simple, just like keeping your balance when riding a bicycle:
 
 *   **Situation A**: The middle sensor sees the black line -> **Go straight** (Great, the direction is correct!)
-*   **Situation B**: The left sensor sees the black line -> **Turn right** (Oops, the car is leaning left, need to correct to the right)
-*   **Situation C**: The right sensor sees the black line -> **Turn left** (Oops, the car is leaning right, need to correct to the left)
+*   **Situation B**: The left sensor sees the black line -> **Turn left** (The line has slipped to the left of the car, steer back onto it)
+*   **Situation C**: The right sensor sees the black line -> **Turn right** (The line has slipped to the right of the car, steer back onto it)
 
 This is called "feedback control". We don't need complex mathematical formulas, just simple "if... then..." logic.
 
 ### 3.9.4.3 How Do Motors Cooperate to Turn?
 
-To make the car turn, we don't need to turn the front wheels like a car. We rely on "differential steering":
+To make the car turn, we don't need to turn the front wheels like a car. We rely on "differential steering": both wheels drive, and the turn comes purely from a speed difference between the two sides. Three levels are used, applied as the drift gets worse:
 
-*   **Turn Left**: The left motor stops or rotates slowly, while the right motor rotates quickly.
-*   **Turn Right**: The right motor stops or rotates slowly, while the left motor rotates quickly.
+*   **Turn Left**: The left wheel runs slower than the right, stops completely, or reverses — depending on how far the car has drifted from the line. In the sharpest case the two wheels turn in opposite directions and the car spins left around its own centre.
+*   **Turn Right**: The mirror image — the right wheel slows, stops, or reverses while the left wheel keeps driving.
 
 ## 3.9.5 Wiring Instructions
 
@@ -76,152 +76,167 @@ Wiring is the most critical step in the smart car experiment. Because there are 
 
 ## 3.9.6 Sample Code
 
-This code makes the smart car continuously read the status of the 5 sensors. If the middle sensor detects a black line, the car moves forward; if the left side detects it, the car turns right to correct; if the right side detects it, the car turns left to correct.
+This code makes the smart car read all five probes in a single I2C transaction, pack them into a five-bit state code, and answer with one of three levels of correction — a gentle veer, a pivot on one wheel, or a spin in place. When the line disappears completely, the car remembers which side it last saw and spins back to look for it.
 
 ```cpp
 #include <Wire.h>
 #include <PCF8574.h>
 
-// Initialize the I2C expansion board, address is typically 0x20
 PCF8574 pcf8574(0x20);
 
 // ==================== Line Tracking Sensor Pin Definitions ====================
-// Note: The sensor outputs a low level (0) when detecting a black line, and a high level (1) when detecting a white line
-#define OUTA P4  // Probe A (far left)
-#define OUTB P0  // Probe B (left)
-#define OUTC P1  // Probe C (middle)
-#define OUTD P2  // Probe D (right)
-#define OUTE P3  // Probe E (far right)
+#define OUTA P4  // Far Left
+#define OUTB P0  // Left
+#define OUTC P1  // Middle
+#define OUTD P2  // Right
+#define OUTE P3  // Far Right
 
 // ==================== Motor Pin Definitions ====================
-#define MOTOR_AIN 40  // Channel A direction control (left wheel)
-#define MOTOR_AEN 41  // Channel A PWM control (left wheel)
-#define MOTOR_BIN 38  // Channel B direction control (right wheel)
-#define MOTOR_BEN 21  // Channel B PWM control (right wheel)
+#define MOTOR_AIN 40  // Left Motor Direction
+#define MOTOR_AEN 41  // Left Motor PWM
+#define MOTOR_BIN 38  // Right Motor Direction
+#define MOTOR_BEN 21  // Right Motor PWM
 
-// ==================== Speed Parameter Definitions ====================
-#define BASE_SPEED 220  // Base driving speed
-#define TURN_SPEED 220  // Speed when turning
+// ==================== Speed Parameters (Fine-tune based on surface) ====================
+#define BASE_SPEED 190  // Base speed for straight line (220 is slightly fast; 180-200 recommended for tuning)
+#define SPIN_SPEED 210  // Pivot-turn speed for sharp turns
 
-// ===================================================
+// Tracks previous deviation direction: 0-Straight, 1-Veering left (turn left), 2-Veering right (turn right)
+uint8_t lastDir = 0;
 
-// Set PWM speeds for left and right motors (0-255)
-void setMotor(int leftSpeed, int rightSpeed) {
-  ledcWrite(MOTOR_AEN, leftSpeed);  // Write PWM value for left wheel
-  ledcWrite(MOTOR_BEN, rightSpeed); // Write PWM value for right wheel
-}
+// Unified motor control function: supports positive/negative speeds (positive for forward, negative for reverse)
+// Automatically handles direction pins and clamping
+void driveMotors(int leftSpeed, int rightSpeed) {
+  leftSpeed = constrain(leftSpeed, -255, 255);
+  rightSpeed = constrain(rightSpeed, -255, 255);
 
-// Move Forward
-void forward(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, HIGH); // Left wheel forward
-  digitalWrite(MOTOR_BIN, HIGH); // Right wheel forward
-  setMotor(leftSpeed, rightSpeed);
-}
+  if (leftSpeed >= 0) {
+    digitalWrite(MOTOR_AIN, HIGH);
+    ledcWrite(MOTOR_AEN, leftSpeed);
+  } else {
+    digitalWrite(MOTOR_AIN, LOW);
+    ledcWrite(MOTOR_AEN, -leftSpeed);
+  }
 
-// Turn Left (Left wheel reverses, right wheel moves forward: spins left in place)
-void left(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, LOW);  // Left wheel reverses
-  digitalWrite(MOTOR_BIN, HIGH); // Right wheel forward
-  setMotor(leftSpeed, rightSpeed);
-}
-
-// Turn Right (Left wheel moves forward, right wheel reverses: spins right in place)
-void right(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, HIGH); // Left wheel forward
-  digitalWrite(MOTOR_BIN, LOW);  // Right wheel reverses
-  setMotor(leftSpeed, rightSpeed);
-}
-
-// Stop motors
-void stopMotor() {
-  setMotor(0, 0); // Set speed to 0
+  if (rightSpeed >= 0) {
+    digitalWrite(MOTOR_BIN, HIGH);
+    ledcWrite(MOTOR_BEN, rightSpeed);
+  } else {
+    digitalWrite(MOTOR_BIN, LOW);
+    ledcWrite(MOTOR_BEN, -rightSpeed);
+  }
 }
 
 void setup() {
-  // Initialize serial communication, set baud rate to 115200
   Serial.begin(115200);
+  
+  // Set I2C clock frequency to 400kHz (Fast Mode) to significantly improve sensor read speed
+  Wire.begin();
+  Wire.setClock(400000);
 
-  // Set motor control pins as output mode
   pinMode(MOTOR_AIN, OUTPUT);
   pinMode(MOTOR_BIN, OUTPUT);
   pinMode(MOTOR_AEN, OUTPUT);
   pinMode(MOTOR_BEN, OUTPUT);
 
-  // Configure PWM channels (ESP32 Arduino Core 3.x syntax)
-  // Parameters: pin, frequency (1000Hz), resolution (8-bit, i.e., 0-255)
   ledcAttach(MOTOR_AEN, 1000, 8);
   ledcAttach(MOTOR_BEN, 1000, 8);
 
-  // Initialize I2C expansion board
   pcf8574.begin();
-  
-  // Set line tracking sensor pins as input mode
   pcf8574.pinMode(OUTA, INPUT);
   pcf8574.pinMode(OUTB, INPUT);
   pcf8574.pinMode(OUTC, INPUT);
   pcf8574.pinMode(OUTD, INPUT);
   pcf8574.pinMode(OUTE, INPUT);
 
-  // Stop motors in initial state
-  stopMotor();
-
+  driveMotors(0, 0);
   Serial.println("Line Tracking Start");
 }
 
 void loop() {
-  // Read sensor states and invert them
-  // Because the sensor outputs 0 when detecting a black line, inverting makes 1 represent a black line and 0 represent a white line, which is more intuitive
-  int A = !pcf8574.digitalRead(OUTA);
-  int B = !pcf8574.digitalRead(OUTB);
-  int C = !pcf8574.digitalRead(OUTC);
-  int D = !pcf8574.digitalRead(OUTD);
-  int E = !pcf8574.digitalRead(OUTE);
+  // Read all PCF8574 pins in a single call to avoid the latency of 5 separate I2C transactions
+  PCF8574::DigitalInput val = pcf8574.digitalReadAll();
+  
+  int A = !val.p4; // OUTA
+  int B = !val.p0; // OUTB
+  int C = !val.p1; // OUTC
+  int D = !val.p2; // OUTD
+  int E = !val.p3; // OUTE
 
-  // Print sensor states to the Serial Monitor
-  Serial.print("ABCDE: ");
-  Serial.print(A);
-  Serial.print(B);
-  Serial.print(C);
-  Serial.print(D);
-  Serial.println(E);
+  // Pack into a 5-bit status code (ABCDE)
+  uint8_t state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E;
 
-  // Generate a 5-bit status code, packing the states of the 5 sensors into a single byte
-  uint8_t state = 0;
-  state |= (A << 4); // Shift A to the highest bit
-  state |= (B << 3);
-  state |= (C << 2);
-  state |= (D << 1);
-  state |= (E << 0); // Shift E to the lowest bit
-
-  // Execute corresponding actions based on the status code
   switch (state) {
-    case 0b01110: // Middle 3 sensors detect the black line, drive straight normally
-      forward(BASE_SPEED, BASE_SPEED);
+    // -------------------- 1. Centered / Straight Ahead --------------------
+    case 0b00100: // Only center sensor on the line
+    case 0b01110: // Middle 3 sensors on the line (wide line or approaching intersection)
+    case 0b11111: // All sensors active (intersection or finish line, maintain straight momentum)
+      driveMotors(BASE_SPEED, BASE_SPEED);
+      lastDir = 0;
       break;
 
-    case 0b11100: // Left sensors detect the black line, meaning the car is drifting left and needs to turn right
-    case 0b11000:
-    case 0b10000:
-      right(BASE_SPEED, TURN_SPEED);
+    // -------------------- 2. Minor Left Correction (Line is slightly to the left) --------------------
+    case 0b01100: // Sensors B and C active
+      driveMotors(BASE_SPEED * 0.5, BASE_SPEED); // Reduce left wheel speed by 50%, right wheel full speed for a smooth left turn
+      lastDir = 1;
       break;
 
-    case 0b00111: // Right sensors detect the black line, meaning the car is drifting right and needs to turn left
-    case 0b00011:
-    case 0b00001:
-      left(BASE_SPEED, TURN_SPEED);
-      break;
-      
-    case 0b00000: // All sensors fail to detect the black line, meaning the car has strayed off the track, stop
-      stopMotor();
+    // -------------------- 3. Moderate Left Correction --------------------
+    case 0b01000: // Only sensor B active
+    case 0b11100: // Sensors A, B, and C active (entry to a 90-degree left turn)
+      driveMotors(0, BASE_SPEED); // Stop left wheel, run right wheel at full speed
+      lastDir = 1;
       break;
 
-    default: // Other complex states, drive straight at low speed to attempt correction
-      forward(150, 150);
+    // -------------------- 4. Extreme Left Correction (Sharp turn, spin in place) --------------------
+    case 0b11000: // Sensors A and B active
+    case 0b10000: // Only outermost left sensor A active
+      driveMotors(-SPIN_SPEED, SPIN_SPEED); // Reverse left wheel, drive right wheel forward to recover aggressively
+      lastDir = 1;
+      break;
+
+    // -------------------- 5. Minor Right Correction (Line is slightly to the right) --------------------
+    case 0b00110: // Sensors C and D active
+      driveMotors(BASE_SPEED, BASE_SPEED * 0.5); // Left wheel full speed, reduce right wheel speed by 50% for a smooth right turn
+      lastDir = 2;
+      break;
+
+    // -------------------- 6. Moderate Right Correction --------------------
+    case 0b00010: // Only sensor D active
+    case 0b00111: // Sensors C, D, and E active (entry to a 90-degree right turn)
+      driveMotors(BASE_SPEED, 0); // Left wheel full speed, stop right wheel
+      lastDir = 2;
+      break;
+
+    // -------------------- 7. Extreme Right Correction (Sharp turn, spin in place) --------------------
+    case 0b00011: // Sensors D and E active
+    case 0b00001: // Only outermost right sensor E active
+      driveMotors(SPIN_SPEED, -SPIN_SPEED); // Drive left wheel forward, reverse right wheel to recover aggressively
+      lastDir = 2;
+      break;
+
+    // -------------------- 8. Lost Line Detection (Memory-based recovery) --------------------
+    case 0b00000:
+      if (lastDir == 1) {
+        // Line was on the left before losing track; continue spinning left to search
+        driveMotors(-SPIN_SPEED, SPIN_SPEED);
+      } else if (lastDir == 2) {
+        // Line was on the right before losing track; continue spinning right to search
+        driveMotors(SPIN_SPEED, -SPIN_SPEED);
+      } else {
+        // Line lost while moving straight; stop motors
+        driveMotors(0, 0);
+      }
+      break;
+
+    // -------------------- 9. Other Rare / Noise States --------------------
+    default:
+      // Maintain previous momentum; avoid interrupting steering actions with a generic forward command
       break;
   }
-  
-  // Delay 20 milliseconds to control the loop frequency and prevent oscillation caused by overly rapid reactions
-  delay(20);
+
+  // Keep a minimal delay (2ms) and omit Serial.print in the main loop to boost sampling rate by over 10x
+  delay(2);
 }
 ```
 
@@ -230,21 +245,50 @@ void loop() {
 Let's break down this code to see how it commands the car.
 
 **1. Defining Pins and Variables**
-At the beginning of the code, we include the `Wire.h` and `PCF8574.h` libraries because the 5-channel line-following sensor is connected to the PCF8574 I/O expansion board via the I2C protocol, which saves precious GPIO pins on the ESP32S3. Next, we use `#define` to specify the sensor probes (OUTA~OUTE) and motor control pins (AIN, AEN, BIN, BEN). For easy subsequent adjustments, we extract the driving speeds into macros `BASE_SPEED` and `TURN_SPEED`.
+At the beginning of the code, we include the `Wire.h` and `PCF8574.h` libraries because the 5-channel line-following sensor is connected to the PCF8574 I/O expansion board via the I2C protocol, which saves precious GPIO pins on the ESP32S3. Next, we use `#define` to specify the sensor probes (OUTA~OUTE) and motor control pins (AIN, AEN, BIN, BEN). Two speed constants stay at the top so they are easy to tune: `BASE_SPEED` (190) for straight running and `SPIN_SPEED` (210) for pivot turns. One extra variable, `lastDir`, remembers which side the line was last seen on — it is only used when the line disappears.
 
-**2. Reading Sensors**
-In the `loop()` function, we use `pcf8574.digitalRead()` to read the voltage level state of each probe. There is a key detail here: the infrared sensor outputs a low level (0) when it detects a black line, and a high level (1) when it detects a white line. To make the code logic more intuitive (1 means a black line is present, 0 means no black line), we use the logical NOT operator `!` for inversion after reading. Subsequently, through the shift operation `<<` and bitwise OR operation `|`, 5 independent states are combined into a 5-bit binary state code `state`.
+**2. One Read Instead of Five**
+A simpler approach is to call `digitalRead()` five times, which means five separate I2C transactions every loop. This version reads the whole expander in one shot:
 
-**3. Core Logic Judgment**
-The core of the code is a `switch-case` structure that determines the car's actions based on the state code `state` generated in the previous step.
+```cpp
+PCF8574::DigitalInput val = pcf8574.digitalReadAll();
+int A = !val.p4;  // OUTA
+int B = !val.p0;  // OUTB
+int C = !val.p1;  // OUTC
+int D = !val.p2;  // OUTD
+int E = !val.p3;  // OUTE
+```
 
-*   When the state is `0b01110`, it means the middle probe C as well as the surrounding probes B and D have detected the black line, indicating that the car is traveling in the center of the track. At this time, `forward()` is called to move straight.
-*   When the state is `0b11100` or similar situations where the left probes detect the black line, it means the car is leaning to the left overall. At this time, `right()` is called to make a right correction.
-*   When the state is `0b00111` or similar situations where the right probes detect the black line, it means the car is leaning to the right overall. At this time, `left()` is called to make a left correction.
-*   When the state is `0b00000`, it means none of the probes can see the black line, and the car has gone off track. At this time, `stopMotor()` is called for an emergency stop.
+`setup()` also asks for a faster bus with `Wire.setClock(400000)`. The bigger win, though, is reading the whole expander in a single transaction instead of five separate ones — and that matters, because the car keeps moving while it reads.
 
-**4. Motor Control Functions**
-We have encapsulated four functions: `forward()`, `left()`, `right()`, and `stopMotor()`. Taking `left()` as an example, to spin the car left in place we drive the two sides in opposite directions: the left wheel direction pin `MOTOR_AIN` is set to `LOW` (reverse) while the right wheel direction pin `MOTOR_BIN` is set to `HIGH` (forward), and the same PWM value is written to both speed pins `MOTOR_AEN` and `MOTOR_BEN` through `setMotor()`. Because the two sides run at equal speed in opposite directions, the car rotates around its own center instead of driving forward.
+The infrared probe outputs a low level (0) on black and a high level (1) on white, so the logical NOT operator `!` is applied to make 1 mean "black line detected". The five results are then packed into one number with `(A << 4) | (B << 3) | (C << 2) | (D << 1) | E`, giving a state code somewhere between `0b00000` and `0b11111`.
+
+**3. Three Levels of Correction**
+The `switch-case` answers with a correction proportional to how far the line has drifted, instead of the single "turn left / turn right" reaction of the simpler version. Each command is a pair `(left, right)`:
+
+| State | Line position | Command | What the car does |
+| :---- | :------------ | :------ | :---------------- |
+| `00100` `01110` `11111` | Centred or crossing | `BASE_SPEED, BASE_SPEED` | Straight ahead |
+| `01100` | Slightly left | `BASE_SPEED/2, BASE_SPEED` | Gentle left veer |
+| `01000` `11100` | More left | `0, BASE_SPEED` | Pivot on the right wheel |
+| `11000` `10000` | Far left | `−SPIN_SPEED, SPIN_SPEED` | Spin left in place |
+| `00110` | Slightly right | `BASE_SPEED, BASE_SPEED/2` | Gentle right veer |
+| `00010` `00111` | More right | `BASE_SPEED, 0` | Pivot on the left wheel |
+| `00011` `00001` | Far right | `SPIN_SPEED, −SPIN_SPEED` | Spin right in place |
+| `00000` | Line lost | depends on `lastDir` | Spin back towards the last seen side |
+| any other | Noise / ambiguous | none | Keeps the previous command |
+
+
+**4. Recovering a Lost Line**
+When all five probes read white (`0b00000`), the car does not simply stop. It looks at `lastDir`: if the line was last seen on the left, it spins left; if on the right, it spins right; if it was tracking straight when the line vanished, it stops. This "remember the last direction" trick is enough to survive gaps in the tape and sharp corners.
+
+**5. One Motor Function Instead of Four**
+Instead of `forward()`, `left()`, `right()` and `stopMotor()`, this version has a single `driveMotors(leftSpeed, rightSpeed)` that accepts signed values from −255 to +255:
+
+*   a **positive** value sets the direction pin `HIGH` and writes the value as PWM;
+*   a **negative** value sets the direction pin `LOW` and writes the absolute value as PWM.
+
+So `driveMotors(190, 190)` is straight forward, `driveMotors(0, 190)` pivots left around the stopped wheel, and `driveMotors(-210, 210)` spins left in place. One function expresses every motion the car can make, and `constrain()` guarantees the values never leave the 0–255 PWM range.
 
 ## 3.9.8 Experimental Phenomena
 
@@ -253,25 +297,26 @@ When you upload the code to the ESP32S3 Pro development board and place the car 
 1.  **Initial State**: The car should remain stationary, or the motors should have a slight holding force.
 2.  **Placed on the Line**: When you align the middle sensor of the car with the black line, the car should start **moving straight forward**.
 3.  **Deviation Correction**:
-    *   If you intentionally push the car a little to the right so that the black line appears under the left sensor, the car should immediately **turn right** to try to find the black line back.
-    *   Conversely, if the black line appears on the right, the car will **turn left**.
+    *   If you push the car slightly to the left, the black line ends up under the right-hand probes and the car immediately **steers right** to find it again.
+    *   Conversely, push the car to the right and the line appears under the left-hand probes, so the car **steers left**.
+    *   A small deviation only slows one wheel down; a large one makes the car spin in place. That difference is easy to see if you push gently first and then shove.
 4.  **Success Indicator**: The car can continuously drive along the curved black tape track without running off the track. Even if the track has a slight curve, it can automatically adjust its direction.
 
-Open the Serial Monitor (baud rate 115200), and you will see a string of numbers jumping, such as `01110`, which means the middle sensor has detected the black line. When the car turns, you will see the position of `1` shift to the left or right.
 
 ## 3.9.9 Common Issues
 
 **Issue: The car keeps spinning in place and doesn't move forward**
 
-*   **Cause**: The wiring of the left and right motors might be reversed, or the left/right logic in the code is reversed. For example, the code says "turn left", but actually the left wheel turns and the right wheel doesn't, resulting in a right turn.
-*   **Solution**: Observe the serial data. When the black line is on the left (the left side of the state code is 1), check whether the car turns right. If it turns left, please swap the motor control logic inside the `left` and `right` functions in the code, or physically swap the wiring of the left and right motors.
+*   **Cause**: The wiring of the left and right motors might be reversed, so every correction command pushes the car away from the line instead of back onto it.
+*   **Solution**: Put the car on the line, then push it slightly right: the car should steer left. If it steers right instead, either swap the two motor plugs on the driver board, or swap the `MOTOR_AIN` / `MOTOR_BIN` pin numbers at the top of the sketch.
 
 **Issue: The car drives crookedly, like it's dancing**
 
 *   **Cause**: The sensitivity is too high or the speed is too fast. The car turns violently when it deviates slightly, resulting in an oscillation back and forth.
 *   **Solution**:
-    1.  Lower the value of `BASE_SPEED` in the code, for example, from 220 to 150.
-    2.  Add `delay(20)` or more (such as `delay(50)`) at the end of `loop()`, so that the car reacts more slowly and gives the mechanical structure a buffer time.
+    1.  Lower the value of `BASE_SPEED` in the code, for example, from 190 to 150.
+    2.  Increase the `delay(2)` at the end of `loop()` to `delay(5)` or `delay(10)`, so the car reacts a little more slowly and gives the mechanical structure time to settle.
+    3.  If the rear of the car swings out on curves, lower `SPIN_SPEED` as well — it is currently 210, and 180 is often enough.
 
 **Issue: The car doesn't move at all**
 

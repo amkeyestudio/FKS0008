@@ -224,6 +224,8 @@ Before starting assembly and programming, please ensure you have prepared the fo
 
 ### 3.3 Code Explanation
 
+> **Note**: The Soccer Smart Car uses its own library, `ESP32S3_4WD_Car_Football.py`. Upload it to `/lib` (or the board's root directory) together with `Football_car.py` — it provides both the car driver class and the `INDEX_HTML` web page. Do not use the Chapter 16 library `ESP32S3_4WD_Car.py` here, because that version no longer contains `INDEX_HTML`.
+
 ```python
 # ==================== Import Modules ====================
 # Import network module to connect to Wi-Fi
@@ -232,9 +234,8 @@ import network
 import socket           
 # Import time module to pause the program (delay)
 import time             
-# Import the car control class and web page code from our own ESP32S3_4WD_Car file
-from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD, INDEX_HTML
-#from webpage import INDEX_HTML               # Import webpage content from webpage.py (this line is commented out and not currently used)
+# Import the car control class and the INDEX_HTML web page from our soccer-specific library
+from ESP32S3_4WD_Car_Football import Keyes_ESP32S3_4WD, INDEX_HTML
 
 # Create a "car" object, equivalent to naming the car "car", so you can control it using car later
 car = Keyes_ESP32S3_4WD()
