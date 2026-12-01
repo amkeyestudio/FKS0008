@@ -4,12 +4,12 @@
 
 Hello! Welcome to the super fun smart car lesson! In the previous lesson we connected the ESP32S3 (the "brain" of our car) to WiFi and served a simple webpage. Now we will give that brain four different jobs.
 
-In this lesson the ESP32S3 Pro becomes a tiny website host **and** an autonomous robot. Open a browser on your phone, type in one address, and you get a control panel: a 3×3 pad for driving, two buttons for the camera pan, two buttons for a mechanical claw (an **optional expansion**), and — the new part — four mode buttons. Press **Line Track**, **Avoidance** or **Follow**, and the car keeps driving by itself while the web page stays responsive. Press **Manual Mode** to take the wheel back. No app to install, no extra library to download: the whole page lives inside the program you are about to read.
+In this lesson the ESP32S3 Pro becomes a tiny website host **and** an autonomous robot. Open a browser on your phone, type in one address, and you get a control panel: a 3×3 pad for driving, two buttons for the camera pan, two buttons for the mechanical claw, and — the new part — four mode buttons. Press **Line Track**, **Avoidance** or **Follow**, and the car keeps driving by itself while the web page stays responsive. Press **Manual Mode** to take the wheel back. No app to install, no extra library to download: the whole page lives inside the program you are about to read.
 
 ## 4.16.2 Lesson Objectives
 
 *   **Build a Web Remote**: Write a MicroPython program that turns button presses on a phone into motor commands (`forward`, `backward`, `left`, `right`, `stop`) over HTTP.
-*   **Control the Pan Servo (and an Optional Claw)**: Drive the ultrasonic **pan servo** (GPIO42) through the car library, and — only if the optional gripper is fitted — the **claw servo** (GPIO11) with a small PWM function of our own; read the ultrasonic distance and show it on the page.
+*   **Control the Two Servos**: Drive the ultrasonic **pan servo** (GPIO42) through the car library, and the **claw servo** (GPIO11) with a small PWM function of our own; read the ultrasonic distance and show it on the page.
 *   **Switch Between Four Modes**: Understand how a single `carMode` variable selects `manual`, `line`, `avoid` or `follow` behaviour, and how a `/cmd?mode=...` request changes it.
 *   **Keep Two Things Running at Once**: Learn why the listening socket must be **non-blocking**, so that the car can follow a line while the web server is still answering requests.
 *   **Debug Network Issues**: Learn to read the REPL / Serial Monitor output and fix common WiFi connection and webpage access failures.
@@ -26,15 +26,9 @@ Before getting started, let's take inventory of our "gear":
 | Geared Motor       | TT Motor with wheels                        | 2        | The "legs" that drive the car.                               |
 | Ultrasonic Module  | HC-SR04 or compatible                       | 1        | The "eyes": measures distance by timing an echo.             |
 | Pan Servo          | SG90 or MG90S                               | 1        | Rotates the ultrasonic module left / right (GPIO42).          |
-| Claw Servo (optional expansion) | SG90 or MG90S + gripper kit | 0 or 1 | **Add-on, not included in the standard car kit.** Only needed for the `Open` / `Close` buttons (GPIO11). |
+| Claw Servo | SG90 or MG90S + gripper kit | 1 | Standard part: the gripper fitted at the front (GPIO11), driven by the `Open` / `Close` buttons. |
 
-> **⚠️ The mechanical claw is an optional expansion, not part of the standard car**
->
-> A standard car has **one servo**: the pan servo on GPIO42, which turns the ultrasonic module. The claw is an **add-on**: a second SG90/MG90S plus a gripper frame, wired to GPIO11. Everything in this lesson — WiFi, the web page, manual driving, Line Track, Avoidance and Follow — works without it.
->
-> If no gripper is fitted, simply leave GPIO11 unconnected and ignore the `Open` / `Close` buttons. They only send a PWM signal to an unused pin: no visible action, no damage, and **no code change is needed**.
->
-> The two servos are also driven differently: the pan servo uses `car.Servo_init(42)` / `car.Servo_set_angle()` from the library, while the claw uses the small `machine.PWM` helper `set_claw_angle()` written in the main program, so the program never depends on a claw-specific library method.
+> **Note**: The two servos are both standard parts of the car: the pan servo on GPIO42 turns the ultrasonic module, and the claw servo on GPIO11 drives the front gripper. They are driven differently: the pan servo uses `car.Servo_init(42)` / `car.Servo_set_angle()` from the library, while the claw uses the small `machine.PWM` helper `set_claw_angle()` written in the main program.
 
 ## 4.16.4 Lesson Principles
 
@@ -147,7 +141,7 @@ Before starting the wiring, **make sure all devices are powered off** (disconnec
 | **Right Motor (Channel B)** | Direction Control (BIN) | GPIO 38                          | Sets the right motor's direction.                             |
 |                             | Speed Control (BEN)     | GPIO 21                          | PWM signal sets the right motor's speed.                     |
 | **Pan Servo**               | Signal                  | GPIO 42                          | Rotates the ultrasonic module; driven by `car.Servo_set_angle()`. |
-| **Claw Servo (optional expansion)** | Signal        | GPIO 11                          | **Skip this row if no gripper is fitted.** Driven by `set_claw_angle()` with `machine.PWM`. |
+| **Claw Servo** | Signal        | GPIO 11                          | Drives the front gripper, via `set_claw_angle()` with `machine.PWM`. |
 | **Ultrasonic Module**       | TRIG                    | GPIO 13                          | Sends out the ultrasonic pulse.                              |
 |                             | ECHO                    | GPIO 12                          | Receives the reflected echo.                                 |
 | **Line Tracking (PCF8574)** | SDA                     | GPIO 8                           | I2C data line; all five probes arrive in one byte.            |
@@ -160,7 +154,7 @@ Before starting the wiring, **make sure all devices are powered off** (disconnec
 >
 > 1. The motor driver GND **must** be connected to the ESP32S3 Pro GND. Without a shared 0 V reference the control signals are meaningless.
 > 2. GPIO8 / GPIO9 are also the CLK / DIN pins of the optional 8×16 LED matrix (its driver lives in the library). This program never initialises the matrix, so there is no conflict here — but do not run the matrix example at the same time, and remember that these two pins are shared on the hardware.
-> 3. Servos draw a large instantaneous current when they turn. If the **optional** claw is fitted and the board reboots when it moves, power the servos separately (still with a common ground).
+> 3. Servos draw a large instantaneous current when they turn. If the board reboots when the claw moves, power the servos separately (still with a common ground).
 
 ## 4.16.6 Example Code
 
@@ -481,7 +475,7 @@ The program is divided into eight numbered blocks. Read them in that order — e
 
 ### 1. Imports and the Car Object (lines 1–9)
 
-`network` joins the WiFi, `socket` builds the tiny web server, `time` provides delays, and `machine.Pin / PWM` drive the optional claw servo. The only project-specific import is:
+`network` joins the WiFi, `socket` builds the tiny web server, `time` provides delays, and `machine.Pin / PWM` drive the claw servo. The only project-specific import is:
 
 ```python
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
@@ -496,7 +490,7 @@ The first block hands the library its pin numbers: motors `40 / 41 / 38 / 21`, u
 
 The **pan servo** (GPIO42) belongs to the library: `car.Servo_init(42)` creates a 50 Hz PWM and `car.Servo_set_angle()` maps 0–180° onto a 500–2500 µs pulse. Its current angle is remembered in `panAngle`, starting at 90° (straight ahead), and `SERVO_STEP = 10` means each `Pan-L` / `Pan-R` press moves it by ten degrees.
 
-The **claw servo** (GPIO11) belongs to the optional gripper expansion. If your car does not have one, you can ignore this paragraph — nothing else in the program depends on it. When the gripper is fitted, the servo is handled locally instead:
+The **claw servo** (GPIO11) drives the front gripper. It is handled locally in the program:
 
 ```python
 # 16_ESP32S3_WiFi_Car.py:43-50
@@ -609,10 +603,10 @@ Follow this order — it goes from "nothing can go wrong" to "the car drives its
 
 1.  **Upload both files**: put `ESP32S3_4WD_Car.py` on the board (in `/lib` or the root directory) and run `16_ESP32S3_WiFi_Car.py`. Check the import succeeds — an `ImportError: no module named 'ESP32S3_4WD_Car'` means the library is in the wrong place.
 2.  **Read the REPL**: you should see `Connecting to WiFi: <your SSID>`, a row of dots, then `WiFi Connected Successfully!` and `IP Address: 192.168.1.105`, followed by `Web Server Started! Current Mode: manual`. **Write that IP down.** If you see `WiFi Connection Failed! Running in offline mode.`, fix the credentials first (see 4.16.9).
-3.  **Open the page**: connect the phone to the **same 2.4 GHz WiFi**, turn off mobile data, and browse to the IP. You should see a white card titled **ESP32 Smart Car**, `Ultrasonic: 0 cm`, `Status: Manual`, four blue mode buttons, and a 3×3 grid with `Pan-L` / `Pan-R`, `↑↓←→■`, `Open` / `Close` (the last two only do something when the optional gripper is fitted).
+3.  **Open the page**: connect the phone to the **same 2.4 GHz WiFi**, turn off mobile data, and browse to the IP. You should see a white card titled **ESP32 Smart Car**, `Ultrasonic: 0 cm`, `Status: Manual`, four blue mode buttons, and a 3×3 grid with `Pan-L` / `Pan-R`, `↑↓←→■`, `Open` / `Close`.
 4.  **Check the distance**: wave your hand in front of the sensor. The `Ultrasonic` figure updates about twice a second. If it stays at 0, check TRIG / ECHO wiring.
 5.  **Manual driving**: press and hold `↑` — both wheels run forward; release — the car stops and the status line shows `Command: stop`. Repeat for `↓ ← →`. If the car goes backwards when you press `↑`, swap the `MOTOR_AIN` / `MOTOR_BIN` definitions (or the two motor wires).
-6.  **Servo test**: tap `Pan-L` / `Pan-R` and watch the ultrasonic module swing in 10° steps. **Only if the optional gripper is fitted**: tap `Open` / `Close` and watch the claw move between 140° and 90°. Without the gripper, skip these two buttons — they drive an unused GPIO and produce no visible action (see the note in 4.16.3).
+6.  **Servo test**: tap `Pan-L` / `Pan-R` and watch the ultrasonic module swing in 10° steps. Tap `Open` / `Close` and watch the claw move between 140° and 90°.
 7.  **Line Track**: place the car over a black line and press `Line Track`. The status line reads `Mode: line` and the car starts following the tape. Press `Manual Mode` (or `■`) to regain control.
 8.  **Avoidance and Follow**: press `Avoidance`, hold your hand about 10 cm in front — the car stops, scans left and right, then turns towards the free side. Then press `Follow` and move your hand slowly between 30 and 50 cm; the car follows, and backs away if you come closer than 10 cm.
 
@@ -654,11 +648,6 @@ Follow this order — it goes from "nothing can go wrong" to "the car drives its
 *   **Cause**: The sensor returned `0` (no echo), and the `else` branch of `run_avoidance()` treats any non-positive reading as clear space.
 *   **Solution**: This is a known behaviour of this program, inherited from the Arduino version. Keep the car propped up during testing, point the sensor at a real surface, and press `Manual Mode` before it reaches an obstacle. If you want a stricter rule, add `if dist == 0: car.stop_motor(); return` at the start of `run_avoidance()`.
 
-**Issue: I pressed `Open` / `Close` and nothing happened — is the program broken?**
-
-*   **Cause**: The mechanical claw is an **optional expansion**. A standard car has only the pan servo, so GPIO11 has nothing connected to it.
-*   **Solution**: Nothing is wrong. Leave GPIO11 unconnected and ignore those two buttons, or fit the gripper kit and connect its servo signal wire to GPIO11. All four driving modes and the rest of the web page work without it.
-
 **Issue: The board reboots or the servos jitter when the claw moves**
 
 *   **Cause**: A stalled servo draws a current spike that browns out the supply.
@@ -675,8 +664,8 @@ Follow this order — it goes from "nothing can go wrong" to "the car drives its
 
 *   **Avoid short circuits**: Never let the positive and negative power terminals touch directly; that can burn out the board or the motor driver.
 *   **Power supply safety**: Do not exceed 12 V for the motor driver, and never connect high voltages (12 V / 24 V) to GPIO pins — they tolerate 3.3 V only.
-*   **Servo safety (only with the optional gripper)**: A stalled claw servo buzzes and draws a large current. If you hear it after pressing `Open` / `Close`, power off and adjust `CLAW_OPEN_ANGLE` / `CLAW_CLOSE_ANGLE` instead of forcing the mechanism.
-*   **Autonomous mode safety**: `Line Track`, `Avoidance` and `Follow` drive the car without your hands on the controls. Always test with the wheels off the ground first, and keep hair, cables and fingers away from the wheels and the claw (if fitted).
+*   **Servo safety**: A stalled claw servo buzzes and draws a large current. If you hear it after pressing `Open` / `Close`, power off and adjust `CLAW_OPEN_ANGLE` / `CLAW_CLOSE_ANGLE` instead of forcing the mechanism.
+*   **Autonomous mode safety**: `Line Track`, `Avoidance` and `Follow` drive the car without your hands on the controls. Always test with the wheels off the ground first, and keep hair, cables and fingers away from the wheels and the claw.
 *   **Network safety**: The server has no password and answers any device on the same WiFi. Use it only on a trusted local network, and replace the example credentials with your own.
 
 Congratulations on completing this lesson! You have built a car that can be driven from a browser **and** drive itself. Keep up the good work — there are many more interesting projects waiting for you!

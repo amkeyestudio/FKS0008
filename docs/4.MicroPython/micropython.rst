@@ -33,6 +33,8 @@ MicroPython course
     14_IR_Car
     15_WiFi_Basic
     16_WiFi_Car
+    17_Gripper
+    18_Soccer_Car
 	
 Extended Tutorial
 ------------------------------------

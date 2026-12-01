@@ -322,217 +322,17 @@ void loop() {
 - **Corner Handling**: When the car approaches a curve, `Angle` or `Offset` will exceed the threshold (e.g., >25), and the car will automatically trigger the `right` or `left` function, smoothly negotiating the curve through the speed difference between the left and right wheels.
 - **Line Loss**: If the car accidentally deviates from the track causing `Valid` to not equal 5, the car will move forward briefly for 0.3 seconds and then come to a complete stop, preventing it from completely running off the track.
 
-## 3. Soccer Smart Car
-
-![asfas4fdas1f564](./media/asfas4fdas1f564.jpg)
-
-### 3.1 Introduction
-
-This project aims to build an intelligent soccer-playing smart car with a goal-shooting function. By using the smart car soccer clamp expansion kit and installing a special launching component onto the soccer clamp, you can control the closing of the servo through code, utilizing the potential energy from mechanical structure compression to instantly eject the soccer ball (launching action), perfectly simulating the effect of scoring a goal in soccer.
-
-This smart car not only possesses basic omnidirectional movement capabilities (moving forward, backward, turning left, and turning right) but also integrates remote Web control functions. Users can access the LAN webpage hosted by the smart car using a mobile phone or computer browser, remotely control the car's movement on the field in real-time, and trigger the "shoot" command at the optimal moment. This project integrates multiple core embedded technologies such as motor drive, servo control, WiFi communication, and Web front-end interaction, making it an excellent practical project for learning robot control and IoT applications.
-
-### 3.2 Required Items
-
-Before starting assembly and programming, please ensure you have prepared the following hardware and materials:
-
-| Name | Specification/Model | Quantity | Remarks |
-| :--- | :--- | :--- | :--- |
-| Smart Car | ESP32S3 4WD Smart Car | 1 | Core control platform, comes with ESP32-S3 main control |
-| Soccer Clamp | 4WD Smart Car Soccer Clamp | 1 | Can be used to launch soccer balls or grip objects, includes servo and linkage mechanism |
-| Soccer Ball | Mini Soccer Ball | 1 | Included in the soccer clamp expansion kit, size must fit the clamp opening |
-
----
-
-### 3.3 Code Explanation
-
-<span style="color:red;font-size:25px">Please note that the "webpage.h" library file is included in the code files we provide. Do NOT just copy and upload this code directly without it, or it will throw an error stating that the "webpage.h" library does not exist!!</span>
-
-```c
-#include <WiFi.h>
-#include <WebServer.h>
-#include <ESP32Servo.h>
-#include "webpage.h" // Include external webpage HTML code file
-
-// ================= WiFi Configuration =================
-// Please modify "your_SSID" to your Wi-Fi name (be sure to keep the English double quotes)
-const char* ssid = "your_SSID";
-// Please modify "your_PASSWORD" to your Wi-Fi password (be sure to keep the English double quotes)
-const char* password = "your_PASSWORD";
-
-// ================= Global Objects =================
-WebServer server(80); // Create Web server instance, listening on port 80
-Servo myServo;        // Create servo object
-
-// ================= Motor Pin Definitions =================
-#define MOTOR_AIN 40  // Motor A direction control (left wheel)
-#define MOTOR_AEN 41  // Motor A PWM control (left wheel speed)
-#define MOTOR_BIN 38  // Motor B direction control (right wheel)
-#define MOTOR_BEN 21  // Motor B PWM control (right wheel speed)
-
-// ================= Servo Pin and State =================
-const int SERVO_PIN = 11; // Servo signal pin
-int servoAngle = 140;      // Initial servo angle (open state)
-
-// ================= Motor Control Functions =================
-
-// Set PWM speed for left and right motors (0-255)
-void setMotor(int leftSpeed, int rightSpeed) {
-  ledcWrite(MOTOR_AEN, leftSpeed);  // Write left wheel PWM value
-  ledcWrite(MOTOR_BEN, rightSpeed); // Write right wheel PWM value
-}
-
-// Move forward
-void forward(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, HIGH); // Left wheel forward
-  digitalWrite(MOTOR_BIN, HIGH); // Right wheel forward
-  setMotor(leftSpeed, rightSpeed);
-}
-
-// Move backward
-void back(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, LOW);  // Left wheel reverse
-  digitalWrite(MOTOR_BIN, LOW);  // Right wheel reverse
-  setMotor(leftSpeed, rightSpeed);
-}
-
-// Turn left (left wheel reverses, right wheel moves forward: spins left in place)
-void left(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, LOW);  // Left wheel reverses
-  digitalWrite(MOTOR_BIN, HIGH); // Right wheel forward
-  setMotor(leftSpeed, rightSpeed);
-}
-
-// Turn right (left wheel moves forward, right wheel reverses: spins right in place)
-void right(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, HIGH); // Left wheel forward
-  digitalWrite(MOTOR_BIN, LOW);  // Right wheel reverses
-  setMotor(leftSpeed, rightSpeed);
-}
-
-// Stop motors
-void stop_Motor() {
-  setMotor(0, 0); // Set speed to 0
-}
-
-
-// ================= Web Server Request Handling =================
-
-// Handle control commands
-void handleCmd() {
-  // Get the "move" value from URL parameters
-  String moveCommand = server.arg("move");
-
-  // Execute corresponding actions based on commands
-  if (moveCommand == "forward") {
-    forward(200, 200);
-  } 
-  else if (moveCommand == "backward") {
-    back(200, 200);
-  } 
-  else if (moveCommand == "left") {
-    left(200, 200);
-  } 
-  else if (moveCommand == "right") {
-    right(200, 200);
-  } 
-  else if (moveCommand == "stop") {
-    stop_Motor();
-  } 
-  else if (moveCommand == "claw_open") {
-    myServo.write(140);   // Mechanical claw opens (prepare to catch ball or reset)
-  } 
-  else if (moveCommand == "claw_close") {
-    myServo.write(90);    // Mechanical claw closes (squeeze soccer ball, trigger shooting action)
-  }
-
-  // Return success response to client
-  server.send(200, "text/plain", "OK");
-}
-
-// ================= Initialization Setup =================
-void setup() {
-  // Initialize serial monitor with baud rate 115200
-  Serial.begin(115200);
-
-  // Set motor direction pins as output mode
-  pinMode(MOTOR_AIN, OUTPUT);
-  pinMode(MOTOR_BIN, OUTPUT);
-
-  // Configure PWM channels (ESP32 Arduino Core 3.x syntax)
-  // Parameters: pin, frequency (1000Hz), resolution (8-bit, i.e., 0-255)
-  ledcAttach(MOTOR_AEN, 1000, 8);
-  ledcAttach(MOTOR_BEN, 1000, 8);
-
-  // Initialize servo
-  myServo.attach(SERVO_PIN);
-  myServo.write(servoAngle); // Set initial angle to ensure claw is open upon power-on
-
-  // Start connecting to WiFi
-  Serial.print("Connecting to WiFi: ");
-  Serial.println(ssid);
-  WiFi.begin(ssid, password);
-  
-  // Wait for WiFi connection to succeed
-  while (WiFi.status() != WL_CONNECTED) {
-    delay(500);
-    Serial.print(".");
-  }
-
-  Serial.println();
-  Serial.println("WiFi connected successfully!");
-  Serial.print("IP address: ");
-  Serial.println(WiFi.localIP()); // Print assigned IP address for webpage access
-
-  // Configure Web server routes
-  // When accessing root path "/", send webpage HTML content
-  server.on("/", []() {
-    server.send_P(200, "text/html; charset=UTF-8", index_html);
-  });
-  
-  // When accessing "/cmd" path, call handleCmd function to process commands
-  server.on("/cmd", handleCmd);
-  
-  // When accessing "/distance" path, return ultrasonic ranging data (reserved interface here, returns 0 by default)
-  server.on("/distance", []() {
-    server.send(200, "text/plain", String(0));
-  });
-
-  // Start Web server
-  server.begin();
-  Serial.println("Web server started!");
-}
-
-// ================= Main Loop =================
-void loop() {
-  // Continuously handle client requests
-  server.handleClient();
-}
-```
-
-### 3.4 Experimental Verification
-
-1. **Check the Wi-Fi settings in the code first.** At the top of the code you will find `const char* ssid = "your_SSID";` and `const char* password = "your_PASSWORD";`. Replace them with your own router's Wi-Fi name and password, otherwise the car cannot join your network.
-2. Compile the code and upload it to the ESP32S3 car.
-3. Power on the car and open the Serial Monitor, setting the baud rate to **115200**. The car first prints `Connecting to WiFi: <your SSID>`, then a row of dots while it tries to connect.
-4. Wait until the output reads `WiFi connected successfully!` followed by `IP address: 192.168.1.105` (your number may differ). **Write this IP address down** — it is the address you will type into the browser, and it may change every time the car restarts.
-5. Make sure your phone or computer is connected to the **same Wi-Fi network** as the car.
-6. Open a browser on your phone, type that IP address into the address bar, and the control page will load.
-7. Click the servo open and servo close buttons on the web page to observe the car's movements.
-
-
-
-## 4. Video Smart Car
+## 3. Video Smart Car
 
 ![ad45sadf51ds5f1](./media/ad45sadf51ds5f1.jpg)
 
-### 4.1 Introduction
+### 3.1 Introduction
 
 This project aims to use TinyVision's Wi-Fi communication capabilities and camera module to build a Wi-Fi video smart car with real-time image transmission. The system adopts a dual-core architecture: TinyVision acts as the "brain" and "eyes", responsible for camera video stream capture, Wi-Fi network establishment, and Web server setup; the ESP32S3 development board acts as the "cerebellum" and "limbs", responsible for underlying motor driving and motion control.
 
 The car and your phone or tablet join the same Wi-Fi network (your home router). Users can view real-time video footage in the browser and send control commands through virtual buttons on the web page. After receiving the commands, TinyVision sends the data for the car's forward, backward, left turn, right turn, and 4 other custom function buttons to the ESP32S3 development board via the UART serial port. The ESP32S3 parses the commands and drives the motors, thereby achieving smooth remote control of the Wi-Fi video smart car.
 
-### 4.2 Required Items
+### 3.2 Required Items
 
 | Name | Specification/Model | Quantity | Remarks |
 | :--- | :--- | :--- | :--- |
@@ -540,7 +340,7 @@ The car and your phone or tablet join the same Wi-Fi network (your home router).
 | TinyVision | AI Vision Module | 1 | |
 | Phone or Tablet | | 1 | Used for Wi-Fi car control |
 
-### 4.3 ESP32S3 Development Board Code
+### 3.3 ESP32S3 Development Board Code
 
 The following is the underlying motion control code for the ESP32S3 development board. This code is responsible for initializing motor pins, configuring PWM, and looping to listen for serial data to execute corresponding actions.
 
@@ -704,7 +504,7 @@ void loop() {
 }
 ```
 
-### 4.4 TinyVision Code
+### 3.4 TinyVision Code
 
 <span style="color:red;font-size:25px">Please note that the "index_html.h" library file is included in the code files we provide. Do not simply copy and paste this code without it, or it will throw an error stating that the "index_html.h" library does not exist!</span>
 
@@ -1054,7 +854,7 @@ void loop() {
 ```
 
 
-### 4.5 Experimental Verification and Expected Phenomena
+### 3.5 Experimental Verification and Expected Phenomena
 
 #### 1. Hardware Connection Check
 1. Ensure the TinyVision module is securely mounted on top of the car.
@@ -1062,8 +862,8 @@ void loop() {
 3. Ensure the car motor wires are correctly connected to the driver board, and the battery has sufficient charge.
 
 #### 2. Flashing and Running Steps
-1. Use a Type-C data cable to connect the ESP32S3 development board to the computer, select the correct COM port, and flash the ESP32S3 code from **Section 4.3**.
-2. Connect the TinyVision module to the computer, **making sure that the `index_html.h` file is in the same directory as the code**, and flash the TinyVision code from **Section 4.4**.
+1. Use a Type-C data cable to connect the ESP32S3 development board to the computer, select the correct COM port, and flash the ESP32S3 code from **Section 3.3**.
+2. Connect the TinyVision module to the computer, **making sure that the `index_html.h` file is in the same directory as the code**, and flash the TinyVision code from **Section 3.4**.
 3. After flashing is complete, power on the car.
 
 #### 3. Expected Phenomena Description
@@ -1078,7 +878,7 @@ void loop() {
 #### 4. Result Analysis
 This experiment successfully verifies the feasibility of the dual-core architecture. Utilizing its powerful image processing capabilities and asynchronous web server, TinyVision achieves low-latency MJPEG video streaming push; meanwhile, the ESP32S3 precisely executes motion control commands through high-precision PWM and stable serial communication. Together, they complete a comprehensive IoT video car project.
 
-### 4.6 Common Issues and Troubleshooting (FAQ)
+### 3.6 Common Issues and Troubleshooting (FAQ)
 
 **Q1: Compiling the TinyVision code throws an error `index_html.h: No such file or directory`?**
 **A**: This is because the front-end web header file is missing. Please check your downloaded code materials package and ensure that the `index_html.h` file is placed in the same folder directory as the `.ino` or `.c` code file.

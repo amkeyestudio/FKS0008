@@ -4,7 +4,7 @@
 
 Previously, we learned how to connect the ESP32S3 to WiFi and implemented a simple web page display. Next, we will comprehensively upgrade this functionality.
 
-In this lesson the car becomes a four-in-one machine. The same web page still drives the wheels and the mechanical claw by hand, but it can also switch the car into three autonomous modes — **line tracking**, **obstacle avoidance** and **following**. To make that possible we add a five-channel line-tracking module, a 16×8 LED matrix, and split the single servo into two: one for the claw, one for the ultrasonic pan. You still need nothing but a phone browser — no app, no extra remote.
+In this lesson the car becomes a four-in-one machine. The same web page still drives the wheels and the mechanical claw by hand, but it can also switch the car into three autonomous modes — **line tracking**, **obstacle avoidance** and **following**. To make that possible we add a five-channel line-tracking module and a 16×8 LED matrix, and use both of the car's servos: one for the claw, one for the ultrasonic pan. You still need nothing but a phone browser — no app, no extra remote.
 
 ## 3.16.2 Lesson Objectives
 
@@ -24,11 +24,11 @@ In this lesson the car becomes a four-in-one machine. The same web page still dr
 | Battery Case       | 6x AA battery case                  | 1        | Batteries provided by user, powers the motors and board      |
 | Geared Motor       | TT Motor with wheels                | 2        | Drives the smart car movement                                |
 | Ultrasonic Module  | HC-SR04 or compatible module        | 1        | Mounted on the pan servo to measure distance                 |
-| Servo              | SG90 or MG90S                       | 2        | 1 ships with the kit; the front gripper (claw) servo is an optional extension |
+| Servo              | SG90 or MG90S                       | 2        | 1 for the ultrasonic pan, 1 for the front gripper (claw); both are standard parts |
 | Line Tracking Module | Five-channel sensor with PCF8574  | 1        | Reports five probes at once over I2C (SDA / SCL)             |
 | LED Matrix         | 8x16 AiP1640 Driver                 | 1        | Keyestudio 8x16 LED Matrix Board|
 
-> **Note**: The packing list ships **one** servo. The **front gripper (claw) servo is an optional extension** and has to be purchased separately. This sketch nevertheless drives both servos, so nothing has to be changed after you add the second one. Running this program on a standard car without the gripper servo does no harm — the `Open` / `Close` buttons simply have no visible effect, while every other function (driving, `Pan-L` / `Pan-R`, Line Track, Avoidance, Follow) works exactly as described.
+> **Note**: The two servos are both standard parts of the car: one rotates the ultrasonic pan, the other drives the front gripper (claw). The sketch drives both of them, so no code change is needed.
 
 ## 3.16.4 Lesson Principles
 
@@ -799,7 +799,7 @@ setInterval(()=>{fetch('/distance').then(r=>r.text()).then(t=>document.getElemen
 5.  **Manual Test**:
     *   Press and hold `↑` and both wheels rotate forward; release and the car stops. The status line shows `Command: forward` then `Command: stop`.
     *   Press `Pan-L` / `Pan-R` and the pan servo (with the ultrasonic module on it) swings left / right in 10° steps.
-    *   Press `Open` / `Close` and the claw opens to 140° / closes to 90°. This needs the optional gripper servo; on a standard car without it the two buttons simply do nothing (see the note in 3.16.3).
+    *   Press `Open` / `Close` and the claw opens to 140° / closes to 90°.
     *   Wave your hand in front of the ultrasonic module and watch the `Ultrasonic: xx cm` figure change about twice a second.
 6.  **Line Track**: Place the car on a black line and press `Line Track`. The status line shows `Mode: line` and the car starts following the tape. If it turns the wrong way, swap the two motor wires (or the AIN / BIN definitions).
 7.  **Avoidance**: Press `Avoidance` and put your hand 10 cm in front of the sensor. The car should stop, swing the pan left and right, and then turn towards the free side.
