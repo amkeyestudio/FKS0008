@@ -1,29 +1,34 @@
 #include "AiCam.h"
 
-// ===== Motor pins: channel A drives the left wheel, channel B drives the right wheel =====
+// MOTOR_SWAP = true  : swap left/right wheel output if the motors are wired backwards
+// MOTOR_SWAP = false : normal wiring
+#define MOTOR_SWAP false
+
+// OFFSET_SIGN = -1 : use when the vision module reports positive offset for a line on the left
+// OFFSET_SIGN = +1 : normal, offset > 0 means the line is on the right
+#define OFFSET_SIGN 1
+
+// ===== Motor pins =====
 #define MOTOR_AIN 40  // Left wheel direction
 #define MOTOR_AEN 41  // Left wheel PWM
 #define MOTOR_BIN 38  // Right wheel direction
 #define MOTOR_BEN 21  // Right wheel PWM
 
 // ===== Line-following parameters =====
-// On a differential drive, L+R sets the forward speed and L-R sets the turn rate.
-// 235/-30 gives a sum of 205 and a difference of 265: it turns hard and still moves.
-// 160/-100 gives a sum of 60, which spins on the spot and never clears a curve.
 #define BASE_SPEED   130  // Straight-line base speed
-#define KP           1.6  // Proportional gain; 0.4 produced only 16 of correction at offset 40
-#define KD           0.4  // Derivative gain, kept low because KP is already large
+#define KP           1.6  // Proportional gain
+#define KD           0.4  // Derivative gain
 #define TURN_MAX     170  // Correction limit
 #define D_MAX         40  // Derivative term limit
-#define INNER_MIN      0  // Inner wheel floor: it may stop but must never reverse
+#define INNER_MIN      0  // Inner wheel floor: may stop but never reverse
 
-// ===== Sharp-turn stage: outer wheel flat out, inner wheel slightly reversed =====
+// ===== Sharp-turn stage =====
 #define HARD_OFFSET   35   // |offset| above this counts as a sharp turn
 #define HARD_ANGLE    15   // |angle| above this counts as a sharp turn, in degrees
 #define HARD_OUTER   235   // Outer wheel speed during a sharp turn
-#define HARD_INNER   -30   // Inner wheel speed, a small reverse; the sum stays above 200
+#define HARD_INNER   -30   // Inner wheel speed, small reverse; the sum stays above 200
 
-// ===== Line-loss search: arc first, then spin on the spot =====
+// ===== Line-loss search =====
 #define ARC_OUTER    180   // Stage 1 outer wheel speed
 #define ARC_INNER     10   // Stage 1 inner wheel speed, keeps some forward drive
 #define ARC_PHASE_MS 350   // Stage 1 duration before treating the loss as real
@@ -32,24 +37,29 @@
 #define LOST_TIMEOUT 1600  // Overall search timeout, in milliseconds
 
 // ===== Line validity =====
-// The third field counts detected boxes: 5 is a full line, 4/3/2 means the line
-// runs partly out of frame on a curve, below 2 means no line at all. Only 5 runs
-// the PD fine tuning; 4/3/2 must go to the search branch and turn hard.
-#define LINE_MIN_VALID 5
+// 5 is a full line, 4/3/2 means the line runs partly out of frame on a curve.
+// 2 and above still carries usable offset/angle, so it keeps running PD/hard turn.
+// Below 2 is treated as a real line loss.
+#define LINE_MIN_VALID 2
 
 // ===== Control state =====
-int lastError = 0;            // Previous offset, used by the D term and the search direction
+int lastError = 0;            // Previous offset, used by the D term
 bool hasLast = false;         // Whether lastError holds a valid sample
 unsigned long lostStart = 0;  // Timestamp when the line was lost, 0 means still on track
 unsigned long lastPrint = 0;  // Timestamp of the last debug print
 char modeTag = 'S';           // Active stage: P=PD H=sharp A=arc R=spin X=stop
+
+// Correction direction at the moment the line was lost: +1 was turning right, -1 left, 0 unknown.
+// The search stage reuses this instead of the last offset sign, so a wrong sign in the
+// offset convention cannot make the car keep turning the same way while searching.
+int8_t lostTurnDir = 0;
 
 AiCam aiCam(18, 17);  // Vision module on RX=18, TX=17
 
 // ===== Motor driver: signed speed, positive drives forward =====
 // Clamp to +-255 first, then use the sign for the direction pin and the absolute
 // value for the PWM duty cycle
-void driveMotors(int leftSpeed, int rightSpeed) {
+void driveMotorsRaw(int leftSpeed, int rightSpeed) {
   leftSpeed  = constrain(leftSpeed,  -255, 255);
   rightSpeed = constrain(rightSpeed, -255, 255);
 
@@ -68,6 +78,16 @@ void driveMotors(int leftSpeed, int rightSpeed) {
     digitalWrite(MOTOR_BIN, LOW);
     ledcWrite(MOTOR_BEN, -rightSpeed);
   }
+}
+
+// Logical interface: lSpeed/rSpeed are logical left/right.
+// MOTOR_SWAP flips only the final physical output, so the control logic never depends on wiring.
+void driveMotors(int lSpeed, int rSpeed) {
+#if MOTOR_SWAP
+  driveMotorsRaw(rSpeed, lSpeed);
+#else
+  driveMotorsRaw(lSpeed, rSpeed);
+#endif
 }
 
 void stopCar() {
@@ -94,21 +114,29 @@ void setup() {
 void loop() {
   aiCam.readEspSerial();
 
-  int offset = aiCam.getLineOffset();  // Negative means left, positive means right
-  int angle  = aiCam.getLineAngle();   // Negative means tilted left, positive means right
-  int valid  = aiCam.getLineValid();   // 5 full line, 4/3/2 partly out of frame, below 2 lost
+  int offset = aiCam.getLineOffset() * OFFSET_SIGN;  // Negative left, positive right
+  int angle  = aiCam.getLineAngle()  * OFFSET_SIGN;  // Negative tilted left, positive right
+  int valid  = aiCam.getLineValid();                 // 5 full line, 4/3/2 partly out of frame, below 2 lost
 
   int leftOut = 0;   // Actual left wheel output, mirrored to the debug log
   int rightOut = 0;  // Actual right wheel output, mirrored to the debug log
 
-  if (valid == LINE_MIN_VALID) {
-    lostStart = 0;  // Back on the line, reset the loss timer
+  if (valid >= LINE_MIN_VALID) {
+    // ===== Line is usable =====
+    bool justRecovered = (lostStart != 0);
+    lostStart = 0;
+    lostTurnDir = 0;
+
+    // First frame after recovery: drop the previous error so the D term does not
+    // jump on the offset discontinuity and slam the correction to its limit.
+    if (justRecovered) hasLast = false;
 
     bool hardTurn = (abs(offset) >= HARD_OFFSET) || (abs(angle) >= HARD_ANGLE);
     int  turnDir  = (offset != 0) ? offset : angle;  // Offset first, fall back to angle
 
     if (hardTurn) {
-      // Sharp turn: the sum of both wheels stays above 200, so the car keeps moving
+      // Sharp turn: outer wheel flat out, inner wheel slightly reversed,
+      // the sum of both wheels stays above 200 so the car keeps moving.
       modeTag = 'H';
       if (turnDir > 0) {                 // Line is to the right, turn right
         leftOut  = HARD_OUTER;           // Left wheel is the outer one
@@ -132,7 +160,8 @@ void loop() {
       int correction = (int)(error * KP + dError * KD);
       correction = constrain(correction, -TURN_MAX, TURN_MAX);
 
-      // A positive correction means the line is on the right: left wheel speeds up
+      // Positive correction means the line is on the right: left wheel speeds up,
+      // right wheel slows down, so the car steers right.
       leftOut  = BASE_SPEED + correction;
       rightOut = BASE_SPEED - correction;
 
@@ -146,9 +175,18 @@ void loop() {
     lastError = offset;
     hasLast = true;
   } else {
-    // valid != 5: assume a curve first and arc-search, spin only after it times out
+    // ===== Line lost =====
     if (lostStart == 0) {
+      // Entering the loss state: latch the correction direction for the whole search.
       lostStart = millis();
+      if (hasLast) {
+        if (lastError >  SEARCH_DEAD) lostTurnDir = +1;   // Was steering right
+        else if (lastError < -SEARCH_DEAD) lostTurnDir = -1;  // Was steering left
+        else lostTurnDir = 0;
+      } else {
+        lostTurnDir = 0;
+      }
+      hasLast = false;  // Freeze the D term while the line is lost
     }
 
     unsigned long lostMs = millis() - lostStart;
@@ -156,41 +194,39 @@ void loop() {
     if (lostMs < ARC_PHASE_MS) {
       // Stage 1: most likely the line is partly out of frame on a curve, so keep driving
       modeTag = 'A';
-      if (lastError > SEARCH_DEAD) {          // Line was on the right
+      if (lostTurnDir > 0) {
         leftOut  = ARC_OUTER;
         rightOut = ARC_INNER;
-        driveMotors(leftOut, rightOut);
-      } else if (lastError < -SEARCH_DEAD) {  // Line was on the left
+      } else if (lostTurnDir < 0) {
         leftOut  = ARC_INNER;
         rightOut = ARC_OUTER;
-        driveMotors(leftOut, rightOut);
-      } else {                                // Direction unknown, drive straight
+      } else {
         leftOut  = BASE_SPEED;
         rightOut = BASE_SPEED;
-        driveMotors(leftOut, rightOut);
       }
+      driveMotors(leftOut, rightOut);
+
     } else if (lostMs < LOST_TIMEOUT) {
       // Stage 2: the arc search failed, spin on the spot to widen the scan
       modeTag = 'R';
-      if (lastError > SEARCH_DEAD) {
+      if (lostTurnDir > 0) {
         leftOut  = SPIN_SPEED;
         rightOut = -SPIN_SPEED;
-        driveMotors(leftOut, rightOut);
-      } else if (lastError < -SEARCH_DEAD) {
+      } else if (lostTurnDir < 0) {
         leftOut  = -SPIN_SPEED;
         rightOut = SPIN_SPEED;
-        driveMotors(leftOut, rightOut);
       } else {
         leftOut  = 0;
         rightOut = 0;
-        stopCar();
       }
+      driveMotors(leftOut, rightOut);
+
     } else {
       // Overall timeout, wait for the line to come back
       modeTag = 'X';
-      stopCar();
-      leftOut  = 0;
+      leftOut = 0;
       rightOut = 0;
+      stopCar();
     }
   }
 
@@ -204,6 +240,8 @@ void loop() {
     Serial.print(angle);
     Serial.print(" valid=");
     Serial.print(valid);
+    Serial.print(" dir=");
+    Serial.print(lostTurnDir);
     Serial.print(" L=");
     Serial.print(leftOut);
     Serial.print(" R=");

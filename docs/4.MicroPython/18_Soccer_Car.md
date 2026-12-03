@@ -13,7 +13,7 @@ Unlike the line-tracking and infrared projects before it, this car is driven ent
 After completing this lesson, you will be able to:
 
 *   **Assemble the Launching Mechanism**: Fit the soccer clamp to the front of the car and understand how compressing the ball stores the energy used for the shot.
-*   **Control the Servo from a Web Button**: Map the `Open` / `Close` buttons to servo angles 140° / 90°, so one press squeezes the ball and triggers the launch.
+*   **Control the Servo from a Web Button**: Map the `Open` / `Close` buttons to servo angles 160° / 70°, so one press squeezes the ball and triggers the launch.
 *   **Drive the Car Remotely**: Use the on-screen directional buttons to move forward, backward, left and right from a phone browser.
 *   **Build a Web Server in MicroPython**: Learn how a `socket` serves an HTML page and how a URL such as `/cmd?move=forward` carries a command from the browser to the car.
 *   **Find the Car on the Network**: Read the Thonny Shell to obtain the assigned IP address and use it to reach the control page.
@@ -50,7 +50,7 @@ Each direction button therefore maps to one pair of speed values; the library's 
 
 ### 4. Servo Launch: Storing Energy in the Clamp
 
-The soccer clamp is driven by a single servo on GPIO11. At 140° the clamp is open and ready to hold a ball; at 90° it closes hard, squeezing the ball against the elastic linkage. The ball is ejected by the energy released from that compressed structure — the servo does not need to spin fast, it only needs to close. This is why the `Close` button is the "shoot" button, and why the servo must be allowed to reach its mechanical limit for the shot to work.
+The soccer clamp is driven by a single servo on GPIO11. At 160° the clamp is open and ready to hold a ball; at 70° it closes hard, squeezing the ball against the elastic linkage. The ball is ejected by the energy released from that compressed structure — the servo does not need to spin fast, it only needs to close. This is why the `Close` button is the "shoot" button, and why the servo must be allowed to reach its mechanical limit for the shot to work.
 
 ## 4.18.5 Wiring Instructions
 
@@ -143,12 +143,12 @@ def handle_cmd(move):
         car.stop_motor()                                       
     # If the received command is "claw_open"
     elif move == "claw_open":
-        # Rotate the servo to 140 degrees to open the mechanical claw
-        car.Servo_set_angle(140)                       
+        # Rotate the servo to 160 degrees to open the mechanical claw
+        car.Servo_set_angle(160)                       
     # If the received command is "claw_close"
     elif move == "claw_close":
-        # Rotate the servo to 90 degrees to close the mechanical claw
-        car.Servo_set_angle(90)                     
+        # Rotate the servo to 70 degrees to close the mechanical claw
+        car.Servo_set_angle(70)                     
 
 # ==================== Connect to WiFi ====================
 # Create a Wi-Fi Station (STA) interface, meaning the development board acts as a device to connect to a router
@@ -300,7 +300,7 @@ def handle_cmd(move):
     ...
 ```
 
-`handle_cmd()` is the single entry point for every button. It compares the `move` string and calls the matching library helper — the four directions, `stop`, and `Servo_set_angle(140)` / `Servo_set_angle(90)` for `claw_open` / `claw_close`.
+`handle_cmd()` is the single entry point for every button. It compares the `move` string and calls the matching library helper — the four directions, `stop`, and `Servo_set_angle(160)` / `Servo_set_angle(70)` for `claw_open` / `claw_close`.
 
 | Button | URL sent | Branch | Action |
 | :--- | :--- | :--- | :--- |
@@ -309,8 +309,8 @@ def handle_cmd(move):
 | `←` | `/cmd?move=left` | `car.left(200, 200)` | Spin left in place |
 | `→` | `/cmd?move=right` | `car.right(200, 200)` | Spin right in place |
 | `■` | `/cmd?move=stop` | `car.stop_motor()` | Stop the motors |
-| `Open` | `/cmd?move=claw_open` | `car.Servo_set_angle(140)` | Clamp opens |
-| `Close` | `/cmd?move=claw_close` | `car.Servo_set_angle(90)` | Clamp closes — shoot |
+| `Open` | `/cmd?move=claw_open` | `car.Servo_set_angle(160)` | Clamp opens |
+| `Close` | `/cmd?move=claw_close` | `car.Servo_set_angle(70)` | Clamp closes — shoot |
 
 ### 4. Connecting to WiFi
 
@@ -357,6 +357,8 @@ Each request is closed in a `finally` block, so a client disconnecting mid-reque
 6.  **Test the movement buttons**: press and hold `↑` and the car drives forward; release and it stops. Try `↓`, `←`, `→` the same way, and `■` to stop.
 7.  **Test the shot**: place a ball in the clamp, press `Open` to confirm the clamp is open, then press `Close` — the clamp should squeeze the ball and launch it. Press `Open` again to reset for the next shot.
 
+![](./media/PRO18.png)
+
 ## 4.18.9 FAQ
 
 **Issue: Thonny shows `ImportError: no module named ESP32S3_4WD_Car_Football`**
@@ -376,7 +378,7 @@ Each request is closed in a `finally` block, so a client disconnecting mid-reque
 
 **Issue: Pressing `Close` does not launch the ball**
 
-*   **Cause**: The servo cannot reach 90°, the ball is the wrong size, or the linkage is obstructed.
+*   **Cause**: The servo cannot reach 70°, the ball is the wrong size, or the linkage is obstructed.
 *   **Solution**: Press `Open` first and check the clamp opens fully. Use a ball that fits the clamp, make sure nothing blocks the linkage, and verify the servo horn is not slipping on its shaft.
 
 **Issue: The `ultrasonic: 0 cm` readout stays at zero**

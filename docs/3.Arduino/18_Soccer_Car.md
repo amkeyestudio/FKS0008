@@ -11,7 +11,7 @@ Unlike the line-tracking and infrared projects before it, this car is driven ent
 ## 3.18.2 Lesson Objectives
 
 *   **Assemble the Launching Mechanism**: Fit the soccer clamp to the front of the car and understand how compressing the ball stores the energy used for the shot.
-*   **Control the Servo from a Web Button**: Map the `Open` / `Close` buttons to servo angles 140° / 90°, so one press squeezes the ball and triggers the launch.
+*   **Control the Servo from a Web Button**: Map the `Open` / `Close` buttons to servo angles 160° / 70°, so one press squeezes the ball and triggers the launch.
 *   **Drive the Car Remotely**: Use the on-screen directional buttons to move forward, backward, left and right from a phone browser.
 *   **Host a Web Server on the ESP32S3**: Learn how `WebServer` serves an HTML page and how a URL such as `/cmd?move=forward` carries a command from the browser to the car.
 *   **Find the Car on the Network**: Read the Serial Monitor to obtain the assigned IP address and use it to reach the control page.
@@ -48,7 +48,7 @@ Each direction button therefore maps to one pair of speed values; the direction 
 
 ### 4. Servo Launch: Storing Energy in the Clamp
 
-The soccer clamp is driven by a single servo on GPIO11. At 140° the clamp is open and ready to hold a ball; at 90° it closes hard, squeezing the ball against the elastic linkage. The ball is ejected by the energy released from that compressed structure — the servo does not need to spin fast, it only needs to close. This is why the `Close` button is the "shoot" button, and why the servo must be allowed to reach its mechanical limit for the shot to work.
+The soccer clamp is driven by a single servo on GPIO11. At 160° the clamp is open and ready to hold a ball; at 70° it closes hard, squeezing the ball against the elastic linkage. The ball is ejected by the energy released from that compressed structure — the servo does not need to spin fast, it only needs to close. This is why the `Close` button is the "shoot" button, and why the servo must be allowed to reach its mechanical limit for the shot to work.
 
 ## 3.18.5 Wiring Instructions
 
@@ -98,7 +98,7 @@ Servo myServo;        // Create servo object
 
 // ================= Servo Pin and State =================
 const int SERVO_PIN = 11; // Servo signal pin
-int servoAngle = 140;      // Initial servo angle (open state)
+int servoAngle = 160;      // Initial servo angle (open state)
 
 // ================= Motor Control Functions =================
 
@@ -166,10 +166,10 @@ void handleCmd() {
     stop_Motor();
   } 
   else if (moveCommand == "claw_open") {
-    myServo.write(140);   // Mechanical claw opens (prepare to catch ball or reset)
+    myServo.write(160);   // Mechanical claw opens (prepare to catch ball or reset)
   } 
   else if (moveCommand == "claw_close") {
-    myServo.write(90);    // Mechanical claw closes (squeeze soccer ball, trigger shooting action)
+    myServo.write(70);    // Mechanical claw closes (squeeze soccer ball, trigger shooting action)
   }
 
   // Return success response to client
@@ -319,19 +319,20 @@ In `left()` the left wheel reverses while the right wheel goes forward, so the c
 | `←` | `/cmd?move=left` | `left(200, 200)` | Spin left in place |
 | `→` | `/cmd?move=right` | `right(200, 200)` | Spin right in place |
 | `■` | `/cmd?move=stop` | `stop_Motor()` | Stop the motors |
-| `Open` | `/cmd?move=claw_open` | `myServo.write(140)` | Open the clamp |
-| `Close` | `/cmd?move=claw_close` | `myServo.write(90)` | Close the clamp — shoot |
+| `Open` | `/cmd?move=claw_open` | `myServo.write(160)` | Open the clamp |
+| `Close` | `/cmd?move=claw_close` | `myServo.write(70)` | Close the clamp — shoot |
 | `+` / `-` | `/cmd?move=servo_plus` / `servo_minus` | none | Reserved, no effect in this project |
 
 Every branch ends with `server.send(200, "text/plain", "OK")`, which acknowledges the request so the browser knows the command arrived.
 
+
 ### 4. Servo Shooting Action
 
-The servo angle is the whole shooting mechanism. In `setup()` the servo is attached and moved to 140° so the clamp is open at power-on. Pressing `Close` writes 90°, which squeezes the ball and launches it; pressing `Open` returns to 140° for the next ball.
+The servo angle is the whole shooting mechanism. In `setup()` the servo is attached and moved to 160° so the clamp is open at power-on. Pressing `Close` writes 70°, which squeezes the ball and launches it; pressing `Open` returns to 160° for the next ball.
 
 ```cpp
 else if (moveCommand == "claw_close") {
-  myServo.write(90);    // Mechanical claw closes (squeeze soccer ball, trigger shooting action)
+  myServo.write(70);    // Mechanical claw closes (squeeze soccer ball, trigger shooting action)
 }
 ```
 
@@ -362,6 +363,8 @@ The page uses a 3-column CSS grid. The four movement buttons use `onmousedown` /
 6.  **Test the movement buttons**: press and hold `↑` and the car drives forward; release and it stops. Try `↓`, `←`, `→` the same way, and `■` to stop.
 7.  **Test the shot**: place a ball in the clamp, press `Open` to confirm the clamp is in the open state, then press `Close` — the clamp should squeeze the ball and launch it. Press `Open` again to reset for the next shot.
 
+![](./media/PRO18.png)
+
 ## 3.18.9 FAQ
 
 **Issue: Compilation fails with `webpage.h: No such file or directory`**
@@ -381,7 +384,7 @@ The page uses a 3-column CSS grid. The four movement buttons use `onmousedown` /
 
 **Issue: Pressing `Close` does not launch the ball**
 
-*   **Cause**: The servo cannot reach 90°, the ball is the wrong size, or the linkage is obstructed.
+*   **Cause**: The servo cannot reach 70°, the ball is the wrong size, or the linkage is obstructed.
 *   **Solution**: Press `Open` first and check that the clamp opens fully. Use a ball that fits the clamp, make sure nothing blocks the linkage, and verify the servo horn is not slipping on its shaft.
 
 **Issue: The `+` / `-` buttons and the `ultrasonic: 0 cm` readout do nothing**
@@ -394,5 +397,5 @@ The page uses a 3-column CSS grid. The four movement buttons use `onmousedown` /
 *   **Avoid Short Circuits**: Be careful when wiring. Never let the positive and negative power terminals touch, or the board and motor driver may be damaged.
 *   **Power Supply Safety**: Do not exceed 12 V on the motor driver, and never connect high voltages to the GPIO pins.
 *   **Battery Safety**: If you use 18650 cells, make sure they have a protection board, and remove them when the car is stored for a long time.
-*   **Servo Safety**: A blocked clamp makes the servo stall and buzz. If you hear a continuous buzz after pressing `Open` or `Close`, switch off and clear the obstruction rather than forcing the mechanism.
+*   **Servo Safety**: A blocked clamp makes the servo stall and buzz. If you hear a continuous buzz after pressing `Open` or `Close`, switch off and clear the obstruction rather than forcing the mechanism. The tuned angles here are 160° (open) and 70° (close) — do not widen them further, or the servo will press against its mechanical stop.
 *   **Launch Safety**: Always point the car away from people, pets and fragile objects before pressing `Close`. Test the shot with the car held steady and the wheels off the ground first.

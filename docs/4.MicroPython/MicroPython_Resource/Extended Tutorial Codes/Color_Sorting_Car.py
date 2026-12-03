@@ -32,8 +32,8 @@ SERVO_PIN = 11
 # Tell the magic box: "Please initialize (prepare) pin 11, we are going to start controlling the servo!"
 car.Servo_init(SERVO_PIN)
 
-# Issue the first command: make the servo turn to 140 degrees first (gripper closed)
-car.Servo_set_angle(140)
+# Issue the first command: make the servo turn to 160 degrees first (gripper open)
+car.Servo_set_angle(160)
 
 while True:
     # Continuously read and parse serial data
@@ -43,7 +43,7 @@ while True:
     cam.readData()
     colorVal = cam.color()
     if colorVal == "RED" or colorVal == "YELLOW" :
-        car.Servo_set_angle(90)
+        car.Servo_set_angle(70)
         time.sleep(0.3)
         print(colorVal)
         if colorVal == "RED":
@@ -55,7 +55,7 @@ while True:
         time.sleep(0.3)
         car.stop_motor()
         time.sleep(0.3)
-        car.Servo_set_angle(140)
+        car.Servo_set_angle(160)
         time.sleep(0.2)
         car.back(BASE_SPEED, BASE_SPEED)
         time.sleep(0.3)

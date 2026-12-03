@@ -14,7 +14,7 @@ Before a gripper can grab or shoot, it has to be able to open and close on comma
 
 After completing this lesson, you will be able to:
 
-*   **Recognise the Gripper on the Car**: Understand that the two fingers are moved by one servo and that only two angles are used — 90° for closed, 140° for open.
+*   **Recognise the Gripper on the Car**: Understand that the two fingers are moved by one servo and that only two angles are used — 70° for closed, 160° for open.
 *   **Use the ESP32Servo Library**: Set up a 50 Hz signal with a 500–2500 µs pulse range and attach the servo to GPIO11.
 *   **Reserve Hardware Timers**: Know why all four `ESP32PWM` timers must be allocated before `attach()`.
 *   **Write a Smooth Sweep**: Move the fingers one degree at a time instead of jumping straight to the target angle.
@@ -48,16 +48,16 @@ clawServo.attach(CLAW_SERVO_PIN, 500, 2500); // pin, min pulse, max pulse (us)
 
 `attach()` takes three arguments here: the signal pin, the shortest pulse and the longest pulse. In Lesson 6 we called `attach()` with the pin alone and let the library use its default 544–2400 µs range. Passing **500–2500 µs** explicitly gives this servo a slightly wider travel; whether the extra degrees are useful depends on the mechanical travel of the gripper.
 
-### 2. Why 90° Is Closed and 140° Is Open
+### 2. Why 70° Is Closed and 160° Is Open
 
 The gripper has no sensor and no motor for each finger. The two fingers are linked mechanically, so one servo rotation moves both at once. Of all the angles the servo can reach, only two matter in this project:
 
 | Angle | Fingers | Meaning |
 | :--- | :--- | :--- |
-| 90° | Closest together | Grip an object / shoot a ball |
-| 140° | Widest open | Release an object / get ready to catch |
+| 70° | Closest together | Grip an object / shoot a ball |
+| 160° | Widest open | Release an object / get ready to catch |
 
-Note that the closed position is **90°, not 0°**. That is decided by the mechanics: writing 0° would drive the linkage into a dead point and leave the gears straining. For the same reason the sketch starts at 90° instead of 0°, and you should never force the fingers by hand while the servo is powered — switch off first if you want to check the free travel.
+These two values are the calibration of this gripper, not arbitrary numbers: 70° is where the fingers meet an object at full squeeze, and 160° is where the linkage is fully unfolded. Both sit well inside the servo's 0–180° range, and that margin is deliberate — writing 0° or 180° would push the linkage past its stops and leave the gears straining against a dead point. For the same reason the sketch parks at 70° on power-on, and you should never force the fingers by hand while the servo is powered — switch off first if you want to check the free travel.
 
 ### 3. Reserve the Timers Before `attach()`
 
@@ -74,20 +74,20 @@ Skip these lines and the servo may jitter, or not move at all. Lesson 16, which 
 
 ### 4. Sweep Instead of Jump
 
-A direct `clawServo.write(140)` puts the fingers at 140° immediately. The jaws snap open with a "pop" and stop before a ball has had time to roll in. The sketch walks the angle up one degree at a time instead:
+A direct `clawServo.write(160)` puts the fingers at 160° immediately. The jaws snap open with a "pop" and stop before a ball has had time to roll in. The sketch walks the angle up one degree at a time instead:
 
 ```cpp
-for (int pos = 90; pos <= 140; pos += 1) {
+for (int pos = 70; pos <= 160; pos += 1) {
   clawServo.write(pos);
   delay(STEP_DELAY);
 }
 ```
 
-Fifty steps at 15 ms take about 0.75 s. That slower movement is not a limitation — it is the point. It gives an object time to settle between the fingers. The `delay()` is **not** waiting for the servo to arrive (the servo moves itself); it spaces out the PWM updates so the servo can follow them smoothly instead of jittering.
+Ninety-one writes at 15 ms take about 1.37 s. That slower movement is not a limitation — it is the point. It gives an object time to settle between the fingers. The `delay()` is **not** waiting for the servo to arrive (the servo moves itself); it spaces out the PWM updates so the servo can follow them smoothly instead of jittering.
 
 ### 5. One Cycle of the Program
 
-The loop has no branches and no sensors to read. It opens the gripper to 140°, pauses, closes it back to 90°, pauses, and repeats. The sequence is drawn in 3.17.6.
+The loop has no branches and no sensors to read. It opens the gripper to 160°, pauses, closes it back to 70°, pauses, and repeats. The sequence is drawn in 3.17.6.
 
 ## 3.17.5 Wiring Instructions
 
@@ -116,7 +116,7 @@ The gripper is wired during assembly, so the table is for reference only.
 
 ## 3.17.6 Example Program
 
-The sketch attaches the gripper servo, sets it to 90°, then opens and closes it in a loop. Before compiling, install the `ESP32Servo` library in the Arduino IDE (Tools → Manage Libraries → search `ESP32Servo`); without it the compiler reports "ESP32Servo.h: No such file or directory".
+The sketch attaches the gripper servo, sets it to 70°, then opens and closes it in a loop. Before compiling, install the `ESP32Servo` library in the Arduino IDE (Tools → Manage Libraries → search `ESP32Servo`); without it the compiler reports "ESP32Servo.h: No such file or directory".
 
 ```cpp
 #include <ESP32Servo.h>
@@ -139,22 +139,22 @@ void setup() {
   clawServo.setPeriodHertz(50);
   clawServo.attach(CLAW_SERVO_PIN, 500, 2500);
 
-  // Initial 90°
-  clawServo.write(90);
-  Serial.println("Gripper servo started, opening and closing repeatedly between 90° and 140°...");
+  // Initial 70°
+  clawServo.write(70);
+  Serial.println("Gripper servo started, opening and closing repeatedly between 70° and 160°...");
   delay(1000);
 }
 
 void loop() {
-  // 90° → 140°
-  for (int pos = 90; pos <= 140; pos += 1) {
+  // 70° → 160°
+  for (int pos = 70; pos <= 160; pos += 1) {
     clawServo.write(pos);
     delay(STEP_DELAY);
   }
   delay(500); // Pause 0.5 s
 
-  // 140° → 90°
-  for (int pos = 140; pos >= 90; pos -= 1) {
+  // 160° → 70°
+  for (int pos = 160; pos >= 70; pos -= 1) {
     clawServo.write(pos);
     delay(STEP_DELAY);
   }
@@ -202,32 +202,32 @@ These four lines sit at the top of `setup()`. They reserve the chip's four hardw
 ```cpp
   clawServo.setPeriodHertz(50);
   clawServo.attach(CLAW_SERVO_PIN, 500, 2500);
-  clawServo.write(90);
+  clawServo.write(70);
 ```
 
-`setPeriodHertz(50)` selects a 20 ms frame. `attach()` binds the servo to GPIO11 and sets the pulse range to 500–2500 µs. `write(90)` parks the fingers at the closed position on power-on, avoiding the 0° dead point where the gears would be under load. After a one-second pause at line 24, `loop()` takes over.
+`setPeriodHertz(50)` selects a 20 ms frame. `attach()` binds the servo to GPIO11 and sets the pulse range to 500–2500 µs. `write(70)` parks the fingers at the closed position on power-on, keeping well clear of the 0° dead point where the gears would be under load. After a one-second pause, `loop()` takes over.
 
-### 5. Opening: 90° → 140°
+### 5. Opening: 70° → 160°
 
 ```cpp
-  for (int pos = 90; pos <= 140; pos += 1) {
+  for (int pos = 70; pos <= 160; pos += 1) {
     clawServo.write(pos);
     delay(STEP_DELAY);
   }
 ```
 
-This is the classic one-degree-at-a-time loop: `pos` starts at 90, each round adds 1, and the loop stops after 140. Each `write()` is followed by a 15 ms delay, so the sweep takes roughly 0.75 s — slow enough for a ball to roll into the fingers. Set `STEP_DELAY` to 0 and the jaws snap open before the ball arrives.
+This is the classic one-degree-at-a-time loop: `pos` starts at 70, each round adds 1, and the loop stops after 160. Each `write()` is followed by a 15 ms delay, so the sweep takes roughly 1.37 s — slow enough for a ball to roll into the fingers. Set `STEP_DELAY` to 0 and the jaws snap open before the ball arrives.
 
-### 6. Closing: 140° → 90°
+### 6. Closing: 160° → 70°
 
 ```cpp
-  for (int pos = 140; pos >= 90; pos -= 1) {
+  for (int pos = 160; pos >= 70; pos -= 1) {
     clawServo.write(pos);
     delay(STEP_DELAY);
   }
 ```
 
-The return sweep is the mirror image: `pos` runs from 140 down to 90 with the same `write()` and `delay(STEP_DELAY)` each round. Closing slowly lets the object settle instead of flicking it away. Gripping force comes from the servo's stall torque, not from a "tighter" angle — writing 85° instead of 90° does not grip harder, it only drives the gears into their limit.
+The return sweep is the mirror image: `pos` runs from 160 down to 70 with the same `write()` and `delay(STEP_DELAY)` each round. Closing slowly lets the object settle instead of flicking it away. Gripping force comes from the servo's stall torque, not from a "tighter" angle — writing 65° instead of 70° does not grip harder, it only drives the gears into their limit.
 
 ### 7. The Two Pauses
 
@@ -235,7 +235,7 @@ The return sweep is the mirror image: `pos` runs from 140 down to 90 with the sa
   delay(500); // Pause 0.5 s
 ```
 
-Half a second at full open and another at full close make the movement easy to follow. One full cycle is 750 + 500 + 750 + 500 = **2500 ms**, roughly 24 open-close cycles per minute.
+Half a second at full open and another at full close make the movement easy to follow. One full cycle is 1365 + 500 + 1365 + 500 = **3730 ms**, roughly 16 open-close cycles per minute.
 
 This lesson only checks the mechanism. Its real use comes in Lesson 16 (WiFi Car) and Lesson 18 (Soccer Smart Car), where the gripper grabs an object or shoots a ball and then moves on to the next step instead of swinging back and forth.
 
@@ -243,11 +243,11 @@ This lesson only checks the mechanism. Its real use comes in Lesson 16 (WiFi Car
 
 After uploading the sketch, watch the gripper go through one full cycle:
 
-1.  **Power-on**: the fingers close to 90° and hold for one second — this is `write(90)` in `setup()` taking effect.
-2.  **Opening**: the fingers move to 140° in about 0.75 s, one degree at a time.
-3.  **Full open**: the gripper pauses for half a second at 140°.
-4.  **Closing**: the fingers return to 90° in about 0.75 s.
-5.  **Full close**: the gripper pauses for half a second at 90°, then starts the next round.
+1.  **Power-on**: the fingers close to 70° and hold for one second — this is `write(70)` in `setup()` taking effect.
+2.  **Opening**: the fingers move to 160° in about 1.37 s, one degree at a time.
+3.  **Full open**: the gripper pauses for half a second at 160°.
+4.  **Closing**: the fingers return to 70° in about 1.37 s.
+5.  **Full close**: the gripper pauses for half a second at 70°, then starts the next round.
 
 ![A9](./media/A-17.gif)
 
@@ -262,18 +262,18 @@ After uploading the sketch, watch the gripper go through one full cycle:
 
 **Issue: The fingers open so wide that they cannot hold anything**
 
-*   **Cause**: 140° is the mechanical maximum; for a small object the jaws close too late.
-*   **Solution**: Reduce the open angle from 140 to about 130 — a smaller opening often grips more securely. Do not push the closing angle below 85°, where the servo strains and heats up.
+*   **Cause**: 160° is the widest open position of the linkage; for a small object the jaws close too late.
+*   **Solution**: Reduce the open angle from 160 to about 150 — a smaller opening often grips more securely. Do not push the closing angle below 65°, where the servo strains and heats up.
 
 **Issue: The jaws snap shut with a "pop" and the ball flies away**
 
-*   **Cause**: The degree-by-degree sweep was replaced by a direct `write(90)`, or `STEP_DELAY` was set to 0.
-*   **Solution**: Keep the `for` loop and a non-zero `STEP_DELAY`. The 0.75 s interval is what gives the ball time to roll into the fingers.
+*   **Cause**: The degree-by-degree sweep was replaced by a direct `write(70)`, or `STEP_DELAY` was set to 0.
+*   **Solution**: Keep the `for` loop and a non-zero `STEP_DELAY`. The 1.37 s interval is what gives the ball time to roll into the fingers.
 
 **Issue: The fingers buzz at a certain angle**
 
 *   **Cause**: The servo is stalled against a mechanical limit.
-*   **Solution**: Cut the power, move the fingers by hand to find the free travel, then pull 90° or 140° back a few degrees in the code.
+*   **Solution**: Cut the power, move the fingers by hand to find the free travel, then pull 70° or 160° back a few degrees in the code.
 
 **Issue: Compilation fails with `ESP32Servo.h: No such file or directory`**
 

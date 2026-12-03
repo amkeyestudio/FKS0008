@@ -217,8 +217,8 @@ def set_claw_angle(angle):
     duty = int(pulse_us / 20000 * 65535)
     claw_pwm.duty_u16(duty)
 
-CLAW_OPEN_ANGLE = 140
-CLAW_CLOSE_ANGLE = 90
+CLAW_OPEN_ANGLE = 160
+CLAW_CLOSE_ANGLE = 70
 servoAngle = CLAW_CLOSE_ANGLE
 set_claw_angle(servoAngle)
 
@@ -504,7 +504,7 @@ def set_claw_angle(angle):
     claw_pwm.duty_u16(duty)
 ```
 
-It is exactly the same 50 Hz / 500–2500 µs maths as the library's servo function, just written out so the main program does not depend on a library method that may not exist. `CLAW_OPEN_ANGLE = 140` and `CLAW_CLOSE_ANGLE = 90`; the claw starts closed.
+It is exactly the same 50 Hz / 500–2500 µs maths as the library's servo function, just written out so the main program does not depend on a library method that may not exist. `CLAW_OPEN_ANGLE = 160` and `CLAW_CLOSE_ANGLE = 70`; the claw starts closed.
 
 ### 3. The Web Page (lines 175–213)
 
@@ -583,7 +583,7 @@ The `move` values map to actions as follows:
 | `↑` / `↓` / `←` / `→` | `forward` / `backward` / `left` / `right` | `car.forward/back/left/right(200, 200)` |
 | `■` | `stop` | `set_mode("manual")` — stops the motors and re-centres the pan |
 | `Pan-L` / `Pan-R` | `servo_plus` / `servo_minus` | `panAngle ± 10`, clamped to 0–180, then `car.Servo_set_angle()` |
-| `Open` / `Close` | `claw_open` / `claw_close` | `set_claw_angle(140)` / `set_claw_angle(90)` |
+| `Open` / `Close` | `claw_open` / `claw_close` | `set_claw_angle(160)` / `set_claw_angle(70)` |
 
 ![image-20260920095951063](./media/image-20260920095951063.png)
 
@@ -606,7 +606,7 @@ Follow this order — it goes from "nothing can go wrong" to "the car drives its
 3.  **Open the page**: connect the phone to the **same 2.4 GHz WiFi**, turn off mobile data, and browse to the IP. You should see a white card titled **ESP32 Smart Car**, `Ultrasonic: 0 cm`, `Status: Manual`, four blue mode buttons, and a 3×3 grid with `Pan-L` / `Pan-R`, `↑↓←→■`, `Open` / `Close`.
 4.  **Check the distance**: wave your hand in front of the sensor. The `Ultrasonic` figure updates about twice a second. If it stays at 0, check TRIG / ECHO wiring.
 5.  **Manual driving**: press and hold `↑` — both wheels run forward; release — the car stops and the status line shows `Command: stop`. Repeat for `↓ ← →`. If the car goes backwards when you press `↑`, swap the `MOTOR_AIN` / `MOTOR_BIN` definitions (or the two motor wires).
-6.  **Servo test**: tap `Pan-L` / `Pan-R` and watch the ultrasonic module swing in 10° steps. Tap `Open` / `Close` and watch the claw move between 140° and 90°.
+6.  **Servo test**: tap `Pan-L` / `Pan-R` and watch the ultrasonic module swing in 10° steps. Tap `Open` / `Close` and watch the claw move between 160° and 70°.
 7.  **Line Track**: place the car over a black line and press `Line Track`. The status line reads `Mode: line` and the car starts following the tape. Press `Manual Mode` (or `■`) to regain control.
 8.  **Avoidance and Follow**: press `Avoidance`, hold your hand about 10 cm in front — the car stops, scans left and right, then turns towards the free side. Then press `Follow` and move your hand slowly between 30 and 50 cm; the car follows, and backs away if you come closer than 10 cm.
 

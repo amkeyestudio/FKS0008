@@ -21,7 +21,7 @@ Servo myServo;        // Create servo object
 
 // ================= Servo Pin and State =================
 const int SERVO_PIN = 11; // Servo signal pin
-int servoAngle = 140;      // Initial servo angle (open state)
+int servoAngle = 160;      // Initial servo angle (open state)
 
 // ================= Motor Control Functions =================
 
@@ -89,10 +89,10 @@ void handleCmd() {
     stop_Motor();
   } 
   else if (moveCommand == "claw_open") {
-    myServo.write(140);   // Mechanical claw opens (prepare to catch ball or reset)
+    myServo.write(160);   // Mechanical claw opens (prepare to catch ball or reset)
   } 
   else if (moveCommand == "claw_close") {
-    myServo.write(90);    // Mechanical claw closes (squeeze soccer ball, trigger shooting action)
+    myServo.write(70);    // Mechanical claw closes (squeeze soccer ball, trigger shooting action)
   }
 
   // Return success response to client

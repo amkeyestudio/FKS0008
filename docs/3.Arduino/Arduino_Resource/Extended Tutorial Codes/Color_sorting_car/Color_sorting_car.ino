@@ -14,7 +14,7 @@ AiCam aiCam(18, 17);
 
 // ================= Servo Pin and Status =================
 const int SERVO_PIN = 11;  // Servo signal pin, connected to GPIO 11 of the ESP32
-int servoAngle = 140;      // Initial servo angle, at 140 degrees the football gripper is open
+int servoAngle = 160;      // Initial servo angle, at 160 degrees the football gripper is open
 
 // ================= Motor Control Functions =================
 
@@ -81,7 +81,7 @@ void setup() {
 
   // Initialize servo, bind signal pin
   myServo.attach(SERVO_PIN);
-  // Set the initial angle of the servo to 140 degrees to keep the football gripper open and ready for gripping
+  // Set the initial angle of the servo to 160 degrees to keep the football gripper open and ready for gripping
   myServo.write(servoAngle);  
 }
 
@@ -95,8 +95,8 @@ void loop() {
 
   // Check if a red or yellow target is recognized
   if (strColor == "RED" || strColor == "YELLOW") {
-    // 1. Close the football gripper to grip the item (90 degrees is the clamped state)
-    myServo.write(90);
+    // 1. Close the football gripper to grip the item (70 degrees is the clamped state)
+    myServo.write(70);
     delay(300); // Wait for the servo action to complete
     
     // 2. Turn according to the color, preparing to head towards the target area
@@ -116,7 +116,7 @@ void loop() {
     delay(300); 
     
     // 5. Open the football gripper to release the item
-    myServo.write(140); // Restore to 140 degrees open state
+    myServo.write(160); // Restore to 160 degrees open state
     delay(200); 
     
     // 6. Move backward to leave the target area

@@ -56,6 +56,21 @@ This code reads the key values of the infrared remote control and controls the c
 #define MOTOR_BIN 38  // Channel B direction control (Right wheel)
 #define MOTOR_BEN 21  // Channel B PWM control (Right wheel speed)
 
+// ================= Remote Control Key Codes =================
+// Key codes of the 17-key infrared remote control supplied with the kit (NEC protocol)
+// If the remote control is replaced, read the real values in the Serial Monitor of lesson 13 and edit these five lines
+#define KEY_UP    70  // Up arrow on the direction pad
+#define KEY_DOWN  21  // Down arrow on the direction pad
+#define KEY_LEFT  68  // Left arrow on the direction pad
+#define KEY_RIGHT 67  // Right arrow on the direction pad
+#define KEY_STOP  64  // OK key in the middle of the direction pad
+
+// Stop automatically if no valid key arrives within this time, so that the car
+// will not keep running away when the remote control is out of sight or out of power
+#define STOP_AFTER 1500
+
+unsigned long lastKeyTime = 0;  // Timestamp of the last valid key press
+
 void setup() {
   // Initialize serial communication with a baud rate of 115200
   Serial.begin(115200);
@@ -82,42 +97,74 @@ void setup() {
 void loop() {
   // Check if an infrared signal has been successfully decoded
   if (IrReceiver.decode()) {
-    Serial.println("------ Infrared Data ------");
-    
     // Get the decoded 8-bit command code
-    int irCommand = IrReceiver.decodedIRData.command;
-    
-    Serial.print("IR Value:");
-    Serial.println(irCommand); 
-    Serial.println("---------------------");
-    
-    // Execute corresponding actions based on the 8-bit command code
-    // Note: Command codes may vary for different remote controls; modify according to the actual values printed on the serial monitor
-    switch (irCommand) {
-      case 70: // Corresponds to the 'Up' key on the remote control (Decimal 70)
-        forward(200, 200); 
-        break;
-      case 21: // Corresponds to the 'Down' key on the remote control (Decimal 21)
-        back(200, 200); 
-        break;
-      case 68: // Corresponds to the 'Left' key on the remote control (Decimal 68)
-        left(200, 200); 
-        break;
-      case 67: // Corresponds to the 'Right' key on the remote control (Decimal 67)
-        right(200, 200); 
-        break;
-      case 64: // Corresponds to the 'OK' key on the remote control (Decimal 64)
-        stopMotor(); 
-        break;
-      default:
-        // Do nothing if an undefined key is pressed
-        break;
+    uint8_t irCommand = IrReceiver.decodedIRData.command;
+
+    // A held key does not send the whole frame again; the remote control only sends
+    // a short repeat frame every 108 ms, and the library marks it with this flag
+    bool holding = IrReceiver.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT;
+
+    if (holding) {
+      // A repeat frame means the key is still held down, so only refresh the stop timer
+      lastKeyTime = millis();
+    } else {
+      // A fresh press: print the decoded code first, which is the value used in the switch below
+      Serial.println("------ Infrared Data ------");
+      Serial.print("IR Value:");
+      Serial.println(irCommand);
+      Serial.println("---------------------");
+
+      if (isKnownKey(irCommand)) {
+        handleKey(irCommand);      // Execute the action of this key
+        lastKeyTime = millis();    // Refresh the stop timer
+      }
     }
 
     // Resume the receiving state, clear the buffer, and prepare to receive the next infrared signal
     // This step is critical; without it, the receiver will stop working after processing one signal
     IrReceiver.resume();
   }
+
+  // Stop the car if no valid key press has been received for more than 1.5 s
+  if (millis() - lastKeyTime > STOP_AFTER) {
+    stopMotor();
+  }
+}
+
+// ================= Key Handling =================
+
+// Execute the action bound to the key code
+void handleKey(uint8_t cmd) {
+  switch (cmd) {
+    case KEY_UP:    // Up arrow: drive forward
+      Serial.println("Status: Forward");
+      forward(200, 200);
+      break;
+    case KEY_DOWN:  // Down arrow: drive backward
+      Serial.println("Status: Backward");
+      back(200, 200);
+      break;
+    case KEY_LEFT:  // Left arrow: spin left in place
+      Serial.println("Status: Turn left");
+      left(200, 200);
+      break;
+    case KEY_RIGHT: // Right arrow: spin right in place
+      Serial.println("Status: Turn right");
+      right(200, 200);
+      break;
+    case KEY_STOP:  // OK key: stop immediately
+      Serial.println("Status: Stop");
+      stopMotor();
+      break;
+    default:        // Undefined key: do nothing
+      break;
+  }
+}
+
+// Whether the key code is one of the five keys defined above
+bool isKnownKey(uint8_t cmd) {
+  return cmd == KEY_UP || cmd == KEY_DOWN || cmd == KEY_LEFT ||
+         cmd == KEY_RIGHT || cmd == KEY_STOP;
 }
 
 // ================= Motor Control Functions =================
@@ -165,18 +212,21 @@ void stopMotor() {
 ## 3.14.7 Code Explanation
 
 **1. Including Libraries and Defining Pins**
-The code begins by including the `IRremote.hpp` library, which is the core for handling infrared decoding. Next, `#define` is used to define the IR receiver pin `IR_RECEIVE_PIN` as 48, along with four motor control pins. Using macro definitions makes the code more readable, and modifying pins later only requires changing a single place.
+The code begins by including the `IRremote.hpp` library, which is the core for handling infrared decoding. Next, `#define` is used to define the IR receiver pin `IR_RECEIVE_PIN` as 48, along with four motor control pins and five remote control key codes. Using macro definitions makes the code more readable, and modifying pins later only requires changing a single place.
 
 **2. Key Code Definition and Parsing**
-In the `loop` function, we obtain the 8-bit command code via `IrReceiver.decodedIRData.command`. Keys from different remote controls correspond to different decimal values (e.g., `70` represents "Up"). The code uses a `switch-case` structure to match the retrieved command code with preset decimal values, thereby deciding which action to execute.
+The five lines `KEY_UP 70` … `KEY_STOP 64` are the key codes of the 17-key remote control supplied with the kit, and they are the only values in the program that depend on the remote control itself. In the `loop` function we obtain the 8-bit command code via `IrReceiver.decodedIRData.command`, and `handleKey()` uses a `switch-case` structure to match that code with the five macros, thereby deciding which action to execute. If the remote control is replaced, read the new values with the program of lesson 13 and edit these five lines only — the five `case` branches never need to be touched.
 
 **3. Initialization in Setup**
 In the `setup` function, the serial port is first initialized for debugging printouts. Then, `IrReceiver.begin()` is called to initialize the IR receiver, and onboard LED blink feedback is disabled to reduce resource usage. Finally, the motor control pins are set to output mode, and `stopMotor()` is called to ensure the smart car remains stationary upon startup.
 
 **4. Decoding and Judging in Loop**
-The `loop` function runs continuously. When `IrReceiver.decode()` returns `true`, it means an infrared signal has been successfully received and decoded. The program prints the command code and raw data for debugging purposes. Next, a `switch` statement evaluates the key and calls the corresponding motion function. **Special Note**: After the `switch` statement finishes, `IrReceiver.resume()` must be called; this clears the reception buffer and prepares the receiver for the next signal.
+The `loop` function runs continuously. When `IrReceiver.decode()` returns `true`, it means an infrared signal has been successfully received and decoded. The program prints the command code for debugging purposes, then judges whether the code is one of the five known keys and calls the corresponding motion function through `handleKey()`. **Special Note**: After the key has been processed, `IrReceiver.resume()` must be called; this clears the reception buffer and prepares the receiver for the next signal.
 
-**5. Motor Control Functions**
+**5. Long Press and Automatic Stop**
+A held key does not repeat the whole frame; the remote control only sends a short **repeat frame** every 108 ms, and the library marks it with `IRDATA_FLAGS_IS_REPEAT`. `loop` separates the two cases: a repeat frame only refreshes `lastKeyTime` instead of executing the action again, while a fresh press executes the action and refreshes the same timer. When no valid key press has arrived for more than `STOP_AFTER` (1500 ms), `stopMotor()` is called, so the car stops by itself once the key is released or the remote control is out of range — you never have to chase a car that keeps running.
+
+**6. Motor Control Functions**
 Five motion control functions are defined at the bottom. `forward` and `back` control the forward and reverse rotation of the motors by setting direction pins to `HIGH` or `LOW`, and output PWM waves via `ledcWrite` to control the speed. The `left` and `right` functions utilize the **differential steering** principle: for example, when turning left, the left wheel reverses while the right wheel goes forward, causing the car to turn left on the spot or within a very small radius. `stopMotor` sets the PWM value to 0, cutting off power to the motors.
 
 ## 3.14.8 Experimental Phenomena and Debugging
@@ -191,6 +241,8 @@ Five motion control functions are defined at the bottom. `forward` and `back` co
     *   Press the "Left" button: The car turns left (left wheel reverses, right wheel goes forward).
     *   Press the "Right" button: The car turns right (left wheel goes forward, right wheel reverses).
     *   Press the "OK" button: The car stops immediately.
+    *   Hold a direction key: The car keeps moving, because the repeat frames of the held key keep refreshing the stop timer.
+    *   Release the key: The car stops by itself within about 1.5 seconds, and the serial monitor stays quiet.
 5.  **Success Indicator**: If pressing the buttons causes the car to accurately perform the corresponding actions, and the serial monitor shows correct decimal print information, congratulations! You have successfully built an infrared remote-controlled smart car!
 
 ## 3.14.9 Common Issues and Troubleshooting
@@ -201,12 +253,12 @@ Five motion control functions are defined at the bottom. `forward` and `back` co
 *   **Solution**:
     1.  Check whether the VCC, GND, and OUT of the IR receiver are connected correctly. In particular, VCC and GND must not be reversed.
     2.  Point your phone's camera at the remote's transmitting head and press a button to see if a white light flashes on the phone screen (phone cameras can capture infrared light) to determine if the remote is transmitting normally.
-    3.  Confirm that the value of `IR_RECEIVE_PIN` in the code (currently 14) matches the GPIO pin number you actually connected to.
+    3.  Confirm that the value of `IR_RECEIVE_PIN` in the code (currently 48) matches the GPIO pin number you actually connected to.
 
 **Issue 2: The serial monitor prints messages, but the command codes differ from those defined in the code.**
 
 *   **Cause**: Every infrared remote control uses different encoding protocols and key codes; directly copying someone else's key values will not work.
-*   **Solution**: First comment out the `switch` section and keep only the serial print code. After uploading, press various buttons on your remote and record the decimal command code corresponding to each button in the serial monitor (e.g., `70` for "Up"), then modify the values in the code's `switch-case`.
+*   **Solution**: Upload the program of lesson 13 (`13_IRremote`) instead, press various buttons on your remote and record the decimal command code corresponding to each button in the serial monitor (e.g., `70` for "Up"), then edit the five `KEY_xxx` macros at the top of this program. Do not edit the `case` branches: they already refer to the macros, so one change of a macro updates both the judgement and the printed explanation.
 
 **Issue 3: The car's actions are reversed (e.g., moving backward when pressing forward).**
 
@@ -215,8 +267,8 @@ Five motion control functions are defined at the bottom. `forward` and `back` co
 
 **Issue 4: The car moves only for a split second and then stops, or its movement is stuttering.**
 
-*   **Cause**: The infrared receiving library needs to be manually reset after processing a signal, or the battery power is insufficient, causing a voltage drop.
-*   **Solution**: Ensure the battery has sufficient charge. Additionally, make sure to check whether `IrReceiver.resume()` is called at the end of the `loop` function. Without this line of code, the receiver enters a suspended state after processing a single signal, resulting in it only responding to a single button press.
+*   **Cause**: The infrared receiving library needs to be manually reset after processing a signal, the battery power is insufficient, or `STOP_AFTER` is too short for your remote control.
+*   **Solution**: Ensure the battery has sufficient charge. Additionally, make sure to check whether `IrReceiver.resume()` is called at the end of the `loop` function. Without this line of code, the receiver enters a suspended state after processing a single signal, resulting in it only responding to a single button press. If `resume()` is already there, the repeat frames of your remote control may be slower than 1.5 s; increase `STOP_AFTER` to `2500` and try again.
 
 ## 3.14.10 Safety and Precautions
 

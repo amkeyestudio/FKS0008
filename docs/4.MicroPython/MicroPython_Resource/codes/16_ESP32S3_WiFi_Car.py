@@ -49,8 +49,8 @@ def set_claw_angle(angle):
     duty = int(pulse_us / 20000 * 65535)
     claw_pwm.duty_u16(duty)
 
-CLAW_OPEN_ANGLE = 140
-CLAW_CLOSE_ANGLE = 90
+CLAW_OPEN_ANGLE = 160
+CLAW_CLOSE_ANGLE = 70
 servoAngle = CLAW_CLOSE_ANGLE
 set_claw_angle(servoAngle)
 

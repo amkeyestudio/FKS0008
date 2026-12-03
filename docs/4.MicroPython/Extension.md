@@ -69,8 +69,8 @@ SERVO_PIN = 11
 # Tell the magic box: "Please initialize (prepare) pin 11, we are going to start controlling the servo!"
 car.Servo_init(SERVO_PIN)
 
-# Issue the first command: make the servo turn to 140 degrees first (gripper closed)
-car.Servo_set_angle(140)
+# Issue the first command: make the servo turn to 160 degrees first (gripper open)
+car.Servo_set_angle(160)
 
 while True:
     # Continuously read and parse serial data
@@ -80,7 +80,7 @@ while True:
     cam.readData()
     colorVal = cam.color()
     if colorVal == "RED" or colorVal == "YELLOW" :
-        car.Servo_set_angle(90)
+        car.Servo_set_angle(70)
         time.sleep(0.3)
         print(colorVal)
         if colorVal == "RED":
@@ -92,7 +92,7 @@ while True:
         time.sleep(0.3)
         car.stop_motor()
         time.sleep(0.3)
-        car.Servo_set_angle(140)
+        car.Servo_set_angle(160)
         time.sleep(0.2)
         car.back(BASE_SPEED, BASE_SPEED)
         time.sleep(0.3)
@@ -112,8 +112,8 @@ while True:
 
 ### 1.4 Experimental Verification
 
-1. **Power-on Initialization**: After the car is powered on, the servo turns to 140 degrees, and the football gripper fully opens. The car remains stationary in place, and the TinyVision module camera indicator lights up.
-2. **Recognizing Red Objects**: When a red object is placed directly in front of the camera, the car's football gripper quickly closes (90 degrees) to clamp the object; the car then rotates in place to the left by about 90 degrees; next, it drives straight forward for a certain distance; upon reaching the designated location, it stops, and the football gripper opens to release the object; afterwards, the car reverses back to near the origin, rotates 90 degrees to the right to realign the car body, and finally stops and waits.
+1. **Power-on Initialization**: After the car is powered on, the servo turns to 160 degrees, and the football gripper fully opens. The car remains stationary in place, and the TinyVision module camera indicator lights up.
+2. **Recognizing Red Objects**: When a red object is placed directly in front of the camera, the car's football gripper quickly closes (70 degrees) to clamp the object; the car then rotates in place to the left by about 90 degrees; next, it drives straight forward for a certain distance; upon reaching the designated location, it stops, and the football gripper opens to release the object; afterwards, the car reverses back to near the origin, rotates 90 degrees to the right to realign the car body, and finally stops and waits.
 3. **Recognizing Yellow Objects**: The action flow is identical to that of the red object, but the turning direction is reversed (turns right first, then turns left to realign after releasing).
 4. **No Target or Wrong Color**: The car remains stationary, and the football gripper stays open.
 

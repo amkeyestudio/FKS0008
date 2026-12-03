@@ -14,7 +14,7 @@ Before a gripper can grab or shoot, it has to be able to open and close on comma
 
 After completing this lesson, you will be able to:
 
-*   **Recognise the Gripper on the Car**: Understand that the two fingers are moved by one servo and that only two angles are used — 90° for closed, 140° for open.
+*   **Recognise the Gripper on the Car**: Understand that the two fingers are moved by one servo and that only two angles are used — 70° for closed, 160° for open.
 *   **Use the Car Library**: Initialise the claw servo with `car.Claw_Servo_init()` and set its angle with `car.Claw_Servo_set_angle()`.
 *   **Keep the Rest of the Car Quiet**: Stop the motors and centre the pan servo so a floating input does not make the wheels creep or the claw jitter.
 *   **Write a Smooth Sweep**: Move the fingers one degree at a time with `time.sleep_ms()` instead of jumping straight to the target angle.
@@ -43,19 +43,19 @@ The command is a **PWM** signal: a 50 Hz frame lasting 20 ms, in which the width
 
 ```python
 car.Claw_Servo_init(11)
-car.Claw_Servo_set_angle(90)
+car.Claw_Servo_set_angle(70)
 ```
 
-### 2. Why 90° Is Closed and 140° Is Open
+### 2. Why 70° Is Closed and 160° Is Open
 
 The gripper has no sensor and no motor for each finger. The two fingers are linked mechanically, so one servo rotation moves both at once. Of all the angles the servo can reach, only two matter in this project:
 
 | Angle | Fingers | Meaning |
 | :--- | :--- | :--- |
-| 90° | Closest together | Grip an object / shoot a ball |
-| 140° | Widest open | Release an object / get ready to catch |
+| 70° | Closest together | Grip an object / shoot a ball |
+| 160° | Widest open | Release an object / get ready to catch |
 
-Note that the closed position is **90°, not 0°**. That is decided by the mechanics: writing 0° would drive the linkage into a dead point and leave the gears straining. For the same reason the program starts at 90° instead of 0°, and you should never force the fingers by hand while the servo is powered — switch off first if you want to check the free travel.
+These two values are the calibration of this gripper, not arbitrary numbers: 70° is where the fingers meet an object at full squeeze, and 160° is where the linkage is fully unfolded. Both sit well inside the servo's 0–180° range, and that margin is deliberate — writing 0° or 180° would push the linkage past its stops and leave the gears straining against a dead point. For the same reason the program parks at 70° on power-on, and you should never force the fingers by hand while the servo is powered — switch off first if you want to check the free travel.
 
 ### 3. Keep the Motors and Pan Servo Quiet
 
@@ -72,7 +72,7 @@ This is the same motor-pin setup used by Lesson 16, with the pan servo parked at
 
 ### 4. Sweep Instead of Jump
 
-A direct `car.Claw_Servo_set_angle(140)` puts the fingers at 140° immediately. The jaws snap open with a "pop" and stop before a ball has had time to roll in. The program walks the angle up one degree at a time instead:
+A direct `car.Claw_Servo_set_angle(160)` puts the fingers at 160° immediately. The jaws snap open with a "pop" and stop before a ball has had time to roll in. The program walks the angle up one degree at a time instead:
 
 ```python
 for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):
@@ -80,11 +80,11 @@ for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):
     time.sleep_ms(STEP_MS)
 ```
 
-Fifty steps at 15 ms take about 0.75 s. That slower movement is the point: it gives an object time to settle between the fingers. `time.sleep_ms(15)` spaces out the updates so the servo follows smoothly instead of jittering — it is not waiting for the servo to arrive, because the servo moves itself.
+Ninety-one writes at 15 ms take about 1.37 s. That slower movement is the point: it gives an object time to settle between the fingers. `time.sleep_ms(15)` spaces out the updates so the servo follows smoothly instead of jittering — it is not waiting for the servo to arrive, because the servo moves itself.
 
 ### 5. One Cycle of the Program
 
-The loop has no branches and no sensors to read. It opens the gripper to 140°, pauses, closes it back to 90°, pauses, and repeats. The sequence is drawn in 4.17.6.
+The loop has no branches and no sensors to read. It opens the gripper to 160°, pauses, closes it back to 70°, pauses, and repeats. The sequence is drawn in 4.17.6.
 
 ## 4.17.5 Wiring Instructions
 
@@ -122,8 +122,8 @@ from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 import time
 
 STEP_MS = 15               # Delay per degree (ms), smaller is faster
-CLAW_OPEN = 140            # Claw fully open
-CLAW_CLOSE = 90            # Claw closed
+CLAW_OPEN = 160            # Claw fully open
+CLAW_CLOSE = 70            # Claw closed
 
 # Create the car object
 car = Keyes_ESP32S3_4WD()
@@ -142,12 +142,12 @@ time.sleep(1)
 
 # Repeatedly open and close the claw, one degree at a time
 while True:
-    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):       # 90 -> 140: open
+    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):       # 70 -> 160: open
         car.Claw_Servo_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)
 
-    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1):   # 140 -> 90: close
+    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1):   # 160 -> 70: close
         car.Claw_Servo_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)
@@ -174,8 +174,8 @@ The first line borrows the car library for the ESP32S3 4WD car; the second bring
 
 ```python
 STEP_MS = 15               # Delay per degree (ms), smaller is faster
-CLAW_OPEN = 140            # Claw fully open
-CLAW_CLOSE = 90            # Claw closed
+CLAW_OPEN = 160            # Claw fully open
+CLAW_CLOSE = 70            # Claw closed
 ```
 
 `STEP_MS` sets how fast the fingers sweep — a smaller value means a faster movement. `CLAW_OPEN` and `CLAW_CLOSE` are the two angles the gripper uses, so they are named once and reused everywhere.
@@ -199,9 +199,9 @@ car.Claw_Servo_set_angle(CLAW_CLOSE)
 time.sleep(1)
 ```
 
-`Claw_Servo_init(11)` attaches the claw servo to GPIO11. `Claw_Servo_set_angle(CLAW_CLOSE)` parks the fingers at 90° on power-on, avoiding the 0° dead point where the gears would be under load. The one-second pause lets the servo settle before the loop starts.
+`Claw_Servo_init(11)` attaches the claw servo to GPIO11. `Claw_Servo_set_angle(CLAW_CLOSE)` parks the fingers at 70° on power-on, keeping well clear of the 0° dead point where the gears would be under load. The one-second pause lets the servo settle before the loop starts.
 
-### 5. Opening: 90° → 140°
+### 5. Opening: 70° → 160°
 
 ```python
 for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):
@@ -209,9 +209,9 @@ for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):
     time.sleep_ms(STEP_MS)
 ```
 
-`range(90, 141)` walks the angle from 90 up to 140 one degree at a time. Each step writes the angle and waits 15 ms, so the sweep takes roughly 0.75 s — slow enough for a ball to roll into the fingers. Set `STEP_MS` to 0 and the jaws snap open before the ball arrives.
+`range(70, 161)` walks the angle from 70 up to 160 one degree at a time. Each step writes the angle and waits 15 ms, so the sweep takes roughly 1.37 s — slow enough for a ball to roll into the fingers. Set `STEP_MS` to 0 and the jaws snap open before the ball arrives.
 
-### 6. Closing: 140° → 90°
+### 6. Closing: 160° → 70°
 
 ```python
 for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1):
@@ -219,7 +219,7 @@ for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1):
     time.sleep_ms(STEP_MS)
 ```
 
-The return sweep is the mirror image: `range(140, 89, -1)` walks down from 140 to 90 with the same write-and-wait rhythm. Closing slowly lets the object settle instead of flicking it away. Gripping force comes from the servo's stall torque, not from a "tighter" angle — writing 85° instead of 90° does not grip harder, it only drives the gears into their limit.
+The return sweep is the mirror image: `range(160, 69, -1)` walks down from 160 to 70 with the same write-and-wait rhythm. Closing slowly lets the object settle instead of flicking it away. Gripping force comes from the servo's stall torque, not from a "tighter" angle — writing 65° instead of 70° does not grip harder, it only drives the gears into their limit.
 
 ### 7. The Two Pauses
 
@@ -227,7 +227,7 @@ The return sweep is the mirror image: `range(140, 89, -1)` walks down from 140 t
 time.sleep_ms(500)
 ```
 
-Half a second at full open and another at full close make the movement easy to follow. One full cycle is 750 + 500 + 750 + 500 = **2500 ms**, roughly 24 open-close cycles per minute.
+Half a second at full open and another at full close make the movement easy to follow. One full cycle is 1365 + 500 + 1365 + 500 = **3730 ms**, roughly 16 open-close cycles per minute.
 
 This lesson only checks the mechanism. Its real use comes in Lesson 16 (WiFi Car) and Lesson 18 (Soccer Smart Car), where the gripper grabs an object or shoots a ball and then moves on to the next step instead of swinging back and forth.
 
@@ -235,11 +235,11 @@ This lesson only checks the mechanism. Its real use comes in Lesson 16 (WiFi Car
 
 After uploading the program, watch the gripper go through one full cycle:
 
-1.  **Power-on**: the fingers close to 90° and hold for one second — this is `Claw_Servo_set_angle(CLAW_CLOSE)` taking effect.
-2.  **Opening**: the fingers move to 140° in about 0.75 s, one degree at a time.
-3.  **Full open**: the gripper pauses for half a second at 140°.
-4.  **Closing**: the fingers return to 90° in about 0.75 s.
-5.  **Full close**: the gripper pauses for half a second at 90°, then starts the next round.
+1.  **Power-on**: the fingers close to 70° and hold for one second — this is `Claw_Servo_set_angle(CLAW_CLOSE)` taking effect.
+2.  **Opening**: the fingers move to 160° in about 1.37 s, one degree at a time.
+3.  **Full open**: the gripper pauses for half a second at 160°.
+4.  **Closing**: the fingers return to 70° in about 1.37 s.
+5.  **Full close**: the gripper pauses for half a second at 70°, then starts the next round.
 
 ![A-17](./media/A-17.gif)
 
@@ -259,18 +259,18 @@ After uploading the program, watch the gripper go through one full cycle:
 
 **Issue: The fingers open so wide that they cannot hold anything**
 
-*   **Cause**: 140° is the mechanical maximum; for a small object the jaws close too late.
-*   **Solution**: Reduce `CLAW_OPEN` from 140 to about 130 — a smaller opening often grips more securely. Do not push `CLAW_CLOSE` below 85°, where the servo strains and heats up.
+*   **Cause**: 160° is the widest open position of the linkage; for a small object the jaws close too late.
+*   **Solution**: Reduce `CLAW_OPEN` from 160 to about 150 — a smaller opening often grips more securely. Do not push `CLAW_CLOSE` below 65°, where the servo strains and heats up.
 
 **Issue: The jaws snap shut with a "pop" and the ball flies away**
 
 *   **Cause**: The degree-by-degree sweep was replaced by a direct `write`, or `STEP_MS` was set to 0.
-*   **Solution**: Keep the `for` loop and a non-zero `STEP_MS`. The 0.75 s interval is what gives the ball time to roll into the fingers.
+*   **Solution**: Keep the `for` loop and a non-zero `STEP_MS`. The 1.37 s interval is what gives the ball time to roll into the fingers.
 
 **Issue: The fingers buzz at a certain angle**
 
 *   **Cause**: The servo is stalled against a mechanical limit.
-*   **Solution**: Cut the power, move the fingers by hand to find the free travel, then pull 90° or 140° back a few degrees in the code.
+*   **Solution**: Cut the power, move the fingers by hand to find the free travel, then pull 70° or 160° back a few degrees in the code.
 
 ## 4.17.10 Safety Tips
 

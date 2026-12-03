@@ -169,8 +169,8 @@ const int echoPin = 12;  // Ultrasonic echo pin (IO12)
 
 // ================= Claw Servo Configuration =================
 const int SERVO_PIN = 11;          // Claw servo signal pin
-const int CLAW_OPEN_ANGLE = 140;   // Claw open angle
-const int CLAW_CLOSE_ANGLE = 90;   // Claw close angle
+const int CLAW_OPEN_ANGLE = 160;   // Claw open angle
+const int CLAW_CLOSE_ANGLE = 70;   // Claw close angle
 const int SERVO_STEP = 10;         // Servo adjustment step
 int servoAngle = CLAW_CLOSE_ANGLE;  // Current claw angle, default closed
 int panAngle = 90;                  // Current pan servo angle, default centered
@@ -723,8 +723,8 @@ String moveCommand = server.arg("move");
 | `■` | `/cmd?move=stop` | `setMode("manual")` | Stop and return to manual |
 | `Pan-L` | `/cmd?move=servo_plus` | `panAngle += 10` | Pan servo turns left |
 | `Pan-R` | `/cmd?move=servo_minus` | `panAngle -= 10` | Pan servo turns right |
-| `Open` | `/cmd?move=claw_open` | `servoAngle = 140` | Claw opens |
-| `Close` | `/cmd?move=claw_close` | `servoAngle = 90` | Claw closes |
+| `Open` | `/cmd?move=claw_open` | `servoAngle = 160` | Claw opens |
+| `Close` | `/cmd?move=claw_close` | `servoAngle = 70` | Claw closes |
 | `Line Track` | `/cmd?mode=line` | `carMode = "line"` | Enter tracking mode |
 | `Avoidance` | `/cmd?mode=avoid` | `carMode = "avoid"` | Enter avoidance mode |
 | `Follow` | `/cmd?mode=follow` | `carMode = "follow"` | Enter following mode |
@@ -732,63 +732,6 @@ String moveCommand = server.arg("move");
 
 ![image-20260920095951063](./media/image-20260920095951063.png)
 
-### 8. Front-end Page (`webpage.h`)
-
-The complete page source is listed below. Keep the file in the same folder as the `.ino` sketch.
-
-```cpp
-#ifndef WEBPAGE_H
-#define WEBPAGE_H
-
-const char index_html[] PROGMEM = R"rawliteral(
-<!DOCTYPE html><html><head>
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-body{font-family:Arial;text-align:center;background:#f4f4f4;margin:10px}
-.card{background:#fff;border-radius:12px;padding:10px;max-width:500px;margin:auto}
-.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
-button{height:70px;font-size:20px;border:none;border-radius:12px;color:#fff;cursor:pointer}
-.mode-btn{height:45px;font-size:16px;background:#3F51B5}
-.f{background:#4CAF50}.b{background:#F44336}.l{background:#FF9800}
-.r{background:#2196F3}.s{background:#666}.x{background:#009688}.v{background:#9C27B0}
-</style></head><body>
-<div class="card">
-<h2>ESP32 Smart Car</h2>
-<p>Ultrasonic: <span id="d">0</span> cm</p>
-<p id="st">Status: Manual</p>
-
-<div class="mode-grid">
-<button class="mode-btn" onclick="setMode('line')">Line Track</button>
-<button class="mode-btn" onclick="setMode('avoid')">Avoidance</button>
-<button class="mode-btn" onclick="setMode('follow')">Follow</button>
-<button class="mode-btn" onclick="setMode('manual')">Manual Mode</button>
-</div>
-
-<div class="grid">
-<!-- Pan-L and Pan-R turn the pan servo left / right -->
-<button class="v" onclick="cmd('servo_plus')">Pan-L</button>
-<button class="f" onmousedown="cmd('forward')" onmouseup="cmd('stop')" ontouchstart="cmd('forward')" ontouchend="cmd('stop')">↑</button>
-<button class="v" onclick="cmd('servo_minus')">Pan-R</button>
-
-<button class="l" onmousedown="cmd('left')" onmouseup="cmd('stop')" ontouchstart="cmd('left')" ontouchend="cmd('stop')">←</button>
-<button class="s" onclick="cmd('stop')">■</button>
-<button class="r" onmousedown="cmd('right')" onmouseup="cmd('stop')" ontouchstart="cmd('right')" ontouchend="cmd('stop')">→</button>
-
-<!-- These two buttons fully open and close the claw -->
-<button class="x" onclick="cmd('claw_open')">Open</button>
-<button class="b" onmousedown="cmd('backward')" onmouseup="cmd('stop')" ontouchstart="cmd('backward')" ontouchend="cmd('stop')">↓</button>
-<button class="x" onclick="cmd('claw_close')">Close</button>
-</div></div>
-<script>
-function cmd(c){document.getElementById('st').innerText='Command: '+c;fetch('/cmd?move='+c);}
-function setMode(m){document.getElementById('st').innerText='Mode: '+m;fetch('/cmd?mode='+m);}
-setInterval(()=>{fetch('/distance').then(r=>r.text()).then(t=>document.getElementById('d').innerText=t);},500);
-</script></body></html>
-)rawliteral";
-
-#endif
-```
 
 ## 3.16.8 Experimental Results
 
@@ -799,7 +742,7 @@ setInterval(()=>{fetch('/distance').then(r=>r.text()).then(t=>document.getElemen
 5.  **Manual Test**:
     *   Press and hold `↑` and both wheels rotate forward; release and the car stops. The status line shows `Command: forward` then `Command: stop`.
     *   Press `Pan-L` / `Pan-R` and the pan servo (with the ultrasonic module on it) swings left / right in 10° steps.
-    *   Press `Open` / `Close` and the claw opens to 140° / closes to 90°.
+    *   Press `Open` / `Close` and the claw opens to 160° / closes to 70°.
     *   Wave your hand in front of the ultrasonic module and watch the `Ultrasonic: xx cm` figure change about twice a second.
 6.  **Line Track**: Place the car on a black line and press `Line Track`. The status line shows `Mode: line` and the car starts following the tape. If it turns the wrong way, swap the two motor wires (or the AIN / BIN definitions).
 7.  **Avoidance**: Press `Avoidance` and put your hand 10 cm in front of the sensor. The car should stop, swing the pan left and right, and then turn towards the free side.

@@ -26,8 +26,8 @@ const int echoPin = 12;  // Ultrasonic echo pin (IO12)
 
 // ================= Claw Servo Configuration =================
 const int SERVO_PIN = 11;          // Claw servo signal pin
-const int CLAW_OPEN_ANGLE = 140;   // Claw open angle
-const int CLAW_CLOSE_ANGLE = 90;   // Claw close angle
+const int CLAW_OPEN_ANGLE = 160;   // Claw open angle
+const int CLAW_CLOSE_ANGLE = 70;   // Claw close angle
 const int SERVO_STEP = 10;         // Servo adjustment step
 int servoAngle = CLAW_CLOSE_ANGLE;  // Current claw angle, default closed
 int panAngle = 90;                  // Current pan servo angle, default centered

@@ -9,6 +9,21 @@
 #define MOTOR_BIN 38  // Channel B direction control (Right wheel)
 #define MOTOR_BEN 21  // Channel B PWM control (Right wheel speed)
 
+// ================= Remote Control Key Codes =================
+// Key codes of the 17-key infrared remote control supplied with the kit (NEC protocol)
+// If the remote control is replaced, read the real values in the Serial Monitor of lesson 13 and edit these five lines
+#define KEY_UP    70  // Up arrow on the direction pad
+#define KEY_DOWN  21  // Down arrow on the direction pad
+#define KEY_LEFT  68  // Left arrow on the direction pad
+#define KEY_RIGHT 67  // Right arrow on the direction pad
+#define KEY_STOP  64  // OK key in the middle of the direction pad
+
+// Stop automatically if no valid key arrives within this time, so that the car
+// will not keep running away when the remote control is out of sight or out of power
+#define STOP_AFTER 1500
+
+unsigned long lastKeyTime = 0;  // Timestamp of the last valid key press
+
 void setup() {
   // Initialize serial communication with a baud rate of 115200
   Serial.begin(115200);
@@ -35,42 +50,74 @@ void setup() {
 void loop() {
   // Check if an infrared signal has been successfully decoded
   if (IrReceiver.decode()) {
-    Serial.println("------ Infrared Data ------");
-    
     // Get the decoded 8-bit command code
-    int irCommand = IrReceiver.decodedIRData.command;
-    
-    Serial.print("IR Value:");
-    Serial.println(irCommand); 
-    Serial.println("---------------------");
-    
-    // Execute corresponding actions based on the 8-bit command code
-    // Note: Command codes may vary for different remote controls; modify according to the actual values printed on the serial monitor
-    switch (irCommand) {
-      case 70: // Corresponds to the 'Up' key on the remote control (Decimal 70)
-        forward(200, 200); 
-        break;
-      case 21: // Corresponds to the 'Down' key on the remote control (Decimal 21)
-        back(200, 200); 
-        break;
-      case 68: // Corresponds to the 'Left' key on the remote control (Decimal 68)
-        left(200, 200); 
-        break;
-      case 67: // Corresponds to the 'Right' key on the remote control (Decimal 67)
-        right(200, 200); 
-        break;
-      case 64: // Corresponds to the 'OK' key on the remote control (Decimal 64)
-        stopMotor(); 
-        break;
-      default:
-        // Do nothing if an undefined key is pressed
-        break;
+    uint8_t irCommand = IrReceiver.decodedIRData.command;
+
+    // A held key does not send the whole frame again; the remote control only sends
+    // a short repeat frame every 108 ms, and the library marks it with this flag
+    bool holding = IrReceiver.decodedIRData.flags & IRDATA_FLAGS_IS_REPEAT;
+
+    if (holding) {
+      // A repeat frame means the key is still held down, so only refresh the stop timer
+      lastKeyTime = millis();
+    } else {
+      // A fresh press: print the decoded code first, which is the value used in the switch below
+      Serial.println("------ Infrared Data ------");
+      Serial.print("IR Value:");
+      Serial.println(irCommand);
+      Serial.println("---------------------");
+
+      if (isKnownKey(irCommand)) {
+        handleKey(irCommand);      // Execute the action of this key
+        lastKeyTime = millis();    // Refresh the stop timer
+      }
     }
 
     // Resume the receiving state, clear the buffer, and prepare to receive the next infrared signal
     // This step is critical; without it, the receiver will stop working after processing one signal
     IrReceiver.resume();
   }
+
+  // Stop the car if no valid key press has been received for more than 1.5 s
+  if (millis() - lastKeyTime > STOP_AFTER) {
+    stopMotor();
+  }
+}
+
+// ================= Key Handling =================
+
+// Execute the action bound to the key code
+void handleKey(uint8_t cmd) {
+  switch (cmd) {
+    case KEY_UP:    // Up arrow: drive forward
+      Serial.println("Status: Forward");
+      forward(200, 200);
+      break;
+    case KEY_DOWN:  // Down arrow: drive backward
+      Serial.println("Status: Backward");
+      back(200, 200);
+      break;
+    case KEY_LEFT:  // Left arrow: spin left in place
+      Serial.println("Status: Turn left");
+      left(200, 200);
+      break;
+    case KEY_RIGHT: // Right arrow: spin right in place
+      Serial.println("Status: Turn right");
+      right(200, 200);
+      break;
+    case KEY_STOP:  // OK key: stop immediately
+      Serial.println("Status: Stop");
+      stopMotor();
+      break;
+    default:        // Undefined key: do nothing
+      break;
+  }
+}
+
+// Whether the key code is one of the five keys defined above
+bool isKnownKey(uint8_t cmd) {
+  return cmd == KEY_UP || cmd == KEY_DOWN || cmd == KEY_LEFT ||
+         cmd == KEY_RIGHT || cmd == KEY_STOP;
 }
 
 // ================= Motor Control Functions =================
