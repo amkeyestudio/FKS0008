@@ -49,10 +49,13 @@ This is called "**feedback control**" (sending the output result back to influen
 
 ### 4.9.4.3 How Do the Motors Coordinate for Steering?
 
-To make the car turn, we don't need to turn the front wheels like a real car. We rely on "**differential steering**" (turning by running the left and right wheels at different speeds):
+To make the car turn, we don't need to turn the front wheels like a real car. We rely on "**differential steering**" (turning by running the left and right wheels at different speeds). Three levels are used, and the harder the correction, the further the line has drifted:
 
-*   **Turn Left**: The left motor stops or slows down, and the right motor runs fast.
-*   **Turn Right**: The right motor stops or slows down, and the left motor runs fast.
+*   **Level 1 — gentle veer**: the inner wheel drops to half speed while the outer wheel keeps full speed.
+*   **Level 2 — pivot**: the inner wheel stops completely and the car swings around it.
+*   **Level 3 — spin in place**: the inner wheel reverses, so the car rotates on the spot.
+
+For a left turn the inner wheel is the left one; for a right turn it is the right one.
 
 ## 4.9.5 Wiring Instructions
 
@@ -69,82 +72,101 @@ Wiring is the most critical step in the car experiment because there are many wi
 
 ## 4.9.6 Sample Program
 
-This code makes the car continuously read the status of the 5 sensors. If the middle sensor detects a black line, the car goes straight; if the left side detects it, the car turns right to correct; if the right side detects it, the car turns left to correct.
-
-*(Note: The original code block was marked as cpp, but the actual content is Python syntax. It has been corrected to python for proper syntax highlighting.)*
+This program reads the five probes once per cycle, packs them into a five-bit state code, and answers with one of three levels of correction — a gentle veer, a pivot on one wheel, or a spin in place. When the line disappears completely, the car remembers which side it last saw and spins back to look for it.
 
 ```python
 # ==================== Import Modules ====================
-# Take out the "remote control" (Keyes_ESP32S3_4WD) specially designed to control the car from the "toolbox" named ESP32S3_4WD_Car
+# Toolbox that drives the car hardware
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
-# Import the time module to make the program "wait" (delay)
+# time module for delays and the loop period
 import time
 
-# Start the "remote control" and give it a short name called car; we will use car to command it later
+# Create the car object; every command below goes through it
 car = Keyes_ESP32S3_4WD()
 
-# ==================== Pin Definitions ====================
-# The line tracking sensor is connected via the PCF8574 expansion chip. Here we define the I2C (a communication protocol) pins
-I2C_SCL = 9   # Set the I2C "clock line" pin to pin 9, used to synchronize the rhythm of data transmission
-I2C_SDA = 8   # Set the I2C "data line" pin to pin 8, used to actually transmit data
-
-# Tell the car that the line tracking sensor is connected to the previously defined pins 9 and 8, and initialize (start) the sensor
+# ==================== Line Tracking Sensor ====================
+# The 5-channel module hangs on the PCF8574 expander, which talks over I2C
+I2C_SCL = 9   # I2C clock line
+I2C_SDA = 8   # I2C data line
 car.Line_init(I2C_SCL, I2C_SDA)
 
-# Define the motor control pins (pins are the metal interfaces on the development board used to output electrical signals)
-MOTOR_AIN = 40  # Define channel A's (left wheel) direction control pin as pin 40, determining whether the left wheel rotates forward or backward
-MOTOR_AEN = 41  # Define channel A's (left wheel) speed control pin as pin 41, determining how fast the left wheel rotates
-MOTOR_BIN = 38  # Define channel B's (right wheel) direction control pin as pin 38, determining whether the right wheel rotates forward or backward
-MOTOR_BEN = 21  # Define channel B's (right wheel) speed control pin as pin 21, determining how fast the right wheel rotates
-
-# Tell the car that the motors are connected to the previously defined pins 40, 41, 38, and 21, and initialize (start) the motors
+# ==================== Motor Pins ====================
+MOTOR_AIN = 40  # Left wheel direction
+MOTOR_AEN = 41  # Left wheel speed
+MOTOR_BIN = 38  # Right wheel direction
+MOTOR_BEN = 21  # Right wheel speed
 car.Motor_init(MOTOR_AIN, MOTOR_AEN, MOTOR_BIN, MOTOR_BEN)
 
-# Define speed parameters (numerical range is 0 to 255, where 255 is the fastest and 0 is stopped)
-BASE_SPEED = 220  # Set the base straight-line speed to 220, which is relatively fast yet controllable
-TURN_SPEED = 220  # Set the turning speed to 220, keeping it consistent with the straight-line speed
+# ==================== Speed Parameters ====================
+BASE_SPEED = 190         # Straight-line speed
+SPIN_SPEED = 210         # Differential speed for the sharpest turns
+START_DELAY_MS = 2000    # Pause before the first move, so the car can be placed on the tape
+DEBUG_INTERVAL_MS = 500  # Print ABCDE at most twice a second; set to 0 to silence
 
-# Stop all motors in the initial state to prevent the car from running around as soon as it is powered on
+# Remember the last deviation: 0 straight, 1 line on the left, 2 line on the right
+last_dir = 0
+
+# Stop first, then wait, so the car does not jump off the table on power-up
 car.stop_motor()
-# Print a startup message on the computer to tell us that the program has started running
 print("Line Tracking Start")
+time.sleep_ms(START_DELAY_MS)
+
+last_print = time.ticks_ms()
 
 # ==================== Main Loop ====================
-# This is an "infinite loop", meaning as long as the car has power, the code inside will execute over and over again
 while True:
-    # Read the status of the 5 sensors and assign the results to A, B, C, D, E respectively (1 means seeing a black line, 0 means seeing white)
+    # 1 means the probe sees the black line, 0 means white
     A, B, C, D, E = car.Line_get_data()
 
-    # Concatenate the status of A, B, C, D, E into a sentence and print it to the computer's "Serial Monitor" for easy observation
-    print("ABCDE: {}{}{}{}{}".format(A, B, C, D, E))
-
-    # Combine the 5 numbers A, B, C, D, E into a single "status code" (using bitwise operations to shift bits and assemble them)
+    # Pack the five probes into one 5-bit state code
     state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E
 
-    # According to the combined status code, use "if... then..." logic to decide how the car should move
-    if state == 0b01110:
-        # If the status code is 0b01110 (meaning the middle 3 sensors B, C, D see the black line), it means the car is right in the middle
-        # Make the car move straight forward at the base speed
-        car.forward(BASE_SPEED, BASE_SPEED)
-    elif state in (0b11100, 0b11000, 0b10000):
-        # If the status code is 0b11100, 0b11000, or 0b10000 (meaning the left sensors A or B see the black line), it means the car has drifted to the left
-        # Make the car turn left (left wheel speed set to BASE_SPEED, right wheel speed set to BASE_SPEED/0 depending on differential implementation, achieving a left turn via differential speed)
-        car.left(BASE_SPEED, BASE_SPEED)
-    elif state in (0b00111, 0b00011, 0b00001):
-        # If the status code is 0b00111, 0b00011, or 0b00001 (meaning the right sensors D or E see the black line), it means the car has drifted to the right
-        # Make the car turn right (achieving a right turn via differential speed)
-        car.right(BASE_SPEED, BASE_SPEED)
+    # Three levels of correction: the further the line has drifted, the harder the turn
+    if state in (0b00100, 0b01110, 0b11111):
+        # Centred, wide line, or crossing: go straight
+        car.drive_motors(BASE_SPEED, BASE_SPEED)
+        last_dir = 0
+    elif state == 0b01100:
+        # Slightly left: only the inner wheel slows down
+        car.drive_motors(BASE_SPEED // 2, BASE_SPEED)
+        last_dir = 1
+    elif state in (0b01000, 0b11100):
+        # Left: pivot around the stopped left wheel
+        car.drive_motors(0, BASE_SPEED)
+        last_dir = 1
+    elif state in (0b11000, 0b10000):
+        # Far left: spin in place, left wheel reversed
+        car.drive_motors(-SPIN_SPEED, SPIN_SPEED)
+        last_dir = 1
+    elif state == 0b00110:
+        # Slightly right: only the inner wheel slows down
+        car.drive_motors(BASE_SPEED, BASE_SPEED // 2)
+        last_dir = 2
+    elif state in (0b00010, 0b00111):
+        # Right: pivot around the stopped right wheel
+        car.drive_motors(BASE_SPEED, 0)
+        last_dir = 2
+    elif state in (0b00011, 0b00001):
+        # Far right: spin in place, right wheel reversed
+        car.drive_motors(SPIN_SPEED, -SPIN_SPEED)
+        last_dir = 2
     elif state == 0b00000:
-        # If the status code is 0b00000 (meaning none of the 5 sensors see the black line), it means the car has completely deviated from the track
-        # Immediately stop all motors to prevent the car from getting lost
-        car.stop_motor()
-    else:
-        # For other complex states (such as seeing two lines at the same time), the situation is special
-        # Make the car go straight at a slower speed (150) to try to slowly correct the direction
-        car.forward(150, 150)
+        # Line lost: search towards the side it was last seen on
+        if last_dir == 1:
+            car.drive_motors(-SPIN_SPEED, SPIN_SPEED)
+        elif last_dir == 2:
+            car.drive_motors(SPIN_SPEED, -SPIN_SPEED)
+        else:
+            car.stop_motor()
+    # Any other combination is a crossing or noise: hold the previous command
 
-    # Pause the program for 50 milliseconds (0.05 seconds) to control the loop speed, preventing the car from reacting too quickly and oscillating (swaying left and right)
-    time.sleep_ms(50)
+    # Throttled status print, cheap enough to leave in the control loop
+    if DEBUG_INTERVAL_MS and time.ticks_diff(time.ticks_ms(), last_print) >= DEBUG_INTERVAL_MS:
+        print("ABCDE={}{}{}{}{}  state={}".format(A, B, C, D, E, bin(state)))
+        last_print = time.ticks_ms()
+
+    # Control period
+    time.sleep_ms(2)
 ```
 
 ## 4.9.7 Code Explanation
@@ -159,24 +181,31 @@ To help you fully understand the code above, we break down the core logic and ex
     *   Suppose the sensors return `A=0, B=1, C=1, D=1, E=0`.
     *   The purpose of this line of code is to string these 5 independent numbers together into a 5-digit binary code, much like skewering candied haws: `01110`.
     *   This way, the car only needs to evaluate this single "state code" to know exactly where the black line is.
-5.  **Logic Evaluation `if...elif...else`**:
-    *   If the state code is `01110` (the middle three are 1s), it means the black line is right in the center, so `car.forward` (move straight) is executed.
-    *   If the state code is `11100` or similar (the left side is 1), it means the black line has drifted to the left, so `car.left` (turn left to correct) is executed.
-    *   If the state code is `00000` (all 0s), it means the line is completely out of view, so `car.stop_motor` (stop to stay safe) is executed.
-6.  **Delay `time.sleep_ms(200)`**: After each loop execution, the program rests for 200 milliseconds. **Why?** If the car reacts too quickly and makes sharp steering adjustments the moment it deviates slightly, it will weave back and forth across the road like a novice driver. Adding a little delay makes the car's movements smoother.
+5.  **Logic Evaluation `if...elif...else`**: The state code selects one of eight groups, and each group sends a different pair of wheel speeds:
+    *   `00100`, `01110`, `11111` — line centred, wide line, or a crossing: both wheels at `BASE_SPEED`.
+    *   `01100` — slightly left: left wheel `BASE_SPEED // 2`, right wheel `BASE_SPEED`.
+    *   `01000`, `11100` — further left: left wheel `0`, right wheel `BASE_SPEED`, so the car pivots around the stopped wheel.
+    *   `11000`, `10000` — far left: `-SPIN_SPEED` and `+SPIN_SPEED`, a spin in place.
+    *   `00110`, `00010` / `00111`, `00011` / `00001` — the exact mirror image for a line on the right.
+    *   `00000` — line lost: look at `last_dir` and spin back towards the side it was last seen on.
+    *   Any other combination (a crossing or noise) — hold the previous command for one cycle.
+6.  **One Motor Function `car.drive_motors(left, right)`**: it replaces the four helpers `forward`, `back`, `left` and `right`. A positive value drives that wheel forward, a negative value reverses it, so `car.drive_motors(BASE_SPEED, BASE_SPEED)` is straight ahead, `car.drive_motors(0, BASE_SPEED)` pivots left, and `car.drive_motors(-SPIN_SPEED, SPIN_SPEED)` spins left on the spot.
+7.  **Remembering the Side `last_dir`**: every correction also records where the line was (`1` left, `2` right, `0` straight). When all five probes suddenly read white, that memory decides which way to turn back, instead of stopping dead at the first gap in the tape.
+8.  **Delay `time.sleep_ms(2)`**: the loop runs roughly 300 times a second. **Why so fast?** The car keeps rolling while the probes are read, so a slow loop means every correction arrives late and the car weaves. If yours still weaves, raise this value first (5 or 10 ms) before lowering the speed.
 
 ## 4.9.8 Experimental Phenomenon
 
 When you upload the code to the ESP32S3 Pro development board and place the car on a white sheet of paper with a black tape track:
 
-1.  **Initial State**: The car should remain stationary, or the motors should have a slight holding torque.
+1.  **Initial State**: The motors stay stopped for two seconds (`START_DELAY_MS`), which gives you time to place the car on the tape.
 2.  **Placed on the Line**: When you align the middle sensor of the car with the black line, the car should start **moving straight forward**.
 3.  **Deviation Correction**:
     *   If you intentionally push the car slightly to the right so that the black line appears under the left sensors, the car should immediately **turn right** in an attempt to find the black line again.
     *   Conversely, if the black line appears on the right, the car will **turn left**.
+    *   A small deviation only slows one wheel down, a bigger one makes the car pivot around the stopped wheel, and a shove makes it spin on the spot. Push gently first and then harder — the three levels are easy to tell apart.
 4.  **Success Indicator**: The car can travel continuously along the curved black tape track without running off it. Even with mild curves in the track, it automatically adjusts its direction.
 
-Open the **Serial Monitor** (set the **Baud Rate** to 115200; the **Baud Rate** is the "speaking speed" for communication between the computer and the car—both sides must use the same speed to understand each other). You will see a string of numbers jumping around, such as `01110`, which indicates that the middle sensor has detected the black line. When the car turns, you will see the position of `1` shifting to the left or right.
+Open the **Serial Monitor** (set the **Baud Rate** to 115200; the **Baud Rate** is the "speaking speed" for communication between the computer and the car—both sides must use the same speed to understand each other). Twice a second the program prints a line such as `ABCDE=01110  state=0b1110`, which means the middle three sensors see the black line. When the car turns, the `1`s shift left or right. The print is rate-limited on purpose: sending text over USB costs time, and doing it on every cycle would slow the steering down.
 
 ## 4.9.9 Common Errors and Solutions
 
@@ -187,15 +216,16 @@ When beginners build a line-following car for the first time, they typically stu
 *   **Cause**: The wiring for the left and right motors might be reversed, or the left/right logic in the code is inverted. For example, the code says "turn left," but actually only the left wheel turns while the right wheel stays still, causing a right turn.
 *   **Solution**:
     1.  Open the Serial Monitor to observe the data. When the black line is on the left (the left side of the state code is 1), check whether the car turns right.
-    2.  If it turns left (reversed), swap the motor control logic inside the `car.left` and `car.right` functions in the code (swap the speed parameters for the left and right wheels).
+    2.  If it turns left (reversed), the two motor channels are swapped: either change `MOTOR_AIN / MOTOR_AEN` with `MOTOR_BIN / MOTOR_BEN` in the pin section, or swap the two plugs on the driver board.
     3.  Alternatively, physically swap the wiring of the left and right motors.
 
 **Error 2: The car drives crookedly, dancing around (swaying wildly left and right)**
 
 *   **Cause**: The sensitivity is too high or the speed is too fast. The car turns sharply at the slightest deviation, only to overshoot to the other side, creating an "oscillation" effect.
 *   **Solution**:
-    1.  Lower the value of `BASE_SPEED` in the code, for example, from 220 down to 150, to make the car run slower.
-    2.  Increase the value of `time.sleep_ms()` at the end of the `while True` loop, for example, changing it from 200 to 300 or 500, to slow down the car's reaction time and give the mechanical structure a buffer.
+    1.  Lower the value of `BASE_SPEED` in the code, for example, from 190 down to 150, to make the car run slower.
+    2.  Increase the value of `time.sleep_ms()` at the end of the `while True` loop, for example, changing it from 2 to 5 or 10, to slow down the car's reaction time and give the mechanical structure a buffer.
+    3.  If the rear of the car swings out on curves, lower `SPIN_SPEED` as well — it is currently 210, and 180 is often enough.
 
 **Error 3: The car doesn't move at all, acting like a wooden figure**
 
