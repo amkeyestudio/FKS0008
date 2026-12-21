@@ -1,0 +1,477 @@
+### Lesson 1: WiFi Remote Control
+
+#### **1.1 Introduction:**
+
+<!-- FIGURE TODO: intro_l1.jpg — 本课场景图（手机遥控车） -->
+
+Turn your phone into a remote control and drive the car from a web browser — no app, no pairing. In this lesson the ESP32S3 Pro becomes a tiny web server: open its IP address, and a control page lets you drive forward/backward/left/right, pan the ultrasonic sensor, open the mechanical gripper, and switch into three self-driving modes (Line Track, Avoidance, Follow). This is the moment the car becomes genuinely fun.
+
+A second, shorter part at the end covers the WiFi basics behind the scenes (how the board joins your network and prints its IP). It is reference material — you do not need it to drive the car, so come back whenever you want to understand `wlan.connect()`.
+
+#### **1.2 Parts List:**
+
+Parts used in this lesson:
+
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | 8×16 LED Matrix ×1 |
+| :---: | :---: | :---: |
+| ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps9.jpg) |
+| 5-Channel Line Tracking Sensor ×1 | HC-SR04 Ultrasonic Sensor ×1 | Servo ×2 |
+| ![](../media/wps7.jpg) | ![](../media/wps4.jpg) | ![](../media/wps10.jpg) |
+| Mechanical Gripper ×1 | Geared Motor with wheel ×4 | Battery case ×1 |
+| ![](../media/wps32.png) | ![](../media/wps20.jpg) | ![](../media/wps30.jpg) |
+
+**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+
+- **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
+
+
+#### **1.3 Experiment 1: WiFi Controlled Smart Car:**
+
+##### **1.3.1 Expected Behavior:**
+
+Upload the two files below, then open Thonny's REPL: dots print while it connects, then `WiFi Connected Successfully!` and `IP Address: 192.168.x.x`, followed by `Web Server Started! Current Mode: manual`. Write the IP down. On a phone connected to the **same WiFi**, open a browser and enter the IP. You should see:
+
+- a control card titled **ESP32 Smart Car**, an `Ultrasonic: 0 cm` line and `Status: Manual`;
+- four blue mode buttons (Line Track / Avoidance / Follow / Manual Mode) and a 3×3 pad with Pan-L/Pan-R, the arrow keys and Open/Close.
+
+Press and hold `↑` — both wheels run; release — the car stops. Tap `Open`/`Close` and the mechanical gripper moves between 160° and 70°. Press `Line Track` on a black line and the car drives itself. No USB cable is attached while driving.
+
+![The web control page on a phone](./media/image-20260920095951063.png)
+
+<!-- FIGURE TODO: wifi_car_demo.gif — 实验1 运行现象演示（按键→车轮动作） -->
+
+##### **1.3.2 Test Code:**
+
+- **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 1.6.
+
+:::{admonition} Note
+:class: note
+**Before running, change one thing**: replace `SSID` and `PASSWORD` at the top of the code with your own WiFi name and password — otherwise it won't connect.
+
+Two more conditions must hold at the same time: the WiFi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
+
+**This project has two files**: `16_ESP32S3_WiFi_Car.py` and `ESP32S3_4WD_Car.py`. The web page is embedded in the main program as `INDEX_HTML`, so there is no third file. Upload the library to `/lib` or the board root; use this version, since an older copy changes line-tracking and ranging behaviour.
+:::
+
+`16_ESP32S3_WiFi_Car.py`:
+
+```python
+# ==================== 1. Import Modules ====================
+import network
+import socket
+import time
+from machine import Pin, PWM
+from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
+
+# Create the car control object
+car = Keyes_ESP32S3_4WD()
+
+# ==================== 2. WiFi Configuration ====================
+# Change the SSID and password to match your own network
+SSID = "your_SSID"
+PASSWORD = "your_PASSWORD"
+
+# ==================== 3. Hardware Pin Setup ====================
+# Motor pins
+MOTOR_AIN = 40
+MOTOR_AEN = 41
+MOTOR_BIN = 38
+MOTOR_BEN = 21
+car.Motor_init(MOTOR_AIN, MOTOR_AEN, MOTOR_BIN, MOTOR_BEN)
+
+# Ultrasonic sensor pins
+TRIG_PIN = 13
+ECHO_PIN = 12
+car.Ultrasonic_init(TRIG_PIN, ECHO_PIN)
+
+# Line-tracking sensor pins (same pins as Lesson 3: SCL=9, SDA=8)
+I2C_SCL = 9
+I2C_SDA = 8
+car.Line_init(I2C_SCL, I2C_SDA)
+
+# 1) Pan servo (IO42): points the ultrasonic sensor
+PAN_SERVO_PIN = 42
+car.Servo_init(PAN_SERVO_PIN)
+panAngle = 90
+SERVO_STEP = 10
+car.Servo_set_angle(panAngle)
+
+# 2) Claw servo (IO11): driven with plain PWM so no extra library method is needed
+CLAW_SERVO_PIN = 11
+claw_pwm = PWM(Pin(CLAW_SERVO_PIN), freq=50)
+
+def set_claw_angle(angle):
+    """Set the claw servo angle (0-180 degrees)"""
+    angle = max(0, min(180, angle))
+    pulse_us = 500 + (angle / 180) * 2000
+    duty = int(pulse_us / 20000 * 65535)
+    claw_pwm.duty_u16(duty)
+
+CLAW_OPEN_ANGLE = 160
+CLAW_CLOSE_ANGLE = 70
+servoAngle = CLAW_CLOSE_ANGLE
+set_claw_angle(servoAngle)
+
+# ==================== 4. Working Mode and Motion Parameters ====================
+carMode = "manual"  # Current mode: manual / line / avoid / follow
+
+# Base speed for line tracking (as in Lesson 3)
+LINE_BASE_SPEED = 220
+
+# Distance thresholds for avoidance and following
+safeDistance = 30
+closeDistanceFollow = 10
+maxDistance = 50
+closeDistanceAvoid = 15
+
+def set_mode(m):
+    """Switch the car to a different working mode"""
+    global carMode, panAngle
+    if m in ["manual", "line", "avoid", "follow"]:
+        carMode = m
+        car.stop_motor()
+        if m == "manual":
+            panAngle = 90
+            car.Servo_set_angle(90)
+
+# ==================== 5. Autonomous Mode Algorithms ====================
+def run_line():
+    """Five-channel infrared line tracking (Lesson 3 logic)"""
+    A, B, C, D, E = car.Line_get_data()
+    state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E
+
+    if state == 0b01110:
+        car.forward(LINE_BASE_SPEED, LINE_BASE_SPEED)
+    elif state in (0b11100, 0b11000, 0b10000):
+        car.left(LINE_BASE_SPEED, LINE_BASE_SPEED)
+    elif state in (0b00111, 0b00011, 0b00001):
+        car.right(LINE_BASE_SPEED, LINE_BASE_SPEED)
+    elif state == 0b00000:
+        car.stop_motor()
+    else:
+        car.forward(150, 150)
+
+    time.sleep_ms(20)
+
+def run_follow():
+    """Ultrasonic following mode"""
+    dist = car.Ultrasonic_measure_distance()
+    if safeDistance < dist <= maxDistance:
+        car.forward(150, 150)
+    elif (closeDistanceFollow <= dist <= safeDistance) or dist > maxDistance:
+        car.stop_motor()
+    elif 0 < dist < closeDistanceFollow:
+        car.back(105, 150)
+    time.sleep_ms(50)
+
+def run_avoidance():
+    """Ultrasonic obstacle avoidance mode"""
+    global panAngle
+    dist = car.Ultrasonic_measure_distance()
+    if 0 < dist <= closeDistanceAvoid:
+        car.stop_motor()
+        car.Servo_set_angle(180)
+        time.sleep_ms(300)
+        left_dist = car.Ultrasonic_measure_distance()
+        time.sleep_ms(50)
+        car.Servo_set_angle(0)
+        time.sleep_ms(300)
+        right_dist = car.Ultrasonic_measure_distance()
+        time.sleep_ms(50)
+        car.Servo_set_angle(90)
+        panAngle = 90
+        if left_dist > right_dist:
+            car.left(255, 255)
+        else:
+            car.right(255, 255)
+        time.sleep_ms(400)
+    else:
+        car.forward(150, 150)
+        time.sleep_ms(50)
+
+# ==================== 6. Connect to WiFi ====================
+wlan = network.WLAN(network.STA_IF)
+if wlan.active():
+    try:
+        wlan.disconnect()
+    except Exception:
+        pass
+    wlan.active(False)
+    time.sleep(0.2)
+
+wlan.active(True)
+time.sleep(0.5)
+
+print("Connecting to WiFi:", SSID)
+wlan.connect(SSID, PASSWORD)
+
+retry_count = 30
+while not wlan.isconnected() and retry_count > 0:
+    time.sleep(0.5)
+    print(".", end="")
+    retry_count -= 1
+print()
+
+if wlan.isconnected():
+    print("WiFi Connected Successfully!")
+    print("IP Address:", wlan.ifconfig()[0])
+else:
+    print("WiFi Connection Failed! Running in offline mode.")
+
+# ==================== 7. Web Server Setup ====================
+INDEX_HTML = """<!DOCTYPE html><html><head>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:Arial;text-align:center;background:#f4f4f4;margin:10px}
+.card{background:#fff;border-radius:12px;padding:10px;max-width:500px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mode-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:10px}
+button{height:70px;font-size:20px;border:none;border-radius:12px;color:#fff;cursor:pointer}
+.mode-btn{height:45px;font-size:16px;background:#3F51B5}
+.f{background:#4CAF50}.b{background:#F44336}.l{background:#FF9800}
+.r{background:#2196F3}.s{background:#666}.x{background:#009688}.v{background:#9C27B0}
+</style></head><body>
+<div class="card">
+<h2>ESP32 Smart Car</h2>
+<p>Ultrasonic: <span id="d">0</span> cm</p>
+<p id="st">Status: Manual</p>
+<div class="mode-grid">
+<button class="mode-btn" onclick="setMode('line')">Line Track</button>
+<button class="mode-btn" onclick="setMode('avoid')">Avoidance</button>
+<button class="mode-btn" onclick="setMode('follow')">Follow</button>
+<button class="mode-btn" onclick="setMode('manual')">Manual Mode</button>
+</div>
+<div class="grid">
+<button class="v" onclick="cmd('servo_plus')">Pan-L</button>
+<button class="f" onmousedown="cmd('forward')" onmouseup="cmd('stop')" ontouchstart="cmd('forward')" ontouchend="cmd('stop')">↑</button>
+<button class="v" onclick="cmd('servo_minus')">Pan-R</button>
+<button class="l" onmousedown="cmd('left')" onmouseup="cmd('stop')" ontouchstart="cmd('left')" ontouchend="cmd('stop')">←</button>
+<button class="s" onclick="cmd('stop')">■</button>
+<button class="r" onmousedown="cmd('right')" onmouseup="cmd('stop')" ontouchstart="cmd('right')" ontouchend="cmd('stop')">→</button>
+<button class="x" onclick="cmd('claw_open')">Open</button>
+<button class="b" onmousedown="cmd('backward')" onmouseup="cmd('stop')" ontouchstart="cmd('backward')" ontouchend="cmd('stop')">↓</button>
+<button class="x" onclick="cmd('claw_close')">Close</button>
+</div></div>
+<script>
+function cmd(c){document.getElementById('st').innerText='Command: '+c;fetch('/cmd?move='+c);}
+function setMode(m){document.getElementById('st').innerText='Mode: '+m;fetch('/cmd?mode='+m);}
+setInterval(()=>{fetch('/distance').then(r=>r.text()).then(t=>document.getElementById('d').innerText=t);},500);
+</script></body></html>"""
+
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+s.bind(('', 80))
+s.listen(5)
+s.setblocking(False)  # Keep accept() non-blocking so the loop can also drive the car
+print("Web Server Started! Current Mode: manual")
+
+# ==================== 8. Main Scheduling Loop ====================
+while True:
+    # 8.1 Handle one HTTP request without blocking
+    conn = None
+    try:
+        conn, addr = s.accept()
+        conn.settimeout(0.1)
+        request = conn.recv(1024).decode('utf-8')
+
+        first_line = request.split('\r\n')[0]
+        parts = first_line.split(' ')
+        path = parts[1] if len(parts) >= 2 else "/"
+
+        # Serve the home page
+        if path in ("/", "/index.html"):
+            response = 'HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=UTF-8\r\nConnection: close\r\n\r\n' + INDEX_HTML
+            conn.send(response.encode('utf-8'))
+
+        # Handle control commands
+        elif path.startswith("/cmd"):
+            params = {}
+            if "?" in path:
+                query = path.split("?", 1)[1]
+                for p in query.split("&"):
+                    if "=" in p:
+                        k, v = p.split("=", 1)
+                        params[k] = v
+
+            if "mode" in params:
+                set_mode(params["mode"])
+            elif "move" in params:
+                move = params["move"]
+                if move == "forward": car.forward(200, 200)
+                elif move == "backward": car.back(200, 200)
+                elif move == "left": car.left(200, 200)
+                elif move == "right": car.right(200, 200)
+                elif move == "stop": set_mode("manual")
+                elif move == "servo_plus":
+                    panAngle = min(180, panAngle + SERVO_STEP)
+                    car.Servo_set_angle(panAngle)
+                elif move == "servo_minus":
+                    panAngle = max(0, panAngle - SERVO_STEP)
+                    car.Servo_set_angle(panAngle)
+                elif move == "claw_open":
+                    servoAngle = CLAW_OPEN_ANGLE
+                    set_claw_angle(servoAngle)
+                elif move == "claw_close":
+                    servoAngle = CLAW_CLOSE_ANGLE
+                    set_claw_angle(servoAngle)
+
+            response = 'HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\nOK'
+            conn.send(response.encode('utf-8'))
+
+        # Ultrasonic distance query
+        elif path == "/distance":
+            dist = car.Ultrasonic_measure_distance()
+            response = 'HTTP/1.1 200 OK\r\nContent-Type: text/plain\r\nConnection: close\r\n\r\n' + str(dist)
+            conn.send(response.encode('utf-8'))
+
+    except OSError:
+        pass
+    except Exception as e:
+        print("HTTP Error:", e)
+    finally:
+        if conn:
+            try:
+                conn.close()
+            except Exception:
+                pass
+
+    # 8.2 Run the state machine for the current mode
+    if carMode == "line":
+        run_line()
+    elif carMode == "avoid":
+        run_avoidance()
+    elif carMode == "follow":
+        run_follow()
+```
+
+##### **1.3.3 Flowchart:**
+
+![WiFi controlled car flowchart](./media/wifi_car_flow.svg)
+
+##### **1.3.4 Code Explanation:**
+
+The program has four ideas worth understanding:
+
+- **Non-blocking server**: `s.setblocking(False)` makes `accept()` return immediately. Each loop serves at most one request (`except OSError: pass` means "nobody called"), then runs one step of the active mode. That is how the car can drive itself while the page stays responsive.
+- **One "gear" variable**: `carMode` (`manual`/`line`/`avoid`/`follow`) is the state machine. A `/cmd?mode=` request changes it; `set_mode()` stops the motors on every switch. `■` also calls `set_mode("manual")`, so stop always returns control to you.
+- **Two servos, two methods**: the pan servo uses the library (`car.Servo_init(42)` / `Servo_set_angle()`); the gripper uses a small local PWM helper `set_claw_angle()` with the same 50 Hz / 500–2500 µs timing.
+- **Reusing one distance number**: `Ultrasonic_measure_distance()` returns 0 on an invalid reading. `run_avoidance()` treats non-positive as "clear" and drives forward — keep the car propped up while testing. `run_follow()` uses 10/30/50 cm thresholds.
+
+The Arduino version uses a 14-case `switch` with a `lastDir` memory; this MicroPython version is deliberately simpler (five state groups, fixed `left()`/`right()` calls). Both follow the same black-line logic but behave differently on a sharp corner.
+
+#### **1.4 Experiment 2: ESP32S3 WiFi Basics (reference):**
+
+<!-- FIGURE TODO: intro_l1_wifi_basic.jpg — 实验2 场景图（WiFi 连接） -->
+
+- This part explains how the board joins WiFi and prints its IP. You can drive the car in Experiment 1 without it — read it when you want to understand what `wlan.connect()` does.
+
+##### **1.4.1 Expected Behavior:**
+
+A small program connects to your router and prints `Connecting to WiFi...`, then `Connected to WiFi` and `IP Address: 192.168.x.x` in Thonny's REPL.
+
+![A browser showing the "Hello World" page served by the board](./media/a70.png)
+
+##### **1.4.2 Test Code:**
+
+- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.6.
+
+Code file: `MicroPython_Resource/codes/15_1_Connect_To_WIFI.py`. Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
+
+```python
+import network
+import time
+
+SSID = "your_SSID"
+PASSWORD = "your_PASSWORD"
+
+wlan = network.WLAN(network.STA_IF)
+wlan.active(True)
+print("Connecting to WiFi...")
+wlan.connect(SSID, PASSWORD)
+
+while not wlan.isconnected():
+    time.sleep(1)
+    print("Connecting to WiFi...")
+
+print("Connected to WiFi")
+ip_address = wlan.ifconfig()[0]
+print("IP Address:", ip_address)
+```
+
+##### **1.4.3 Flowchart:**
+
+![WiFi basics flowchart](./media/wifi_basic_flow.svg)
+
+##### **1.4.4 Code Explanation:**
+
+- `network.WLAN(network.STA_IF)` puts the board in station mode (like a phone joining a router).
+- `wlan.connect(SSID, PASSWORD)` starts the request; the `while` loop waits until `wlan.isconnected()` is true.
+- `wlan.ifconfig()[0]` is the assigned IP — the same address you type into the phone in Experiment 1.
+
+![ESP32S3 WiFi functional architecture](./media/a68.png)
+
+#### **1.5 Parameters:**
+
+| Item | Parameter |
+| --- | --- |
+| Motor channels | Channel A (left) IO40 / IO41, channel B (right) IO38 / IO21 |
+| Speed range | −255 to +255 (negative reverses, 0 stops) |
+| Gripper Servo | IO11; open 160°, close 70° |
+| Pan servo | IO42; centered at 90°, 10° per tap |
+| Ultrasonic | Trig IO13, Echo IO12; follow 10/30/50 cm, avoid 15 cm |
+| Line tracking | PCF8574 I2C at 0x20, SDA IO8 / SCL IO9 |
+| WiFi | 2.4 GHz only; set the network name and password in the code |
+
+#### **1.6 Wiring:**
+
+<!-- FIGURE TODO: wiring_l1.png — 整机接线示意图 -->
+
+All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
+
+| Module | Module pin | ESP32S3 Pro pin | Note |
+| :-- | :-- | :-- | :-- |
+| Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
+| Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
+| Gripper Servo | Signal | GPIO 11 | local `set_claw_angle()` |
+| Pan servo | Signal | GPIO 42 | `car.Servo_set_angle()`, carries the ultrasonic |
+| Ultrasonic | TRIG / ECHO | GPIO 13 / 12 | Range finding |
+| Line tracking (PCF8574) | SDA / SCL | GPIO 8 / 9 | I2C address 0x20 |
+| Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
+
+- GPIO8/GPIO9 are shared by the line sensor (I2C) and the optional 8×16 matrix (CLK/DIN). This program does not start the matrix, so there is no conflict; do not run the matrix example at the same time.
+
+#### **1.7 Troubleshooting:**
+
+<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
+
+##### **1.7.1 Experiment: WiFi Controlled Smart Car**
+
+(1) Thonny's REPL shows garbled text: the interpreter baud rate does not match. Set the REPL to **115200**.
+
+(2) `ImportError: no module named 'ESP32S3_4WD_Car'`: the library is missing or in the wrong folder. Upload `ESP32S3_4WD_Car.py` to `/lib` or the board root.
+
+(3) The car does not respond to the phone: first check the connection chain. Endless dots in the REPL mean the WiFi failed — check the password, use a **2.4 GHz** network, snap the antenna on, and move closer. If `Web Server Started!` shows but the phone cannot reach it, look for the `IP Address:` line; if absent, fix the credentials. If an IP appears but the page will not open, enter it with `http://` on a phone on the same WiFi, turn off mobile data, and disable AP isolation.
+
+(4) The page loads but buttons are unstyled: the `INDEX_HTML` string was truncated while editing. Re-copy `INDEX_HTML` from the source file.
+
+(5) The car spins or stands still in Line Track: SDA and SCL are swapped, the library version is wrong, or the I2C read failed. SDA = GPIO8, SCL = GPIO9; confirm the library version.
+
+(6) Avoidance drives forward with no obstacle: the sensor returned 0, which the code treats as "clear". Prop the car up and point the sensor at a surface; press Manual before it reaches an obstacle.
+
+(7) A mode button is pressed but nothing moves: a `stop` command switched the car back to manual, or the battery is weak. Press the mode button again and measure the battery voltage under load.
+
+(8) The mechanical gripper buzzes or the board reboots when it moves: the servo has hit its limit and stalls, browning out the supply. Power off, lower the gripper open angle, and power the servos separately with a common ground.
+
+(9) The car moves on its own during the first mode test: mode buttons drive the car without your hands on it. Keep the wheels off the ground while testing.
+
+(10) The board will not power on, or is damaged: a short circuit, a voltage above 12 V to the driver, or voltage applied to a GPIO pin. GPIO tolerates 3.3 V only — check the wiring before powering on.
+
+##### **1.7.2 Experiment: ESP32S3 WiFi Basics**
+
+**If WiFi will not connect, check in this order:**
+
+(1) **Did you change the credentials?** If `SSID` and `PASSWORD` are still placeholders when you run, it will never connect. Replace them with your router's name and password.
+
+(2) **Dots keep printing, no IP?** WiFi connection failed. The router must be **2.4 GHz**; the board doesn't support 5 GHz. If you have no 2.4 G network, turn on a phone hotspot (hotspots default to 2.4 G).
+
+(3) **Board damaged after handling**: discharge static electricity before touching the board in dry weather.

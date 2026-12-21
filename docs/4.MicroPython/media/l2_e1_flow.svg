@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" width="100%" font-family="sans-serif">
+  <rect width="640" height="520" fill="#ffffff"/>
+  <text x="320" y="28" text-anchor="middle" font-size="16" fill="#222">Gripper Control Flowchart</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="175" y="44" width="290" height="52" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="320" y="64" text-anchor="middle" font-size="14" fill="#1d4ed8">setup(): allocate 4 timers</text>
+  <text x="320" y="82" text-anchor="middle" font-size="11" fill="#374151">attach servo to GPIO11, 50 Hz, park at 70°</text>
+  <line x1="320" y1="96" x2="320" y2="118" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="230" y="120" width="180" height="40" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="320" y="140" text-anchor="middle" font-size="14" fill="#15803d">loop() repeats forever</text>
+  <line x1="320" y1="160" x2="320" y2="182" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="205" y="184" width="230" height="52" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="320" y="204" text-anchor="middle" font-size="13" fill="#1d4ed8">Open: pos 70 → 160</text>
+  <text x="320" y="222" text-anchor="middle" font-size="11" fill="#374151">write(pos) + delay(15 ms) each step</text>
+  <line x1="320" y1="236" x2="320" y2="258" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="245" y="260" width="150" height="40" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="320" y="280" text-anchor="middle" font-size="13" fill="#92400e">hold open 500 ms</text>
+  <line x1="320" y1="300" x2="320" y2="322" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="205" y="324" width="230" height="52" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="320" y="344" text-anchor="middle" font-size="13" fill="#c2410c">Close: pos 160 → 70</text>
+  <text x="320" y="362" text-anchor="middle" font-size="11" fill="#374151">write(pos) + delay(15 ms) each step</text>
+  <line x1="320" y1="376" x2="320" y2="398" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="245" y="400" width="150" height="40" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="320" y="420" text-anchor="middle" font-size="13" fill="#92400e">hold closed 500 ms</text>
+
+  <path d="M245 420 L110 420 L110 140 L230 140" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="118" y="285" font-size="11" fill="#6b7280">repeat</text>
+</svg>

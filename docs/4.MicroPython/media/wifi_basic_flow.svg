@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="100%" font-family="sans-serif">
+  <rect width="640" height="420" fill="#ffffff"/>
+  <text x="320" y="28" text-anchor="middle" font-size="16" fill="#222">ESP32-S3 WiFi Basics Flowchart</text>
+
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M1 1L9 5L1 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+
+  <rect x="200" y="44" width="240" height="40" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="320" y="64" text-anchor="middle" font-size="14" fill="#1d4ed8">setup(): Serial.begin(115200)</text>
+  <line x1="320" y1="84" x2="320" y2="106" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="215" y="108" width="210" height="40" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="320" y="128" text-anchor="middle" font-size="14" fill="#15803d">WiFi.mode(WIFI_STA)</text>
+  <line x1="320" y1="148" x2="320" y2="170" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="215" y="172" width="210" height="40" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="320" y="192" text-anchor="middle" font-size="14" fill="#15803d">WiFi.begin(ssid, password)</text>
+  <line x1="320" y1="212" x2="320" y2="234" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="205" y="236" width="230" height="40" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
+  <text x="320" y="261" text-anchor="middle" font-size="14" fill="#92400e">WiFi.status() == WL_CONNECTED?</text>
+
+  <line x1="205" y1="256" x2="150" y2="256" stroke="#6b7280" stroke-width="1.6"/>
+  <line x1="150" y1="256" x2="150" y2="292" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <line x1="320" y1="276" x2="320" y2="298" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="172" y="250" font-size="11" fill="#6b7280">No</text>
+  <text x="332" y="292" font-size="11" fill="#6b7280">Yes</text>
+
+  <rect x="72" y="294" width="156" height="44" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
+  <text x="150" y="312" text-anchor="middle" font-size="12" fill="#c2410c">delay(500), print "."</text>
+  <text x="150" y="330" text-anchor="middle" font-size="11" fill="#374151">retry until connected</text>
+
+  <path d="M72 316 L48 316 L48 200 L200 200" fill="none" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="60" y="192" font-size="11" fill="#6b7280">loop</text>
+
+  <rect x="230" y="300" width="180" height="44" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="320" y="318" text-anchor="middle" font-size="12" fill="#15803d">print "Connected to WiFi"</text>
+  <text x="320" y="336" text-anchor="middle" font-size="11" fill="#374151">print WiFi.localIP()</text>
+
+  <line x1="320" y1="344" x2="320" y2="366" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+
+  <rect x="230" y="368" width="180" height="40" rx="8" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="320" y="388" text-anchor="middle" font-size="13" fill="#7e22ce">loop() empty</text>
+</svg>

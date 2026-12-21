@@ -16,25 +16,16 @@ MicroPython course
 
 .. toctree::
     :maxdepth: 1
-	
-    1_MicroPythonBasicTutorial
-    2_LED
-    3_PWM_LED
-    4_Buzzer
-    5_LED_Matrix
-    6_Servo
-    7_Motor
-    8_Line_Tracking
-    9_Line_Tracking_Car
-    10_Ultrasonic
-    11_Following_Car
-    12_Avoidance_Car
-    13_IR
-    14_IR_Car
-    15_WiFi_Basic
-    16_WiFi_Car
-    17_Gripper
-    18_Soccer_Car
+
+    00_Introduction
+    Lesson_01
+    Lesson_02
+    Lesson_03
+    Lesson_04
+    Lesson_05
+    Lesson_06
+    Lesson_07
+
 	
 Extended Tutorial
 ------------------------------------

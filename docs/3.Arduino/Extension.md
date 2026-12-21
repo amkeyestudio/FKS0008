@@ -1,5 +1,7 @@
 # Extension
 
+> **Note**: The TinyVision AI vision module used in these projects is **not included** in the FKS0008 kit and must be purchased separately.
+
 ## Installation Diagram
 
 ![FKS0008_44](./media/FKS0008_44.png)
