@@ -1,4 +1,4 @@
-### Lesson 6: Ultrasonic Sensing
+### Lesson 3: Ultrasonic Sensing
 
 #### **3.1 Introduction:**
 

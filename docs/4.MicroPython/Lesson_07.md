@@ -1,4 +1,4 @@
-### Lesson 6: Basic Components
+### Lesson 7: Basic Components
 
 #### **7.1 Introduction:**
 

@@ -1,8 +1,6 @@
-# 4.1 Software Setup (MicroPython)
-
 This chapter prepares your computer and the board. It is not a lesson — once Thonny connects and you can run the test in Section 4.3, go straight to Lesson 1.
 
-## 4.1.1 Resource Download
+## 4.1 Resource Download
 
 The MicroPython resource pack contains the sample programs and the board-level library used in this course. Download it first.
 
@@ -10,7 +8,7 @@ The MicroPython resource pack contains the sample programs and the board-level l
 
 Unzip it to find `codes/` (sample programs by lesson) and `lib/` (board libraries).
 
-### 4.1.1.1 For Windows
+### 4.1.1 For Windows
 
 **Operating System: Windows 10**
 
@@ -20,7 +18,7 @@ Enter [Thonny IDE official](https://thonny.org) to download the Thonny for Windo
 
 ![1102](./media/thonny-2-1789957334188-2.png)
 
-### 4.1.1.2 For macOS
+### 4.1.2 For macOS
 
 Please refer to Windows.
 
@@ -28,7 +26,7 @@ Please refer to Windows.
 
 ![1104](./media/thonny-4-1789957334189-3.png)
 
-## 4.1.2 Installing Thonny
+## 4.2 Installing Thonny
 
 Thonny supports two installation methods:
 
@@ -52,7 +50,7 @@ Thonny supports two installation methods:
 
 Please download the corresponding version according to your requirements.
 
-### 4.1.2.1 Installer
+### 4.2.1 Installer
 
 Download the app according to your operation system. Here we demonstrate under <span style="background:#ff0;color:#000">64bit Windows 10</span> to download `Installer with 64-bit Python 3.10`.
 
@@ -96,7 +94,7 @@ Download the app according to your operation system. Here we demonstrate under <
 
 ![1214](./media/thonny-18-1789957334189-18.png)
 
-### 4.1.2.2 Portable Variant
+### 4.2.2 Portable Variant
 
 Download the app according to your operation system. Here we demonstrate under <span style="background:#ff0;color:#000">64bit Windows 10</span> to download `Installer with 64-bit Python 3.10`.
 
@@ -108,7 +106,7 @@ Download the app according to your operation system. Here we demonstrate under <
 
 ![1214](./media/thonny-18-1789957334189-18.png)
 
-## 4.1.3 Flashing the MicroPython Firmware
+## 4.3 Flashing the MicroPython Firmware
 
 The board ships without MicroPython firmware, so it must be flashed once before Thonny can connect. Install the CH34x driver first (Section 1.6), otherwise no port appears.
 
@@ -117,13 +115,13 @@ The board ships without MicroPython firmware, so it must be flashed once before 
 3. Click **Install or update MicroPython (esptool)**. Select `ESP32-S3`, variant `Espressif • ESP32-S3`, version `1.28.0`, check **Erase all flash before installing**, then click **Install**.
 4. When it finishes, click the green connect button. The Shell prints `MicroPython v1.28.0 ... ESP32S3` when the board is ready.
 
-## 4.1.4 Board-Level Libraries
+## 4.4 Board-Level Libraries
 
 The tutorials import `ESP32S3_4WD_Car`, plus `aicam.py` and `ir_rx/` for the vision and infrared lessons. Copy these from the resource pack's `lib/` folder onto the board: in Thonny's Files panel, enter the board's `lib` directory and upload the files. The `ir_rx` folder must be uploaded whole, not expanded.
 
 To make the board run your code on power-on, save it as `main.py` in the board root.
 
-## 4.1.5 Troubleshooting
+## 4.5 Troubleshooting
 
 **No COM port in Thonny.** Install the CH34x driver (Section 1.6) and use a data cable. The port disappears and reappears when you unplug and replug the board.
 

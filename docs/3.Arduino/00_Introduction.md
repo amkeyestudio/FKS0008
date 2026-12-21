@@ -1,8 +1,6 @@
-# 3.1 Software Setup (Arduino)
-
 This chapter prepares your computer and the board. It is not a lesson — once you can upload the test program in Section 3.3, go straight to Lesson 1.
 
-## 3.1.1 Downloading the resources
+## 3.1 Downloading the resources
 
 The Arduino resource pack contains all the example code and libraries used in this course. Download it first — every lesson depends on it.
 
@@ -10,9 +8,9 @@ The Arduino resource pack contains all the example code and libraries used in th
 
 Unzip it to find two folders: `Codes/` (sample programs grouped by lesson) and `lib/` (third-party libraries).
 
-## 3.1.2 Installing Arduino IDE
+## 3.2 Installing Arduino IDE
 
-### 3.1.2.1 For Windows
+### 3.2.1 For Windows
 
 Arduino official:[Software | Arduino](https://www.arduino.cc/en/software/)
 
@@ -26,7 +24,7 @@ Here,  we will take Windows system as an example to introduce how to download an
 
 Click **JUST DOWNLOAD** to download the software. 
 
-### 3.1.2.2 For macOS
+### 3.2.2 For macOS
 
 Its download method is similar to the Windows.
 
@@ -34,7 +32,7 @@ Its download method is similar to the Windows.
 
 Follow the prompts to install.
 
-### 3.1.2.3 Steps
+### 3.2.3 Steps
 
 1.Save the .exe file downloaded from the software page to your hard drive and simply run the file .
 
@@ -56,7 +54,7 @@ Follow the prompts to install.
 
 ![a9](./media/a9.png)
 
-## 3.1.3 Board configuration
+## 3.3 Board configuration
 
 Open Arduino IDE and click “Tools” → “Board”. But we cannot find ESP32, so we need to install it manually.
 
@@ -169,9 +167,9 @@ After that, click ![a42](./media/a42.png) to show serial monitor and set baud ra
 
 Now that you’re familiar with the steps of uploading code, please continue to learn how to import libraries to Arduino IDE. They are indispensable, as the IDE will report an error if library files are not added.
 
-## 3.1.4 Installing libraries
+## 3.4 Installing libraries
 
-### 3.1.4.1 What are Libraries?
+### 3.4.1 What are Libraries?
 
 A library is a collection of codes, and it facilitates the connection of sensors, displays and modules. 
 
@@ -181,7 +179,7 @@ When you see “No such file or directory”, oops, libraries are missing! For i
 
 ![a44](./media/a44.png)
 
-### 3.1.4.2 How to Install the Libraries?
+### 3.4.2 How to Install the Libraries?
 
 We still take LiquidCrystal_I2C as an example.
 
@@ -201,7 +199,7 @@ Select the zipped files you need and click ok to add a library. If success, the 
 
 For how to install libraries, macOS and Windows are the same.
 
-## 3.1.5 Troubleshooting
+## 3.5 Troubleshooting
 
 **No port appears in Tools → Port.** The CH34x driver is not installed, or the USB cable is power-only. Install the driver from Section 1.6, then use a data cable. On Windows the port reads `USB-SERIAL CH340 (COMx)`; on macOS `/dev/cu.wchusbserial*`.
 

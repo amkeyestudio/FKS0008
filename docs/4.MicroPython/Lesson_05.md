@@ -1,4 +1,4 @@
-### Lesson 4: Infrared Remote Control
+### Lesson 5: Infrared Remote Control
 
 #### **5.1 Introduction:**
 

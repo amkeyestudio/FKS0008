@@ -1,4 +1,4 @@
-### Lesson 6: Line Tracking
+### Lesson 4: Line Tracking
 
 #### **4.1 Introduction:**
 
