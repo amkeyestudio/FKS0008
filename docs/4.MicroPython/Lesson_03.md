@@ -2,7 +2,7 @@
 
 #### **3.1 Introduction:**
 
-<!-- FIGURE TODO: intro_l3.jpg — 本课场景图 -->
+![Ultrasonic sensing car](./media/lesson_03.jpg)
 
 The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a servo turns it into a scanning "neck". Three experiments build up: read a distance, follow a moving object, and dodge obstacles.
 
@@ -20,13 +20,14 @@ The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a 
 
 ##### **3.3.1 Expected Behavior:**
 
-1.  **Upload the Code**: Click the "Run" or "Upload" button in the programming software (such as Thonny or the MicroPython plugin for Arduino IDE) and wait for the progress bar to finish.
-2.  **Open the Serial Monitor**: Click the "Serial Monitor" or "REPL" window in the software, and make sure the "Baud rate" in the lower right corner is set to **115200**. (*Fun fact: Baud rate is the speaking speed between the computer and the development board. Both sides must set the same speaking speed, otherwise what the other person says will turn into garbled text*).
-3.  **Observe the Data**:
-    *   If you place your palm about 10 cm in front of the sensor, you should see a value of around `Distance: 10 cm` displayed on the screen.
-    *   Slowly move your palm away from the sensor, and the value will gradually increase.
-    *   If there is no object in front (or the object exceeds 3 meters), you may see `Distance: 0 cm` or a large random number. This happens because the sound wave is not reflected back, causing a timeout.
-4.  **Success Indicator**: When you move your hand and the numbers on the screen change responsively, it means your "super ears" have been successfully installed! Awesome, you are now a junior programmer!
+Open Thonny's REPL and move your hand in front of the sensor:
+
+1. With a palm about 10 cm away, the REPL shows a value near `Distance: 10 cm`.
+2. Moving the hand away makes the value increase.
+3. With nothing in front (or beyond 3 m), it shows `0 cm` or a large random number — the echo timed out.
+
+The numbers should track your hand smoothly.
+
 
 ##### **3.3.2 Test Code:**
 
@@ -66,44 +67,20 @@ while True:
 
 ##### **3.3.4 Code Explanation:**
 
-To help you fully understand this code, we will break it down piece by piece:
-
-1.  **`from ... import ...` and `import time`**:
-    This is like taking the required "tools" and "ingredients" out of the cabinet before cooking. We pulled out the special toolkit for controlling the car and the `time` tool used to manage time.
-2.  **`TRIG_PIN = 13` and `ECHO_PIN = 12`**:
-    This is like "labeling" the pins. The program doesn't know where your wires are plugged in initially, so we tell it: "The trigger wire is plugged into port 13, and the echo wire is plugged into port 12."
-3.  **`ultrasonic = Keyes_ESP32S3_4WD()`**:
-    This is "waking up" the sensor. We created an assistant named `ultrasonic` and got it ready to work.
-4.  **`ultrasonic.Ultrasonic_init(...)`**:
-    This is "assigning a task" to the assistant. We tell it: "You are responsible for monitoring interfaces 13 and 12."
-5.  **`while True:`**:
-    This is an "infinite loop". Without it, the program would finish executing once and then quit. With it, the program will keep measuring tirelessly.
-6.  **`distance = ultrasonic.Ultrasonic_measure_distance()`**:
-    This is the core action! It tells the assistant to measure the distance once, and the resulting number (such as 15) is placed into the "small box" (variable) called `distance` for storage.
-7.  **`print(...)`**:
-    This displays the number from the small box onto the computer's serial monitor so you can see it.
-8.  **`time.sleep(1)`**:
-    This makes the program "sleep" for 1 second. If it didn't sleep, it could measure hundreds of times per second, and the numbers on the screen would flash so fast they'd make your eyes dizzy.
-
+- **Setup**: `TRIG_PIN` (13) and `ECHO_PIN` (12) name the pins; `Ultrasonic_init()` binds them to the car library. `while True` keeps measuring.
+- **Reading**: `Ultrasonic_measure_distance()` returns the distance in cm; `print()` shows it in the REPL and `time.sleep(1)` slows the readout so it is readable.
 
 #### **3.4 Experiment 2: Ultrasonic Following Car**
 
 ##### **3.4.1 Expected Behavior:**
 
-After uploading the code, we need to check whether the car truly "sees" things.
+Open the Serial Monitor at **115200** (or Thonny's REPL): scrolling numbers show the current distance, e.g. `Current distance: 45 cm`. Then test the follow behaviour:
 
-**How to view data?** 
-At the top of the programming software, find and open the **Serial Monitor** (the "dialog box" where the computer and development board chat). The **Baud rate** (the "speech speed" of the car and computer chatting) must be set to **115200** (consistent with the code, otherwise mismatched speeds are like a Chinese person listening to French—all they hear is gibberish).
+1. Block the sensor at about 40 cm — the wheels turn forward to approach you.
+2. Move your hand closer; below about 30 cm the car stops. Move beyond 50 cm and it also stops (so it does not run away).
+3. Bring your hand under 10 cm — the car backs up to increase the distance.
 
-You should see lines of jumping numbers displaying the current distance value, such as `Distance: 45 cm` (Current distance: 45 cm).
-
-**Observing the car's actions:**
-
-1.  **Away Test**: Block 40 cm in front of the ultrasonic sensor with your hand or a book. You will find the car's two wheels rotating forward to approach you.
-2.  **Follow Test**: Slowly move your hand closer. When the distance is about 15–20 cm, the car should suddenly stop and stay quietly there. If you move your hand away beyond 50 cm, the car will also stop (preventing it from running away).
-3.  **Avoid Test**: Continue to bring your hand closer until the distance is less than 10 cm. The car should immediately back up, trying to increase the distance between it and you.
-
-If the car moves smoothly without strange shaking, congratulations! You have successfully built a following smart car with preliminary artificial intelligence! Give yourself a round of applause!
+If the car moves smoothly without shaking, the following car works.
 
 ##### **3.4.2 Test Code:**
 
@@ -160,29 +137,15 @@ while True:  # Start an infinite loop; as long as power is on, the car will keep
 
 ##### **3.4.4 Code Explanation:**
 
-To make sure you thoroughly understand how the smart car thinks, let's break down the code piece by piece:
-
-1.  **"Invoking Experts" and "Getting a Watch"**:
-    The first two lines of code, `from ... import ...` and `import time`, are like bringing the manual (library files) and a time manager for the smart car into our program. Without them, the car wouldn't know how to move or when to wait.
-2.  **"Recognizing Interfaces" and "Getting an ID Card"**:
-    Next, we use statements like `TRIG_PIN = 13` to give each interface an easy-to-remember name. Then, the line `car = Keyes_ESP32S3_4WD()` is crucial; it "clones" a virtual smart car inside the computer and names it `car`. From then on, whenever we call `car`, it knows we are talking to it.
-3.  **"Initialization" (Warm-up Exercises)**:
-    `car.Ultrasonic_init` and `car.Motor_init` are like having the smart car warm up before running. They tell its "eyes" (sensors) and "muscles" (motors) which interfaces they are connected to, putting them into a ready state.
-4.  **"Infinite Loop" (Perpetual Motion Machine)**:
-    `while True:` is a very classic structure in programming. `True` means "truth/correct", so this sentence means "as long as the condition is always true, keep looping endlessly." Because the condition is always true, the smart car will tirelessly repeat the code below until you unplug the power.
-5.  **"Taking a Multiple-Choice Test" (Logical Judgment)**:
-    `if` and `elif` mean "if" and "else if". The program checks the conditions one by one from top to bottom.
-    *   First, look at `if`: Is the distance between 30 and 50? If so, execute `car.forward` (move forward), then skip the remaining conditions and go straight back to the beginning of the loop.
-    *   If not, look at `elif`: Is the distance between 10–30, or greater than 50? If so, execute `car.stop_motor` (stop).
-    *   If still not, look at the last `elif`: Is the distance less than 10? If so, execute `car.back` (move backward).
-        This structure ensures that the car only executes one action at any given moment and doesn't get "schizophrenic."
-
+- **Thresholds**: `safeDistance` (30), `closeDistanceFollow` (10), `maxDistance` (50) set the follow bands. The ranging code from Experiment 1 is reused.
+- **Three bands**: 30–50 cm → `car.forward`; 10–30 cm (or beyond 50) → `car.stop_motor`; under 10 cm → `car.back`. The `if/elif/elif` chain runs exactly one action per loop.
 
 #### **3.5 Experiment 3: Ultrasonic Obstacle-Avoidance Car**
 
 ##### **3.5.1 Expected Behavior:**
 
-Upload the sketch and observe the car's movement and the serial output.
+Place the car in an open area and power on. It drives forward until something is within about 15 cm, then stops and turns the ultrasonic "head" left and right to measure both sides. It steers toward the side with more room and resumes forward driving. Keep your hands clear while it runs — the car moves on its own.
+
 
 ##### **3.5.2 Test Code:**
 
@@ -287,23 +250,9 @@ while True:
 
 ##### **3.5.4 Code Explanation:**
 
-1. **Import and Initialization Phase**:
-   * Just like preparing ingredients and tools before cooking, at the beginning of the code we first `import` the car control library and time library.
-   * Next, we define the **pin numbers** for various hardware connections (such as `TRIG_PIN = 13`). Defining pin numbers as variables (giving them English names) means we don't have to memorize numbers when writing code later, and it makes modifications much easier.
-   * `car = Keyes_ESP32S3_4WD()` is a very crucial step. It is equivalent to waking up the "soul" of the car, allowing us to call various functions using the `car.xxx` format.
-
-2. **Safe Startup Phase**:
-   * Immediately after initializing the motors, execute `car.stop_motor()`. This is a very good programming habit! Because sometimes when code is just uploaded, motors might spin wildly due to an uncertain initial state. Braking first protects your car.
-
-3. **Core Logic: `while True` Infinite Loop**:
-   * The intelligence of the car is reflected in its ability to "observe continuously." `while True` is an infinite loop; as long as the car has power, it will repeat the process of "ranging -> judging -> acting".
-
-4. **Obstacle Avoidance Decision Phase (`if...else`)**:
-   * **Safe Condition (`else`)**: If `distance > 15`, execute `car.forward`, simple and clear.
-   * **Dangerous Condition (`if distance <= 15`)**:
-     * Brake first with `stop_motor()`.
-     * **Why is `time.sleep(0.3)` needed?** The servo motor requires physical time to turn. If the code makes it turn to 180 degrees and measure distance immediately, the servo might still be moving halfway, and the distance measured by the ultrasound will be wrong. Therefore, it must wait to "settle down."
-     * **Turning Logic**: Compare `leftDistance` and `rightDistance`. Whichever is larger indicates that the obstacle is farther away and there is more space, so the car turns toward that side (`car.left` or `car.right`).
+- **Trigger**: `closeDistanceAvoid` is 15 cm here — within 15 cm the car brakes and scans; beyond it, it drives forward.
+- **Scan and choose**: the servo sweeps 180° (left), 0° (right), back to 90°. Each turn waits 300 ms so the servo settles before measuring; the car turns toward the side with more room.
+- **Safe start**: `car.stop_motor()` and a centred servo on startup prevent a lurch. Ranging reuses Experiment 1's function.
 
 #### **3.6 Parameters:**
 
@@ -328,42 +277,28 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 #### **3.8 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
+##### **3.8.1 Experiment: Ultrasonic Ranging**
 
-##### **3.8.1 Experiment: Ultrasonic Sensor**
+(1) The REPL value is always 0 or a huge number: an invalid reading is filtered to 0, or the sensor is out of the 2–300 cm range. Check the wiring and face a flat surface.
 
-No common issues reported.
+(2) The distance jumps around: the sensor is interfered with or the object is angled. Keep it still and face a hard, flat object.
+
+(3) The value never changes: Trig/Echo are swapped or disconnected. Trig = GPIO13, Echo = GPIO12.
+
+For library or REPL problems, see Section 4.5.
 
 ##### **3.8.2 Experiment: Ultrasonic Following Car**
 
-As a beginner hitting the road, it's inevitable to fall into a few pits. Don't be discouraged; these are the necessary "trials" to becoming a master. If you encounter problems, use the "Pitfall Guide" below to troubleshoot:
+(1) The car does not follow: check the three bands — 30–50 cm forward, 10–30 cm stop, under 10 cm back. Thresholds must match the code.
 
-**Pit 1: The distance displayed by the serial monitor is always 0 or a very large number (e.g., 3000+)**
+(2) The car drives forward with no obstacle: an invalid reading returns 0, which the code treats as "clear". Prop the car up while testing.
 
-*   **Cause**: Loose wiring may have prevented the signal from passing through; or Trig/Echo are connected backward; or there might be strong acoustic wave interference around, or something is blocking the front of the sensor.
-*   **Solution**: Check whether pins 13 and 12 are connected correctly and plugged in tightly. Make sure there are no obstructions on the front of the sensor (the two metal cylinders that look like eyes). Try unplugging the USB cable and plugging it back in to restart the development board.
+(3) The car spins or stands still: SDA/SCL are swapped or the I2C address is wrong (0x20). See Section 1.6.
 
-**Pit 2: The car only turns to one side, or spins in place**
+##### **3.8.3 Experiment: Ultrasonic Avoidance Car**
 
-*   **Cause**: The wiring polarity of one of the motors is reversed, or the control logic of the left and right motors is inconsistent (e.g., the left side moves forward, but the right side goes backward). In electronics, **HIGH level** (equivalent to turning on power, outputting high voltage) and **LOW level** (equivalent to grounding, outputting 0 voltage) determine the forward and reverse rotation of the motors.
-*   **Solution**: Check the `forward` function in the code to ensure that the two direction pin level states of the left and right motors are consistent (both HIGH or both LOW). If a motor on one side still spins backward, the simplest physical solution is: power off, and swap the two wires connecting that side's motor to the driver module.
+(1) The car crashes instead of avoiding: the reading never drops below `closeDistanceAvoid` (15 cm), or the servo does not sweep. Check the sensor and servo.
 
-**Pit 3: The car's movements are sluggish or stuttering**
+(2) It turns the wrong way: the code turns toward the side with the *larger* distance (more room). Swap the comparison if your layout differs.
 
-*   **Cause**: The pause time `delay(100)` in the code (Note: in this code it is `time.sleep(0.1)`) is too long, causing the car to "react a beat slow"; or the battery power is insufficient, resulting in insufficient motor **torque** ("strength" or "twist" generated when the motor rotates).
-*   **Solution**: Try shortening the pause time in the code (such as `time.sleep(0.05)`) to make it react faster. If the battery voltage is low (the car runs weakly), please charge the battery or replace it with a new one.
-
-**Pit 4: The ultrasonic sensor is severely heating up or even burning to the touch**
-
-*   **Cause**: VCC (positive) and GND (negative) are connected backward, or connected to the wrong voltage pins, causing a short circuit.
-*   **Solution**: **Cut off the power immediately!** Check whether VCC is connected to 5V and GND is connected to GND. Confirm they are not reversed. Wait for the sensor to cool down before re-checking the circuit.
-
-**Pit 5: Code upload fails, prompting "Connection timed out" or "Board not found"**
-
-*   **Cause**: The USB cable can only charge and cannot transmit data (many cheap cables only have charging functions); or the wrong board model or serial port (COM port, the USB interface number recognized by the computer) was selected in the software.
-*   **Solution**: Switch to a USB cable confirmed to support data transmission. In the "Tools" menu of the software, re-select the correct board (ESP32S3) and the corresponding port number.
-
-##### **3.8.3 Experiment: Ultrasonic Obstacle-Avoidance Car**
-
-No common issues reported.
-
+(3) The servo jitters: it is stalled at a limit, or measuring happens before it settles. Keep the 300 ms waits after each turn.

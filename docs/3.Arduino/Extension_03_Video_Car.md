@@ -4,9 +4,9 @@
 
 ## 3.1 Introduction
 
-This project aims to use TinyVision's Wi-Fi communication capabilities and camera module to build a Wi-Fi video smart car with real-time image transmission. The system adopts a dual-core architecture: TinyVision acts as the "brain" and "eyes", responsible for camera video stream capture, Wi-Fi network establishment, and Web server setup; the ESP32S3 development board acts as the "cerebellum" and "limbs", responsible for underlying motor driving and motion control.
+This project aims to use TinyVision's WiFi communication capabilities and camera module to build a WiFi video smart car with real-time image transmission. The system adopts a dual-core architecture: TinyVision acts as the "brain" and "eyes", responsible for camera video stream capture, WiFi network establishment, and Web server setup; the ESP32S3 development board acts as the "cerebellum" and "limbs", responsible for underlying motor driving and motion control.
 
-The car and your phone or tablet join the same Wi-Fi network (your home router). Users can view real-time video footage in the browser and send control commands through virtual buttons on the web page. After receiving the commands, TinyVision sends the data for the car's forward, backward, left turn, right turn, and 4 other custom function buttons to the ESP32S3 development board via the UART serial port. The ESP32S3 parses the commands and drives the motors, thereby achieving smooth remote control of the Wi-Fi video smart car.
+The car and your phone or tablet join the same WiFi network (your home router). Users can view real-time video footage in the browser and send control commands through virtual buttons on the web page. After receiving the commands, TinyVision sends the data for the car's forward, backward, left turn, right turn, and 4 other custom function buttons to the ESP32S3 development board via the UART serial port. The ESP32S3 parses the commands and drives the motors, thereby achieving smooth remote control of the WiFi video smart car.
 
 ## 3.2 Parts List
 
@@ -20,27 +20,11 @@ Parts used in this project:
 
 ## 3.3 Expected Behavior
 
-#### 1. Hardware Connection Check
-1. Ensure the TinyVision module is securely mounted on top of the car.
-2. Check whether the serial ribbon cable between TinyVision and ESP32S3 is firmly plugged in. Confirm that **TX connects to RX, RX connects to TX**, and **GND shares a common ground**.
-3. Ensure the car motor wires are correctly connected to the driver board, and the battery has sufficient charge.
 
-#### 2. Flashing and Running Steps
-1. Use a Type-C data cable to connect the ESP32S3 development board to the computer, select the correct COM port, and flash the ESP32S3 code from **Section 3.3**.
-2. Connect the TinyVision module to the computer, **making sure that the `index_html.h` file is in the same directory as the code**, and flash the TinyVision code from **Section 3.4**.
-3. After flashing is complete, power on the car.
+After flashing both boards and powering on, the TinyVision TFT shows the startup status and settles on `TinyVision Ready` with the assigned IP address. Connect your phone to the **same WiFi** and enter that IP in a browser: the page shows the live camera feed (a 1–2 s delay is normal) and the control buttons. Press Forward and the car drives; press Stop and it halts; turning uses differential steering.
 
-#### 3. Expected Phenomena Description
-- **Screen Display**: The TinyVision TFT screen will sequentially display the startup status and finally stay on the `TinyVision Ready` interface, showing the IP address assigned by your router (e.g., `192.168.1.105`).
-- **Wi-Fi Connection**: Make sure your phone or tablet is connected to the **same Wi-Fi network** as the car.
-- **Web Access**: Open the browser on your phone and enter the IP address displayed on the screen into the address bar.
-- **Video and Control**:
-  - After the web page loads, you should see the real-time video feed from the camera (there may be a 1-2 second delay).
-  - Direction control buttons (Forward, Backward, Left Turn, Right Turn, Stop) and other function buttons should appear on the webpage.
-  - Click the "Forward" button, and the car should move forward smoothly; click "Stop", and the car should stop immediately. When turning, the car should execute differential steering.
+Keep `index_html.h` beside the TinyVision code and cross the serial lines TX↔RX with a common ground; see Section 3.8 for wiring.
 
-#### 4. Result Analysis
-This experiment successfully verifies the feasibility of the dual-core architecture. Utilizing its powerful image processing capabilities and asynchronous web server, TinyVision achieves low-latency MJPEG video streaming push; meanwhile, the ESP32S3 precisely executes motion control commands through high-precision PWM and stable serial communication. Together, they complete a comprehensive IoT video car project.
 
 ## 3.4 Test Code
 
@@ -211,7 +195,7 @@ void loop() {
 #include <Arduino.h>
 #include "esp_camera.h"       // ESP32 camera driver library
 #include "img_converters.h"   // Image format conversion library (used for RGB565 to JPEG)
-#include <WiFi.h>             // Wi-Fi function library
+#include <WiFi.h>             // WiFi function library
 #include <AsyncTCP.h>         // Asynchronous TCP library (underlying dependency for AsyncWebServer)
 #include <ESPAsyncWebServer.h>// Asynchronous Web Server library, handles high concurrency without blocking
 #include "index_html.h"       // Web frontend code (HTML/CSS/JS), included from an external file
@@ -309,10 +293,10 @@ void sendToCar(const String &cmd) {
   Serial1.println(cmd);                         // Send via hardware serial
 }
 
-// ================= Wi-Fi Configuration =================
-// Please modify "your_SSID" to your Wi-Fi name (be sure to keep the English double quotes)
+// ================= WiFi Configuration =================
+// Please modify "your_SSID" to your WiFi name (be sure to keep the English double quotes)
 const char *ssid = "your_SSID";
-// Please modify "your_PASSWORD" to your Wi-Fi password (be sure to keep the English double quotes)
+// Please modify "your_PASSWORD" to your WiFi password (be sure to keep the English double quotes)
 const char *password = "your_PASSWORD";
 
 // Create asynchronous Web Server instance, listening on port 80
@@ -515,11 +499,11 @@ void setup() {
   tinyVisionTftStatus("TinyVision", "Camera: OK", "WiFi: Connecting", "");
   
   WiFi.begin(ssid, password); 
-  WiFi.setSleep(false); // Disable Wi-Fi sleep to ensure low-latency video streaming
+  WiFi.setSleep(false); // Disable WiFi sleep to ensure low-latency video streaming
   Serial.print("WiFi connecting");
   tinyVisionTftStatus("TinyVision", "Camera: OK", "WiFi: Connecting", "");
   
-  // Wait for Wi-Fi connection to succeed
+  // Wait for WiFi connection to succeed
   while (WiFi.status() != WL_CONNECTED) {
     delay(500);
     Serial.print(".");
@@ -555,13 +539,15 @@ void loop() {
 
 ## 3.6 Code Explanation
 
-See the comments in the code above.
+- **ESP32S3 side**: receives commands from TinyVision over UART (RX GPIO18 / TX GPIO17) and drives the motors (GPIO40/41/38/21) via `setMotor()` with 0–255 PWM.
+- **TinyVision side**: `esp_camera.h` captures frames, `img_converters.h` converts RGB565 to JPEG, and `WiFi.h` + `index_html.h` serve the control page over a web server. The ST7789 TFT (`Adafruit_ST7789.h`) shows a local preview.
+- **Link**: button presses on the page are sent over UART to the ESP32S3, which maps them to forward/back/left/right and the custom function buttons.
 
 ## 3.7 Parameters
 
 | Item | Parameter |
 | --- | --- |
-| TinyVision | runs Wi-Fi AP + web video server |
+| TinyVision | runs WiFi AP + web video server |
 | ESP32S3 | parses UART commands, drives motors |
 | Vision serial | IO18 RX / IO17 TX, 9600 8N1 |
 
@@ -578,6 +564,4 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 (1) The car does not react to the color/line: confirm the vision mode and crossed serial wires (TX↔RX). Check the printed result in the Serial Monitor.
 
-(2) The gripper does not move: check the servo signal on GPIO11 and 5 V supply with a common ground.
-
-(3) The car turns the wrong way: swap the motor plugs or flip the left/right mapping in code.
+(2) The car turns the wrong way: swap the motor plugs or flip the left/right mapping in code.

@@ -22,12 +22,9 @@ Parts used in this project:
 
 ## 2.3 Expected Behavior
 
-- **Power-on Initialization**: The car stays still for about 1 second after reset — `setup()` calls `stopCar()`, switches the vision module to line mode and then waits for that mode to take effect. The serial monitor prints `mode=`, `offset=`, `angle=`, `valid=`, `dir=`, `L=` and `R=` every 100 ms. `dir=` is the turn direction latched when the line was last lost (`+1` right, `-1` left, `0` unknown), which is useful for checking whether the search chose the correct side.
-- **Straight Running (mode `P`)**: a full line gives `valid` = 5, `offset` and `angle` stay close to 0, and both wheels run at the base speed (PWM 130). The PD term only trims the two wheels slightly, so the car tracks the line instead of weaving. Note that `valid` = 4/3/2 on a curve still counts as usable — the code accepts `valid >= 2` and keeps running PD or a sharp turn; only `valid < 2` is treated as a real line loss.
-- **Normal Curve (mode `P`)**: `offset` grows, and the correction `offset × KP + dError × KD` (KP 1.6, KD 0.4, limited to ±170) speeds the outer wheel up and slows the inner one down. The inner wheel is clamped at 0, so it may stop but never reverses on a gentle curve.
-- **Sharp Turn (mode `H`)**: once `|offset| ≥ 35` or `|angle| ≥ 15` degrees, the outer wheel jumps to 235 while the inner wheel reverses slightly to -30. The sum of both wheels stays above 200, so the car keeps rolling through the corner instead of stalling at the apex.
-- **Line Loss (mode `A`, then `R`, then `X`)**: when `valid` drops below 2, the car first assumes the line is running out of frame on a curve and arcs for 350 ms (outer 180, inner 10). The search direction is latched once on entry (`lostTurnDir`, from the last offset sign) and held for the whole search — the live offset is no longer used, so a sign error in the offset convention cannot make the car keep turning the same way. If the line is still missing it spins on the spot at ±170 to widen the search. After 1.6 s with no line it stops and waits (mode `X`) until the line comes back into view.
-- **Calibration Switches**: two macros at the top of the sketch handle mismatched wiring or a reversed vision module. Set `MOTOR_SWAP` to `true` if the left/right wheels are wired backwards — it only swaps the final physical output, leaving all control logic unchanged. Set `OFFSET_SIGN` to `-1` if the module reports a positive offset for a line on the left; it flips both `offset` and `angle` at the moment they are read. Change these two first if the car consistently turns away from the line.
+
+After power-on the car pauses briefly, then follows the black line: with the line centred it drives straight; on a curve it speeds the outer wheel and slows the inner one; at a sharp turn the inner wheel reverses slightly to pivot. If the line is lost, the car arcs toward the side where it was last seen and searches; when no line is found it stops. The Serial Monitor prints the mode, offset and direction every 100 ms.
+
 
 ## 2.4 Test Code
 
@@ -295,7 +292,9 @@ void loop() {
 
 ## 2.6 Code Explanation
 
-See the comments in the code above.
+- **Vision module**: `AiCam.h` drives TinyVision; `cam.setMode(LINE)` returns the line's offset from image centre. `OFFSET_SIGN` and `MOTOR_SWAP` at the top let you correct a mirrored image or reversed motor wiring.
+- **Steering**: the offset is fed to the motor drive functions — the further the line is from centre, the stronger the correction. `BASE_SPEED` sets the forward speed.
+- **Loop**: each cycle reads the offset and adjusts the two wheel speeds; the same I2C and motor pins as the line-tracking lesson are used.
 
 ## 2.7 Parameters
 
@@ -319,6 +318,4 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 (1) The car does not react to the color/line: confirm the vision mode and crossed serial wires (TX↔RX). Check the printed result in the Serial Monitor.
 
-(2) The gripper does not move: check the servo signal on GPIO11 and 5 V supply with a common ground.
-
-(3) The car turns the wrong way: swap the motor plugs or flip the left/right mapping in code.
+(2) The car turns the wrong way: swap the motor plugs or flip the left/right mapping in code.

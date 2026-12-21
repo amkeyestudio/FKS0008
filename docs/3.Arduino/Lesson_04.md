@@ -2,7 +2,7 @@
 
 #### **4.1 Introduction:**
 
-<!-- FIGURE TODO: intro_l4.jpg — 本课场景图 -->
+![Line tracking car](./media/lesson_04.jpg)
 
 A black line on a white floor becomes a road the car can follow on its own. The 5-channel sensor reads the line through an I2C expander; the first experiment reads the probes, the second drives the car along the track.
 
@@ -20,7 +20,8 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 
 ##### **4.3.1 Expected Behavior:**
 
-Upload the sketch and observe the car's movement and the serial output.
+Open the Serial Monitor at **115200** and hold the sensor over a black line: the corresponding probe reads as detected (LOW on black, inverted to 1 in the code), while probes over white read the opposite. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20.
+
 
 ##### **4.3.2 Test Code:**
 
@@ -81,41 +82,21 @@ void loop()
 
 ##### **4.3.4 Code Explanation:**
 
-To help everyone better understand how the code works, we will break it down into the following core parts for a detailed explanation:
-
-1.  **Include Dependency Libraries**:
-    *   `#include <Wire.h>`: This is the official underlying I2C communication library provided by Arduino, responsible for handling SDA and SCL timings.
-    *   `#include <PCF8574.h>`: This is a third-party driver library for the PCF8574 chip. Because the 5-channel line-tracking sensor uses the PCF8574 chip internally to convert I2C signals into 5 independent GPIO pins, we need this library to operate it.
-
-2.  **Object Instantiation and Pin Definition**:
-    *   `PCF8574 pcf8574(0x20);`: Creates an object named `pcf8574` and specifies its I2C address as `0x20`. This is the factory default address of the module.
-    *   Macro definitions like `#define OUTA P4`: Map the physical pins (P0~P4) on the PCF8574 chip to easy-to-understand probe names (`OUTA`~`OUTE`) in our code, improving code readability.
-
-3.  **Initialization Settings (`setup` Function)**:
-    *   `Serial.begin(115200);`: Starts serial communication, sets the baud rate to 115200, and ensures consistency with the serial monitor settings.
-
-    *   `pcf8574.pinMode(..., INPUT);`: Sets the pins corresponding to the 5 probes to input mode, preparing to receive high and low level signals from the sensors.
-    *   `pcf8574.begin();`: Formally starts I2C communication, establishing a connection between the ESP32 and the sensors.
-
-4.  **Main Loop Reading (`loop` function)**:
-    *   `pcf8574.digitalRead(OUTx)`: Sends a read command to the sensor via the I2C bus to obtain the level status of the specified pin (1 represents high level/white, 0 represents low level/black, depending on the module design).
-    *   `Serial.print` and `Serial.println`: Prints the 5 read status values separated by spaces, with the last value using `println` to start a new line, making it easy to view row by row in the Serial Monitor.
-    *   `delay(500);`: Pauses for 500 milliseconds after each read. Without this delay, the serial monitor would refresh instantly, making it impossible to see data changes clearly.
-
+- **I2C expander**: the 5-channel sensor uses a PCF8574 at address `0x20`, so `Wire.h` + `PCF8574.h` read five probes over two pins (SDA GPIO8 / SCL GPIO9). `#define OUTA P4` … maps chip pins to readable names.
+- **One read per loop**: `digitalReadAll()` reads all five probes in a single I2C transaction instead of five separate reads. `Wire.setClock(400000)` uses fast mode.
+- **Inverted logic**: the probes read LOW when they see the black line, so the code inverts each value into `A`–`E`.
 
 #### **4.4 Experiment 2: Line-Tracking Car**
 
 ##### **4.4.1 Expected Behavior:**
 
-When you upload the code to the ESP32S3 Pro development board and place the car on a piece of white paper with black tape drawn on it:
+Place the car on a black line on white paper:
 
-1.  **Initial State**: The motors stay stopped for two seconds (`START_DELAY_MS`), giving you time to place the car on the tape.
-2.  **Placed on the Line**: When you align the middle sensor of the car with the black line, the car should start **moving straight forward**.
-3.  **Deviation Correction**:
-    *   If you push the car slightly to the left, the black line ends up under the right-hand probes and the car immediately **steers right** to find it again.
-    *   Conversely, push the car to the right and the line appears under the left-hand probes, so the car **steers left**.
-    *   A small deviation only slows one wheel down; a large one makes the car spin in place. That difference is easy to see if you push gently first and then shove.
-4.  **Success Indicator**: The car can continuously drive along the curved black tape track without running off the track. Even if the track has a slight curve, it can automatically adjust its direction.
+1. The motors stay stopped for about two seconds (`START_DELAY_MS`) — time to place the car.
+2. With the middle probe on the line, the car drives straight forward.
+3. Push it slightly left: the line falls under the right probes and the car steers right; push it right and it steers left. A small deviation slows one wheel; a large one spins it in place.
+4. The car follows a curved line without running off.
+
 
 ##### **4.4.2 Test Code:**
 
@@ -278,46 +259,9 @@ void loop() {
 
 ##### **4.4.4 Code Explanation:**
 
-Let's break down this code to see how it commands the car.
-
-**1. Defining Pins and Variables**
-At the beginning of the code, we include the `Wire.h` and `PCF8574.h` libraries because the 5-channel line-following sensor is connected to the PCF8574 I/O expansion board via the I2C protocol, which saves precious GPIO pins on the ESP32S3. Next, we use `#define` to specify the sensor probes (OUTA~OUTE) and motor control pins (AIN, AEN, BIN, BEN). Two speed constants stay at the top so they are easy to tune: `BASE_SPEED` (190) for straight running and `SPIN_SPEED` (210) for pivot turns. One extra variable, `lastDir`, remembers which side the line was last seen on — it is only used when the line disappears. `START_DELAY_MS` is the pause before the first move, which gives you time to place the car on the track.
-
-**2. One Read Instead of Five**
-A simpler approach is to call `digitalRead()` five times, which means five separate I2C transactions every loop. This version reads the whole expander in one shot:
-
-
-
-`setup()` also asks for a faster bus with `Wire.setClock(400000)`. The bigger win, though, is reading the whole expander in a single transaction instead of five separate ones — and that matters, because the car keeps moving while it reads.
-
-The infrared probe outputs a low level (0) on black and a high level (1) on white, so the logical NOT operator `!` is applied to make 1 mean "black line detected". The five results are then packed into one number with `(A << 4) | (B << 3) | (C << 2) | (D << 1) | E`, giving a state code somewhere between `0b00000` and `0b11111`.
-
-**3. Three Levels of Correction**
-The `switch-case` answers with a correction proportional to how far the line has drifted, instead of the single "turn left / turn right" reaction of the simpler version. Each command is a pair `(left, right)`:
-
-| State | Line position | Command | What the car does |
-| :---- | :------------ | :------ | :---------------- |
-| `00100` `01110` `11111` | Centred or crossing | `BASE_SPEED, BASE_SPEED` | Straight ahead |
-| `01100` | Slightly left | `BASE_SPEED/2, BASE_SPEED` | Gentle left veer |
-| `01000` `11100` | More left | `0, BASE_SPEED` | Pivot on the right wheel |
-| `11000` `10000` | Far left | `−SPIN_SPEED, SPIN_SPEED` | Spin left in place |
-| `00110` | Slightly right | `BASE_SPEED, BASE_SPEED/2` | Gentle right veer |
-| `00010` `00111` | More right | `BASE_SPEED, 0` | Pivot on the left wheel |
-| `00011` `00001` | Far right | `SPIN_SPEED, −SPIN_SPEED` | Spin right in place |
-| `00000` | Line lost | depends on `lastDir` | Spin back towards the last seen side |
-| any other | Noise / ambiguous | none | Keeps the previous command |
-
-
-**4. Recovering a Lost Line**
-When all five probes read white (`0b00000`), the car does not simply stop. It looks at `lastDir`: if the line was last seen on the left, it spins left; if on the right, it spins right; if it was tracking straight when the line vanished, it stops. This "remember the last direction" trick is enough to survive gaps in the tape and sharp corners.
-
-**5. One Motor Function Instead of Four**
-Instead of `forward()`, `left()`, `right()` and `stopMotor()`, this version has a single `driveMotors(leftSpeed, rightSpeed)` that accepts signed values from −255 to +255:
-
-*   a **positive** value sets the direction pin `HIGH` and writes the value as PWM;
-*   a **negative** value sets the direction pin `LOW` and writes the absolute value as PWM.
-
-So `driveMotors(190, 190)` is straight forward, `driveMotors(0, 190)` pivots left around the stopped wheel, and `driveMotors(-210, 210)` spins left in place. One function expresses every motion the car can make, and `constrain()` guarantees the values never leave the 0–255 PWM range.
+- **Tunable speeds**: `BASE_SPEED` (190) drives straight; `SPIN_SPEED` (210) pivots. `lastDir` remembers the last side the line was on, used only when the line vanishes; `START_DELAY_MS` pauses before the first move so you can place the car.
+- **State code**: the five probes combine into a 5-bit value (`state = (A<<4)|(B<<3)|...`). A `switch` maps each pattern to an action — centre/straight, gentle or sharp correction, full spin. The ranging and I2C setup repeat Experiment 1, so they are not re-explained here.
+- **Off-line recovery**: pattern `00000` uses `lastDir` to keep turning toward where the line was last seen instead of stopping dead.
 
 #### **4.5 Parameters:**
 
@@ -340,39 +284,20 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 #### **4.7 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
-
 ##### **4.7.1 Experiment: 5-Channel Line Tracking Sensor**
 
-(1) Serial monitor shows "Error: Sensor not detected" or data is all abnormal values
+(1) All probes read the same value, or nothing changes: SDA/SCL are swapped or the I2C address is wrong. SDA = GPIO8, SCL = GPIO9, address 0x20.
 
-*   **Cause**: Incorrect wiring, or incorrect sensor I2C address.
-*   **Solution**:
-    1.  Check whether SDA is connected to io8 and SCL is connected to io9.
-    2.  Check whether VCC and GND are reversed.
-    3.  Use the `I2C_Scanner` example code from the Arduino IDE's `Wire` library to scan the I2C bus and confirm whether the actual address of the sensor is `0x20`.
+(2) The readings are inverted (black reads 0): expected — the sensor outputs LOW on black, and the code inverts it.
 
-(2) Data remains all 0s or all 1s, and does not change with black and white
-
-*   **Cause**: The sensor is too far or too close to the ground, or ambient light is too strong causing interference.
-*   **Solution**:
-    1.  Adjust the sensor height; usually, 1-2 centimeters away from the ground works best.
-    2.  Avoid testing under direct sunlight. Strong sunlight contains a lot of infrared rays, which will severely interfere with the sensor.
-    3.  Check if the black tape is black enough. Black printed with ordinary printers may have a higher reflectivity. It is recommended to use electrical tape with good light absorption.
-
-(3) Binary data display is messy and no pattern can be seen
-
-*   **Cause**: The sensor is moving too fast, or the serial port refreshes too quickly causing visual persistence.
-*   **Solution**:
-    1.  Move the sensor slowly and steadily.
-    2.  If you only want the numbers to be easier to read by eye, you can increase the `delay(500)` in the code, such as `delay(1000)`. Note that this lowers the sampling rate further (from 2 Hz to 1 Hz), so it slows down the display for visual reading only — it does not make the sensor more responsive, and a fast swipe will be missed even more easily.
-
-(4) Compilation error "Wire.h: No such file or directory"
-
-*   **Cause**: Arduino IDE version is too old or the ESP32 board support package is not correctly installed.
-*   **Solution**: Make sure you are using a newer version of the Arduino IDE and that the ESP32 board support package has been correctly installed in the "Board Manager". `Wire.h` is a built-in library and usually does not require additional installation.
+For library installation (`PCF8574.h` missing), see Section 3.5.
 
 ##### **4.7.2 Experiment: Line-Tracking Car**
 
-No common issues reported.
+(1) The car does not follow the line: place the probes over the black line at power-on and check the sensor readings from Experiment 1.
 
+(2) It overshoots or wobbles on curves: `BASE_SPEED` is too high or `SPIN_SPEED` too low. Lower the base speed first.
+
+(3) It stops when the line disappears: `lastDir` should keep it turning toward the last seen side. Check that the `00000` case is present in `switch`.
+
+(4) The car jerks or drives backwards: motor AIN/BIN wires are reversed. See Section 1.6.

@@ -2,7 +2,7 @@
 
 #### **6.1 Introduction:**
 
-<!-- FIGURE TODO: intro_l6.jpg — 本课场景图 -->
+![Servo and motor car](./media/lesson_06.jpg)
 
 This is where the car learns to move. A servo holds an exact angle; two DC motors drive the wheels through an H-bridge. Master both and every later project becomes a variation of these two skills.
 
@@ -20,7 +20,8 @@ This is where the car learns to move. A servo holds an exact angle; two DC motor
 
 ##### **6.3.1 Expected Behavior:**
 
-Upload the sketch and observe the car's movement and the serial output.
+After power-on, the servo first moves to the centred 90° position, then sweeps smoothly from 0° to 180° and back, repeating continuously. The motion is step-by-step rather than a single jump; changing the per-step delay makes the sweep faster or slower. Keep the servo's travel unobstructed.
+
 
 ##### **6.3.2 Test Code:**
 
@@ -66,55 +67,23 @@ void loop() {
 
 ##### **6.3.4 Code Explanation:**
 
-Let's break down this code like taking apart a toy to see how it works:
-
-**1. Including the Library and Creating an Object**
-
-
-
-The first line is "borrowing a tool," telling the compiler that we want to use the ESP32-specific servo library. The second line is "building a robot," where `myServo` is the name we gave to this servo. You can change it to `robotArm` or `headMotor`, as long as the name remains consistent throughout the rest of the code.
-
-**2. Initialization Settings (`setup`)**
-
-
-
-
-`attach()` is like connecting a telephone line, telling the library function which pin the servo is connected to. Here only the pin is passed, so the library applies its default pulse width range (544~2400 μs) to map `write(0)`~`write(180)`. `write(90)` is for safety: right after power-on, if the servo was originally at 0 degrees, running the program directly might cause it to jerk violently. Having it move to the middle position at 90 degrees first makes the movement much gentler.
-
-**3. The `for` Loop in Loop Control (`loop`)**
-
-
-
-This is a very classic loop structure.
-
-*   `int angle = 0`: At the start, the angle variable is initialized to 0.
-*   `angle <= 180`: As long as the angle has not reached 180, continue executing the code inside the loop body.
-*   `angle += 1`: After each iteration, the angle increases by 1 degree.
-
-**4. Executing the Action**
-
-
-
-`write(angle)` is the core command; it converts the current `angle` value into a PWM signal and sends it to the servo. `delay(15)` is crucial! Because physical movement of the servo takes time. Without this delay, the loop would run super fast, instantly sending all commands from 0 to 180, and the servo wouldn't be able to react at all, ultimately only stopping at the final angle. 15 milliseconds is a relatively appropriate speed, making it smooth without being too slow.
-
-**💡 Mini Challenge**: If you change `delay(15)` to `delay(5)`, will the servo rotate faster or slower? (Answer: Faster, because the pause time for each step becomes shorter, and the commands are sent more densely!)
-
+- **Library and object**: `ESP32Servo.h` drives the servo; `myServo` is the object. `attach()` binds it to a pin and maps `write(0)`–`write(180)` to pulse widths.
+- **Safe start**: `write(90)` centres the servo on power-on — if it starts at 0°, going straight to the sweep can make it jerk. The middle position keeps movement gentle.
+- **Sweep**: a `for` loop walks `angle` from 0 to 180 and back, with a small `delay()` per step for smooth motion. Change the step or delay to speed it up or slow it down.
 
 #### **6.4 Experiment 2: Motor Driving and Speed Control**
 
 ##### **6.4.1 Expected Behavior:**
 
-After uploading the code and turning on the power, observe your motor (or car):
+After power-on, watch the motors:
 
-1.  **Startup**: The motor should start from a standstill and accelerate very smoothly into rotation (forward direction). You will hear the motor sound gradually getting louder.
-2.  **Full Speed**: After acceleration is complete, the motor will maintain full-speed rotation for about 2 seconds.
-3.  **Stop**: Then, the motor will slowly decelerate until it comes to a complete stop. At this time, the motor should be completely silent, and the shaft should not rotate.
-4.  **Reverse and Turning**: After a 1-second pause, the motor will slowly accelerate in the opposite direction; subsequently, in-place left turns and right turns will be demonstrated.
-5.  **Loop**: After completing all actions, it stops for 2 seconds and then repeats the above process.
+1. They accelerate smoothly from rest into forward rotation.
+2. They hold full speed for about two seconds, then decelerate to a stop.
+3. After a one-second pause they accelerate in reverse, then demonstrate left and right in-place turns.
+4. The sequence stops for two seconds and repeats.
 
-If you open the Serial Monitor (with the baud rate set to 115200), you will see the current status prompts printed by the program, such as "Status: Forward", "Status: Turn Left", etc. This helps you confirm which step the program is currently executing.
+The Serial Monitor at **115200** prints the current step (e.g. "Forward", "Turn Left").
 
-**Awesome! If you see the motor running to this rhythm, congratulations! You have successfully controlled real mechanical power!**
 
 ##### **6.4.2 Test Code:**
 
@@ -220,27 +189,8 @@ void loop() {
 
 ##### **6.4.4 Code Explanation:**
 
-Let's break down this code to see how it directs the "Hercules" to work.
-
-**1. Pin Definitions and PWM Configuration**
-
-
-
-We store the connected pin numbers using macro definitions. This makes the subsequent code clearer and allows us to modify the pins in just one place if needed.
-
-**2. Motion Control Function Logic**
-
-Taking `forward()` as an example:
-
-
-
-In IN/EN mode, setting the direction pins (AIN/BIN) to `HIGH` represents forward rotation, and `LOW` represents reverse rotation. Then, speed is controlled by outputting a PWM value from 0 to 255 to the enable pins (AEN/BEN) via `ledcWrite`. The `left()` and `right()` functions achieve in-place turns by utilizing speed or direction differences between the two wheels.
-
-**3. Initialization in `setup()`**
-
-
-
-`ledcAttach(MOTOR_AEN, 1000, 8)` binds that pin to a PWM channel, sets the frequency to 1000 Hz and the resolution to 8 bits, so the duty cycle range becomes 0-255. The direction pins must still be configured as `OUTPUT` mode with `pinMode`. In ESP32 Arduino Core 3.x the PWM channel is addressed by the pin number itself, so there is no need to manage channel numbers manually like in older Arduino versions.
+- **Pins and PWM**: pin macros keep wiring in one place. `ledcAttach(MOTOR_AEN, 1000, 8)` sets a 1000 Hz, 8-bit PWM channel (duty 0–255); direction pins use `pinMode(OUTPUT)`. In ESP32 Arduino Core 3.x the pin itself is the channel — no separate channel number.
+- **Motion logic**: `forward()` sets AIN/BIN HIGH and writes PWM to AEN/BEN. `left()`/`right()` differ the two wheel speeds to pivot in place. `back()` reverses the direction pins.
 
 #### **6.5 Parameters:**
 
@@ -263,49 +213,18 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 #### **6.7 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
-
 ##### **6.7.1 Experiment: Servo Control**
 
-(1) The servo keeps twitching, or makes a clicking/grinding sound, but does not rotate.
+(1) The servo jitters or does not move: it is stalled at a limit, or the PWM timer was claimed by the motor driver. Keep the sweep within 0–180° and call `attach()` after reserving timers.
 
-*   **Cause**: Usually caused by insufficient power supply. The USB power supply of the ESP32S3 Pro might experience voltage drops when driving a servo, or the servo load is too heavy.
-*   **Method**: Check if the red wire is indeed connected to 5V. If it still twitches, try reducing the rotation angle range (e.g., only rotating from 30 degrees to 150 degrees) to avoid the extreme limits at both ends of the servo, where internal resistance is usually highest.
+(2) The servo jerks on power-on: it started at 0° and swept too fast. Park at 90° first, as in the code.
 
-(2) The servo only turns in one direction and does not return.
-
-*   **Cause**: The code logic might be incorrect, or the second `for` loop is not executing.
-*   **Method**: Check if the condition of the second `for` loop in the code is `angle >= 0` and the step size is `angle -= 1`. You can also add `Serial.println(angle);` inside the loop and open the Serial Monitor to check if the value of `angle` is decreasing normally.
-
-(3) An error occurs during code upload, prompting that `ESP32Servo.h` or `Servo.h` cannot be found.
-
-*   **Cause**: The ESP32 core libraries usually include related libraries, but if your Arduino IDE version is too old or the ESP32 board package is not installed correctly, it might be missing.
-*   **Method**: Make sure you have installed the latest ESP32 support package in the Arduino IDE's "Board Manager". If it still throws an error, search for and install the `ESP32Servo` library via "Tools" -> "Manage Libraries".
-
-(4) The servo stops halfway, or the angle is incorrect.
-
-*   **Cause**: Different brands and batches of servos may have slight differences in the actual physical positions of 0 degrees and 180 degrees (i.e., zero-point drift).
-*   **Method**: You can perform software calibration by adjusting the values in `write()`. For example, if you find that the servo is still exerting slight force (making an abnormal noise) at 0 degrees, you can try changing it to `write(5)` as the actual starting point.
+For library installation (`ESP32Servo.h` missing), see Section 3.5.
 
 ##### **6.7.2 Experiment: Motor Driving and Speed Control**
 
-(1) The motor only buzzes but does not rotate.
+(1) A wheel spins backwards: the AIN/BIN direction pins are swapped. Check the wiring in Section 1.6.
 
-*   **Cause**: Insufficient power supply. The current provided by USB may not be enough to drive the motor to start, especially when the torque is low at low speeds.
-*   **Solution**: Try using an external 5V-12V power supply connected to the VMOT input of the DRV8835, and ensure that GND shares a common ground with the ESP32S3. Alternatively, check if the motor is physically jammed.
+(2) The car does not move: the battery is flat, the motor-driver GND is not tied to the board GND, or the PWM pins are wrong. Check the common ground first.
 
-(2) The motor rotates in the opposite direction of what was expected.
-
-*   **Cause**: OUTA and OUTB are swapped during wiring, or the logic of AIN/BIN in the code is reversed.
-*   **Solution**: The easiest method is to swap the two motor wires connected to OUTA and OUTB of the DRV8835. There is no need to modify the code.
-
-(3) The motor can only spin at full speed and cannot be speed-regulated.
-
-*   **Cause**: The AEN/BEN pins are not connected correctly, or the value passed to `ledcWrite` in the code is always 255.
-*   **Solution**: Check the DRV8835 module to ensure that the jumper wires for the AEN and BEN pins are correctly connected to IO41 and IO21 of the ESP32S3, and are not mistakenly connected to regular digital pins.
-
-(4) An error occurs when uploading code or the motor does not move.
-
-*   **Cause**: Pin definitions are wrong, or the ESP32S3 is not recognized correctly.
-*   **Solution**: Check whether the pin numbers in the code match the wiring table (IO40, IO41, IO38, IO21). Make sure the correct board model "ESP32S3 Dev Module" is selected in the Arduino IDE.
-
+(3) The speed is too low or uneven: raise the PWM duty (0–255) or charge the battery. Both motors should receive the same duty for straight driving.

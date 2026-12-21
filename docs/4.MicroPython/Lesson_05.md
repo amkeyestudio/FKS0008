@@ -2,9 +2,9 @@
 
 #### **5.1 Introduction:**
 
-<!-- FIGURE TODO: intro_l5.jpg — 本课场景图 -->
+![Infrared remote control car](./media/lesson_05.jpg)
 
-A 17-key infrared remote gives the car a classic遥控 link — no app, no WiFi. First read the decoded key codes, then use them to drive the car from the handset.
+A 17-key infrared remote gives the car a classic remote-control link — no app, no WiFi. First read the decoded key codes, then use them to drive the car from the handset.
 
 #### **5.2 Parts List:**
 
@@ -20,7 +20,8 @@ A 17-key infrared remote gives the car a classic遥控 link — no app, no WiFi.
 
 ##### **5.3.1 Expected Behavior:**
 
-Upload the sketch and observe the car's movement and the serial output.
+Open the Serial Monitor at **115200** and press keys on the remote. Each press prints an 8-bit key code (e.g. `70` for Up, `64` for Stop) with a header line. Note the codes — Experiment 2 uses them to drive the car. Nothing prints until a key is pressed.
+
 
 ##### **5.3.2 Test Code:**
 
@@ -73,24 +74,18 @@ while True:
 
 ##### **5.3.4 Code Explanation:**
 
-See the code comments above.
-
+- **Receiver pin**: `IR_RX_PIN` is GPIO48, set as `Pin.IN`. `NEC_8(Pin(...), ir_callback)` starts the NEC decoder and calls `ir_callback` on each received code.
+- **Callback**: `ir_callback(data, addr, ctrl)` receives the key value in `data`; the code prints and long-press state. `while True` keeps the program alive.
 
 #### **5.4 Experiment 2: Infrared Remote Control Car**
 
 ##### **5.4.1 Expected Behavior:**
 
-1.  **Run the Code**: Open `14_IR_Remote_Control_Robot.py` in Thonny and click **Run** (the green ▶ button). MicroPython runs the script directly on the board, so there is no separate "compile" step.
-2.  **Open the Monitor**: Open the "Serial Monitor" in the programming software (the **Serial port** is the "chat box" where the computer and the car talk, and the **Monitor** is the screen showing the chat history).
-3.  **Test the Buttons**: Pick up the infrared remote control, point it at the receiving head on the car (usually a black, small dome-like part), and press the "Up" button.
-    *   **Serial Output**: You should see text similar to `Button value: 70`.
-    *   **Car Action**: Both wheels of the car should rotate forward simultaneously.
-4.  **Test Other Buttons**:
-    *   Press "Down": The car moves backward.
-    *   Press "Left": The car turns left (the principle is that the left wheel reverses and the right wheel rotates forward, making the car turn left in place).
-    *   Press "Right": The car turns right (left wheel rotates forward, right wheel reverses).
-    *   Press "OK": The car stops immediately.
-5.  **Success Sign**: If you press a button, the car responds with the exact corresponding action, and the correct password print information appears on the serial monitor, congratulations! You have successfully built an infrared remote-controlled car!
+Set your WiFi name and password at the top of the code, make sure `webpage.h` sits beside `18_Soccer_Car.ino`, then upload. Open the Serial Monitor at **115200**: dots print while it connects, then the IP address — write it down (connection steps are the same as Lesson 1).
+
+On a phone on the **same WiFi**, open a browser and enter that IP. Test the movement buttons (`↑`/`↓`/`←`/`→`/`■`) as in Lesson 1. To shoot, place a ball in the clamp: press `Open`, then `Close` to squeeze and launch it, and `Open` again to reload.
+
+![](./media/PRO18.png)
 
 ##### **5.4.2 Test Code:**
 
@@ -165,17 +160,9 @@ while True: # This is an "infinite loop", meaning the code below will repeat con
 
 ##### **5.4.4 Code Explanation:**
 
-For absolute beginners, this code might look a bit long. Don't worry, let's break it down:
-
-1.  **Summoning the car and setting up the wheels**:
-    At the beginning, we "summon" the car using `car = Keyes_ESP32S3_4WD()`. Next, we tell the brain (ESP32S3) which **pins** (interfaces) the wires controlling the left and right wheels are plugged into. `BASE_SPEED = 220` sets how fast the car runs, where 255 is the limit speed, and 220 is a safe yet smooth speed.
-2.  **Setting up the "auto-trigger mechanism" (callback function)**:
-    The `def ir_callback(...)` code is the core! It defines a rule: **Whenever** the receiving head hears a signal from the remote control, it **immediately** executes the judgments inside.
-    *   It first retrieves the button's "password" (`data`).
-    *   Then it uses `if...elif...` (if...else if...) to check the password. For example, if it matches the password `70`, it calls `car.forward()` to make the car move forward.
-3.  **Opening the infrared ears and the infinite loop**:
-    The line `ir = NEC_8(...)` officially opens the car's "infrared ears."
-    The final `while True:` is an **infinite loop** (a loop that repeats continuously). Why is it needed? Because the program needs to stay running at all times, ready to receive commands from the remote control. Without it, the program would stop after running once, and the car would fall "asleep."
+- **Setup**: `car = Keyes_ESP32S3_4WD()` creates the control object; `Motor_init()` binds the four motor pins. `BASE_SPEED` (220) is the driving speed (255 is the limit).
+- **Callback**: `def ir_callback(...)` runs whenever a code arrives. It checks the key value (`data`) through `if/elif` and calls `car.forward()` / `back()` / `left()` / `right()` / `stop_motor()`.
+- **Receiver**: `NEC_8(Pin(48, Pin.IN), ir_callback)` opens the receiver; `while True` keeps the program running so the callback can fire.
 
 #### **5.5 Parameters:**
 
@@ -198,40 +185,20 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 #### **5.7 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
+##### **5.7.1 Experiment: Infrared Remote Receiving Sensor**
 
-##### **5.7.1 Experiment: Infrared Remote Control Receiving Sensor**
+(1) No codes print when pressing keys: the receiver is not on GPIO48, or the remote has no batteries. Check the pin and the remote.
 
-(1) The serial monitor shows no response, and pressing the remote control produces no output.
+(2) Garbled or repeated values: strong light near the receiver, or key-repeat. Shield the sensor from direct sunlight and ignore repeats.
 
-- **Cause**: There might be a wiring error (if using a standalone module), especially if VCC and GND are reversed, or if the OUT pin is incorrectly connected. Alternatively, the remote control battery may be dead.
-- **Solution**:
-  1. Check the pin definitions on the back of the module, and confirm that VCC is connected to 5V (or 3.3V, depending on the module specifications) and GND is connected to GND.
-  2. Point your phone's camera at the transmitter of the remote control and press a button. Check if there is a purple-white light flashing on the phone screen (phone cameras can capture some infrared light) to determine whether the remote control is transmitting properly.
-  3. Confirm that the `IR_RX_PIN` variable value in the code is 48, and that if you are using a standalone module, the jumper wire is indeed plugged into the IO48 pin of the development board.
-
-(2) The printed codes are all 0s or garbled text.
-
-- **Cause**: There is strong infrared interference in the environment (such as direct sunlight on the module), or the remote control protocol is not supported by the library by default.
-- **Solution**:
-  1. Cover the infrared receiving module with your hand to avoid direct strong light.
-  2. Try replacing it with a remote control of another brand.
-  3. Ensure that the latest version of the `ir_rx` library file is installed.
-
-(3) Compilation error, prompting that the `ir_rx` module cannot be found.
-
-- **Cause**: You have not uploaded the infrared decoding library files to the development board, or the library file path is not recognized by the programming software.
-- **Solution**:
-  1. In the programming software (such as Thonny IDE), check whether the `ir_rx` library folder has been successfully imported.
-  2. If not, download the MicroPython version of the `ir_rx` library from the internet, and use the software's "Upload to device" feature to upload the entire `ir_rx` folder to the root directory of the development board.
-  3. Check the code for spelling errors to ensure that `from ir_rx.nec import NEC_8` is spelled completely correctly.
-
-(4) Pressing a button once prints multiple lines of different codes.
-
-- **Cause**: This is a normal decoding process. If you use other versions of code or libraries, it may print the raw data first, followed by the decoded command.
-- **Solution**: Pay attention to the line containing the text `Key value:`, which is the stable key value. If you need a cleaner output, you can add judgment logic in the code to filter out non-standard format data. In our current code, only the final key value is printed, making it very clean.
+For library problems (`ir_rx` missing), see Section 4.5.
 
 ##### **5.7.2 Experiment: Infrared Remote Control Car**
 
-No common issues reported.
+(1) The car does not respond to a key: the code value in `ir_callback` does not match your remote. Read the actual value with Experiment 1 and update the comparisons.
 
+(2) The car moves the wrong way: the motor pins are reversed. See Section 1.6.
+
+(3) The car will not stop: the stop key value is not handled in the callback. Check the `if/elif` chain.
+
+(4) It responds only at very short range: the remote battery is weak or the receiver is obstructed. Replace the battery and clear the line of sight.

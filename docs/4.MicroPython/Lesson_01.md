@@ -1,8 +1,8 @@
 ### Lesson 1: WiFi Remote Control
 
-#### **1.1 Introduction:**
+![WiFi remote control car](./media/lesson_01.jpg)
 
-<!-- FIGURE TODO: intro_l1.jpg — 本课场景图（手机遥控车） -->
+#### **1.1 Introduction:**
 
 Turn your phone into a remote control and drive the car from a web browser — no app, no pairing. In this lesson the ESP32S3 Pro becomes a tiny web server: open its IP address, and a control page lets you drive forward/backward/left/right, pan the ultrasonic sensor, open the mechanical gripper, and switch into three self-driving modes (Line Track, Avoidance, Follow). This is the moment the car becomes genuinely fun.
 
@@ -15,12 +15,10 @@ Parts used in this lesson:
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | 8×16 LED Matrix ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps9.jpg) |
-| 5-Channel Line Tracking Sensor ×1 | HC-SR04 Ultrasonic Sensor ×1 | Servo ×2 |
-| ![](../media/wps7.jpg) | ![](../media/wps4.jpg) | ![](../media/wps10.jpg) |
-| Mechanical Gripper ×1 | Geared Motor with wheel ×4 | Battery case ×1 |
-| ![](../media/wps32.png) | ![](../media/wps20.jpg) | ![](../media/wps30.jpg) |
+| 5-Channel Line Tracking Sensor ×1 | HC-SR04 Ultrasonic Sensor ×1 | Mechanical Gripper ×1 |
+| ![](../media/wps7.jpg) | ![](../media/wps4.jpg) | ![](../media/wps32.png) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️All parts are already fitted after assembly (see Chapter 2); this table is for reference only. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user.**
 
 - **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
 
@@ -29,12 +27,11 @@ Parts used in this lesson:
 
 ##### **1.3.1 Expected Behavior:**
 
-Upload the two files below, then open Thonny's REPL: dots print while it connects, then `WiFi Connected Successfully!` and `IP Address: 192.168.x.x`, followed by `Web Server Started! Current Mode: manual`. Write the IP down. On a phone connected to the **same WiFi**, open a browser and enter the IP. You should see:
-
-- a control card titled **ESP32 Smart Car**, an `Ultrasonic: 0 cm` line and `Status: Manual`;
-- four blue mode buttons (Line Track / Avoidance / Follow / Manual Mode) and a 3×3 pad with Pan-L/Pan-R, the arrow keys and Open/Close.
-
-Press and hold `↑` — both wheels run; release — the car stops. Tap `Open`/`Close` and the mechanical gripper moves between 160° and 70°. Press `Line Track` on a black line and the car drives itself. No USB cable is attached while driving.
+1. Power the car — the 8×16 matrix shows a smiling face.
+2. Open Thonny's REPL: dots appear, then `WiFi Connected Successfully!` and `IP Address: 192.168.x.x`. Note the IP.
+3. On a phone on the **same WiFi**, open a browser and enter the IP — the **ESP32 Smart Car** control page appears.
+4. Press and hold `↑` — both wheels run; release — the car stops. `Open`/`Close` moves the mechanical gripper.
+5. Put the car on a black line and press `Line Track` — it drives itself. No USB cable is attached.
 
 ![The web control page on a phone](./media/image-20260920095951063.png)
 
@@ -350,7 +347,7 @@ while True:
 
 ##### **1.3.4 Code Explanation:**
 
-The program has four ideas worth understanding:
+Four points matter here:
 
 - **Non-blocking server**: `s.setblocking(False)` makes `accept()` return immediately. Each loop serves at most one request (`except OSError: pass` means "nobody called"), then runs one step of the active mode. That is how the car can drive itself while the page stays responsive.
 - **One "gear" variable**: `carMode` (`manual`/`line`/`avoid`/`follow`) is the state machine. A `/cmd?mode=` request changes it; `set_mode()` stops the motors on every switch. `■` also calls `set_mode("manual")`, so stop always returns control to you.
@@ -362,8 +359,6 @@ The Arduino version uses a 14-case `switch` with a `lastDir` memory; this MicroP
 #### **1.4 Experiment 2: ESP32S3 WiFi Basics (reference):**
 
 <!-- FIGURE TODO: intro_l1_wifi_basic.jpg — 实验2 场景图（WiFi 连接） -->
-
-- This part explains how the board joins WiFi and prints its IP. You can drive the car in Experiment 1 without it — read it when you want to understand what `wlan.connect()` does.
 
 ##### **1.4.1 Expected Behavior:**
 
@@ -414,12 +409,10 @@ print("IP Address:", ip_address)
 
 | Item | Parameter |
 | --- | --- |
-| Motor channels | Channel A (left) IO40 / IO41, channel B (right) IO38 / IO21 |
 | Speed range | −255 to +255 (negative reverses, 0 stops) |
-| Gripper Servo | IO11; open 160°, close 70° |
-| Pan servo | IO42; centered at 90°, 10° per tap |
-| Ultrasonic | Trig IO13, Echo IO12; follow 10/30/50 cm, avoid 15 cm |
-| Line tracking | PCF8574 I2C at 0x20, SDA IO8 / SCL IO9 |
+| Gripper Servo | opens 160°, closes 70° |
+| Pan servo | centered at 90°, 10° per tap |
+| Ultrasonic thresholds | follow 10/30/50 cm, avoid 15 cm |
 | WiFi | 2.4 GHz only; set the network name and password in the code |
 
 #### **1.6 Wiring:**
@@ -446,32 +439,12 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 ##### **1.7.1 Experiment: WiFi Controlled Smart Car**
 
-(1) Thonny's REPL shows garbled text: the interpreter baud rate does not match. Set the REPL to **115200**.
+(1) The car does not respond to the phone: check the chain — a wrong password or a 5 GHz network keeps it from connecting (endless dots in the REPL). Use **2.4 GHz**, snap the antenna on, and move closer. If an IP appears but the page will not open, enter it with `http://` on a phone on the same WiFi, turn off mobile data, and disable AP isolation.
 
-(2) `ImportError: no module named 'ESP32S3_4WD_Car'`: the library is missing or in the wrong folder. Upload `ESP32S3_4WD_Car.py` to `/lib` or the board root.
+(2) `ImportError: no module named 'ESP32S3_4WD_Car'`: upload `ESP32S3_4WD_Car.py` to `/lib` or the board root, and use the current version.
 
-(3) The car does not respond to the phone: first check the connection chain. Endless dots in the REPL mean the WiFi failed — check the password, use a **2.4 GHz** network, snap the antenna on, and move closer. If `Web Server Started!` shows but the phone cannot reach it, look for the `IP Address:` line; if absent, fix the credentials. If an IP appears but the page will not open, enter it with `http://` on a phone on the same WiFi, turn off mobile data, and disable AP isolation.
+(3) Avoidance drives forward with no obstacle: an invalid reading returns 0, which the code treats as "clear". Prop the car up while testing.
 
-(4) The page loads but buttons are unstyled: the `INDEX_HTML` string was truncated while editing. Re-copy `INDEX_HTML` from the source file.
+(4) The mechanical gripper buzzes or the board reboots: the servo stalled at its limit. Power off, lower the open angle, and power the servos separately with a common ground.
 
-(5) The car spins or stands still in Line Track: SDA and SCL are swapped, the library version is wrong, or the I2C read failed. SDA = GPIO8, SCL = GPIO9; confirm the library version.
-
-(6) Avoidance drives forward with no obstacle: the sensor returned 0, which the code treats as "clear". Prop the car up and point the sensor at a surface; press Manual before it reaches an obstacle.
-
-(7) A mode button is pressed but nothing moves: a `stop` command switched the car back to manual, or the battery is weak. Press the mode button again and measure the battery voltage under load.
-
-(8) The mechanical gripper buzzes or the board reboots when it moves: the servo has hit its limit and stalls, browning out the supply. Power off, lower the gripper open angle, and power the servos separately with a common ground.
-
-(9) The car moves on its own during the first mode test: mode buttons drive the car without your hands on it. Keep the wheels off the ground while testing.
-
-(10) The board will not power on, or is damaged: a short circuit, a voltage above 12 V to the driver, or voltage applied to a GPIO pin. GPIO tolerates 3.3 V only — check the wiring before powering on.
-
-##### **1.7.2 Experiment: ESP32S3 WiFi Basics**
-
-**If WiFi will not connect, check in this order:**
-
-(1) **Did you change the credentials?** If `SSID` and `PASSWORD` are still placeholders when you run, it will never connect. Replace them with your router's name and password.
-
-(2) **Dots keep printing, no IP?** WiFi connection failed. The router must be **2.4 GHz**; the board doesn't support 5 GHz. If you have no 2.4 G network, turn on a phone hotspot (hotspots default to 2.4 G).
-
-(3) **Board damaged after handling**: discharge static electricity before touching the board in dry weather.
+For general library or upload problems, see Section 4.5. Experiment 2 uses the same WiFi checks as (1).

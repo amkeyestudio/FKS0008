@@ -2,7 +2,7 @@
 
 #### **2.1 Introduction:**
 
-<!-- FIGURE TODO: intro_l2.jpg — 本课场景图（夹爪抓取与足球） -->
+![Gripper and soccer car](./media/lesson_02.jpg)
 
 The car has a second servo on the front: the mechanical gripper. Lesson 1 used it from a web page; here you drive it directly — open, close, grab, and shoot. The second experiment mounts a 3D-printed soccer ball and turns the car into a simple soccer robot that pushes the ball into a goal.
 
@@ -25,17 +25,17 @@ Parts used in this lesson:
 
 ##### **2.3.1 Expected Behavior:**
 
-After uploading the program, watch the gripper go through one full cycle:
+Watch the gripper run one full cycle after power-on:
 
-1.  **Power-on**: the fingers close to 70° and hold for one second — this is `Claw_Servo_set_angle(CLAW_CLOSE)` taking effect.
-2.  **Opening**: the fingers move to 160° in about 1.37 s, one degree at a time.
-3.  **Full open**: the gripper pauses for half a second at 160°.
-4.  **Closing**: the fingers return to 70° in about 1.37 s.
-5.  **Full close**: the gripper pauses for half a second at 70°, then starts the next round.
+1. The fingers close to 70° and hold for one second.
+2. They open to 160° over about 1.37 s, one degree at a time.
+3. They pause at full open, then close back to 70° over the same interval.
+4. After a half-second pause at full close, the cycle repeats.
 
-![A-17](./media/A-17.gif)
+![A9](./media/A-17.gif)
 
-**How to judge success**: the fingers open and close smoothly and repeatedly. If they only buzz, or move once and then stop, go through the FAQ below.
+Success: the fingers open and close smoothly and repeatedly. If they only buzz or move once, see Troubleshooting.
+
 
 ##### **2.3.2 Test Code:**
 
@@ -85,56 +85,19 @@ while True:
 
 ##### **2.3.4 Code Explanation:**
 
-To see how the program works, we break it into the following parts.
+- **Setup**: the car library and `time` provide hardware control and delays. `Motor_init()` holds the wheels still; `Servo_init(42)` parks the pan servo at centre; `Claw_Servo_init(11)` attaches the gripper servo.
+- **Power-on park**: `Claw_Servo_set_angle(CLAW_CLOSE)` closes the fingers at 70°, clear of the 0° dead point. A one-second pause lets the servo settle.
+- **One-degree sweep**: `range(70, 161)` walks 70→160 a degree at a time with `STEP_MS` (15 ms) between writes — about 1.37 s per sweep. The slow return lets the object settle; gripping force comes from stall torque, not a smaller angle.
 
-
-
-
-The first line borrows the car library for the ESP32S3 4WD car; the second brings in `time` for the delays. `car = Keyes_ESP32S3_4WD()` then creates the object we use to control the hardware.
-
-
-
-
-`STEP_MS` sets how fast the fingers sweep — a smaller value means a faster movement. `CLAW_OPEN` and `CLAW_CLOSE` are the two angles the gripper uses, so they are named once and reused everywhere.
-
-
-
-
-`Motor_init()` takes the four motor pins (two direction, two PWM) and `stop_motor()` holds the wheels still. `Servo_init(42)` / `Servo_set_angle(90)` park the pan servo at the centre. Without these lines the wheels would creep and the mechanical gripper would jitter from a floating signal.
-
-
-
-
-`Claw_Servo_init(11)` attaches the mechanical gripper servo to GPIO11. `Claw_Servo_set_angle(CLAW_CLOSE)` parks the fingers at 70° on power-on, keeping well clear of the 0° dead point where the gears would be under load. The one-second pause lets the servo settle before the loop starts.
-
-
-
-
-`range(70, 161)` walks the angle from 70 up to 160 one degree at a time. Each step writes the angle and waits 15 ms, so the sweep takes roughly 1.37 s — slow enough for a ball to roll into the fingers. Set `STEP_MS` to 0 and the jaws snap open before the ball arrives.
-
-
-
-
-The return sweep is the mirror image: `range(160, 69, -1)` walks down from 160 to 70 with the same write-and-wait rhythm. Closing slowly lets the object settle instead of flicking it away. Gripping force comes from the servo's stall torque, not from a "tighter" angle — writing 65° instead of 70° does not grip harder, it only drives the gears into their limit.
-
-
-
-
-Half a second at full open and another at full close make the movement easy to follow. One full cycle is 1365 + 500 + 1365 + 500 = **3730 ms**, roughly 16 open-close cycles per minute.
-
-This lesson only checks the mechanism. Its real use comes in Lesson 1 (WiFi Car) and Lesson 2 (Soccer Smart Car), where the gripper grabs an object or shoots a ball and then moves on to the next step instead of swinging back and forth.
+The gripper mechanism is reused in Lesson 1 (WiFi Car) and Lesson 2 (Soccer Car) to grab or shoot, not just swing back and forth.
 
 #### **2.4 Experiment 2: Soccer Smart Car**
 
 ##### **2.4.1 Expected Behavior:**
 
-1.  **Check the WiFi settings first.** Set `SSID` and `PASSWORD` at the top of the program to your own router's 2.4 GHz network — otherwise the car cannot join.
-2.  **Upload both files** to the board: `18_Soccer_Car.py` and `ESP32S3_4WD_Car_Football.py` (in `lib/`). Open `18_Soccer_Car.py` in Thonny and run it.
-3.  **Watch the Shell panel**: it first prints `Connecting to WiFi: <your SSID>`, then a row of dots while connecting.
-4.  **Wait for** `WiFi Connected Successfully!` followed by `IP Address: 192.168.1.105` (your number may differ). **Write this address down** — it may change after every restart.
-5.  **Connect your phone to the same WiFi network**, open a browser and enter the IP address; the control page will load.
-6.  **Test the movement buttons**: press and hold `↑` and the car drives forward; release and it stops. Try `↓`, `←`, `→` the same way, and `■` to stop.
-7.  **Test the shot**: place a ball in the clamp, press `Open` to confirm the clamp is open, then press `Close` — the clamp should squeeze the ball and launch it. Press `Open` again to reset for the next shot.
+Set `SSID` and `PASSWORD` at the top, upload the soccer-specific library (it contains `INDEX_HTML`), then run the program. Open Thonny's REPL: dots print while it connects, then `WiFi Connected Successfully!` and an `IP address:` — write the IP down (connection steps are the same as Lesson 1).
+
+On a phone on the **same WiFi**, open a browser and enter that IP. Test the movement buttons as in Lesson 1. Then place a ball in the clamp: press `Open`, then `Close` to squeeze and launch it, and `Open` again to reload.
 
 ![](./media/PRO18.png)
 
@@ -337,52 +300,10 @@ while True:
 
 ##### **2.4.4 Code Explanation:**
 
-To understand how the program works, we break it into the following parts.
-
-
-
-
-`network` joins the WiFi, `socket` builds the tiny web server, and `time` provides delays. The last line imports both the car class and the web page from the **soccer-specific library** — this is the one difference from Lesson 1, whose standard library has no `INDEX_HTML`. `car = Keyes_ESP32S3_4WD()` then creates the control object.
-
-
-
-
-Replace `your_SSID` / `your_PASSWORD` with your own 2.4 GHz WiFi credentials before running. `Motor_init()` takes the four motor pins (GPIO40 / 41 / 38 / 21) and `Servo_init(11)` attaches the clamp servo.
-
-
-
-
-`handle_cmd()` is the single entry point for every button. It compares the `move` string and calls the matching library helper — the four directions, `stop`, and `Servo_set_angle(160)` / `Servo_set_angle(70)` for `claw_open` / `claw_close`.
-
-| Button | URL sent | Branch | Action |
-| :--- | :--- | :--- | :--- |
-| `↑` | `/cmd?move=forward` | `car.forward(200, 200)` | Both wheels forward |
-| `↓` | `/cmd?move=backward` | `car.back(200, 200)` | Both wheels reverse |
-| `←` | `/cmd?move=left` | `car.left(200, 200)` | Spin left in place |
-| `→` | `/cmd?move=right` | `car.right(200, 200)` | Spin right in place |
-| `■` | `/cmd?move=stop` | `car.stop_motor()` | Stop the motors |
-| `Open` | `/cmd?move=claw_open` | `car.Servo_set_angle(160)` | Clamp opens |
-| `Close` | `/cmd?move=claw_close` | `car.Servo_set_angle(70)` | Clamp closes — shoot |
-
-
-
-
-The board joins the router in Station mode and prints a dot every 0.5 s until connected. It then prints `WiFi Connected Successfully!` and the IP address from `wlan.ifconfig()[0]` — **write that address down**, you will type it into the browser. ESP32 only supports 2.4 GHz WiFi.
-
-
-
-
-A TCP socket is bound to port 80 and listens for up to five clients. The `SO_REUSEADDR` option avoids "address already in use" errors when you restart the program.
-
-
-Inside `while True`, the program calls `s.accept()` and waits for a request. It reads the first line (for example `GET /cmd?move=forward HTTP/1.1`), extracts the path, and routes it:
-
-*   `/` or `/index.html` → send the page (`INDEX_HTML`) with a `text/html; charset=UTF-8` header.
-*   `/cmd?...` → pull the `move=` parameter and call `handle_cmd()`, then reply `OK`.
-*   `/distance` → return `0` (reserved interface; this car has no ultrasonic sensor).
-*   anything else → `404 Not Found`.
-
-Each request is closed in a `finally` block, so a client disconnecting mid-request cannot leak the connection. The `try/except` prints any error to the Thonny Shell and keeps the server running.
+- **Libraries**: `network` joins WiFi, `socket` builds the web server, and the soccer-specific car library supplies both the control class and the page HTML (`INDEX_HTML`) — the difference from Lesson 1's standard library.
+- **Command handling**: `handle_cmd()` reads the `move` string from `/cmd?move=...` and calls the matching helper — four directions, `stop`, and `Servo_set_angle(160)` / `(70)` for `Open` / `Close`.
+- **Web server**: a TCP socket binds port 80 and handles one request per loop; `/` serves the page, `/cmd` runs a command, `/distance` returns `0` (no ultrasonic on this car). Each request closes in `finally`.
+- **Shooting**: the clamp parks at 160° on power-on; `Close` writes 70° to launch the ball.
 
 #### **2.5 Parameters:**
 
@@ -411,60 +332,20 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 ##### **2.7.1 Experiment: Gripper Control and Grabbing**
 
-(1) The fingers do not move at all after power-on
+(1) The fingers do not move, or only buzz: the signal is not on GPIO11, or a timer conflict. Check the wire on GPIO11; the library's `Claw_Servo_init(11)` must run before the loop.
 
-*   **Cause**: The signal wire is not on GPIO11, or the library file is missing / outdated.
-*   **Solution**: Check that the orange / yellow wire goes to GPIO11, and that `ESP32S3_4WD_Car.py` is uploaded alongside the main program. Open the Thonny Shell to see any import error.
+(2) The jaws snap shut and flick the ball away: `STEP_MS` was set to 0. Keep the 15 ms delay — the 1.37 s sweep gives the ball time to roll in.
 
-(2) The wheels creep or the fingers jitter while the mechanical gripper moves
+(3) The fingers buzz at one angle: the servo is stalled against a mechanical limit. Power off, find the free travel by hand, and pull 70° or 160° back a few degrees.
 
-*   **Cause**: The motor inputs or pan servo signal were left floating.
-*   **Solution**: Keep the `Motor_init()` / `stop_motor()` and `Servo_init(42)` / `Servo_set_angle(90)` lines at the top — they give those signals fixed levels.
-
-(3) The fingers open so wide that they cannot hold anything
-
-*   **Cause**: 160° is the widest open position of the linkage; for a small object the jaws close too late.
-*   **Solution**: Reduce `CLAW_OPEN` from 160 to about 150 — a smaller opening often grips more securely. Do not push `CLAW_CLOSE` below 65°, where the servo strains and heats up.
-
-(4) The jaws snap shut with a "pop" and the ball flies away
-
-*   **Cause**: The degree-by-degree sweep was replaced by a direct `write`, or `STEP_MS` was set to 0.
-*   **Solution**: Keep the `for` loop and a non-zero `STEP_MS`. The 1.37 s interval is what gives the ball time to roll into the fingers.
-
-(5) The fingers buzz at a certain angle
-
-*   **Cause**: The servo is stalled against a mechanical limit.
-*   **Solution**: Cut the power, move the fingers by hand to find the free travel, then pull 70° or 160° back a few degrees in the code.
+For `ImportError` on the car library, see Section 4.5.
 
 ##### **2.7.2 Experiment: Soccer Smart Car**
 
-(1) Thonny shows `ImportError: no module named ESP32S3_4WD_Car_Football`
+(1) The REPL prints dots forever: wrong `SSID`/`PASSWORD`, or a 5 GHz network. Check spelling and case; ESP32 only supports **2.4 GHz** (same as Lesson 1, see Section 4.5).
 
-*   **Cause**: The soccer-specific library is missing from the board.
-*   **Solution**: Upload `ESP32S3_4WD_Car_Football.py` into the `lib/` folder on the board. Do not use the standard Lesson 1 library — it does not contain `INDEX_HTML`.
+(2) The browser says "Cannot reach this site": phone and car are on different networks, mobile data is on, or the router has AP isolation enabled. Join the same SSID, turn off mobile data, and disable AP isolation.
 
-(2) The Shell keeps printing dots and never connects
+(3) Pressing `Close` does not launch the ball: the clamp does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn.
 
-*   **Cause**: Wrong WiFi name or password, or a weak signal.
-*   **Solution**: Check `SSID` and `PASSWORD` for correct spelling and case. **ESP32 only supports 2.4 GHz WiFi — a 5 GHz network will not work.
-
-(3) The browser says "Cannot reach this site"
-
-*   **Cause**: The phone and the car are on different networks, mobile data is on, or the router has AP isolation enabled.
-*   **Solution**: Make sure both devices join the same SSID, turn off mobile data, disable "AP Isolation" in the router, and confirm the IP address is the one currently printed in the Thonny Shell.
-
-(4) Pressing `Close` does not launch the ball
-
-*   **Cause**: The servo cannot reach 70°, the ball is the wrong size, or the linkage is obstructed.
-*   **Solution**: Press `Open` first and check the clamp opens fully. Use a ball that fits the clamp, make sure nothing blocks the linkage, and verify the servo horn is not slipping on its shaft.
-
-(5) The `ultrasonic: 0 cm` readout stays at zero
-
-*   **Cause**: This project has no ultrasonic module; the `/distance` route returns a fixed `0`.
-*   **Solution**: This is expected — ignore the readout. Use `Open` / `Close` for the clamp and the four arrows for driving.
-
-(6) The Shell prints `Error: [Errno 98] EADDRINUSE`
-
-*   **Cause**: A previous run still holds port 80, or the board was not fully reset.
-*   **Solution**: Stop and re-run the program in Thonny, or reset the board. The `SO_REUSEADDR` option normally prevents this, but a hard reboot is the quickest fix.
-
+(4) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — this car has no pan servo or ultrasonic sensor. Use `Open`/`Close` and the four arrows.

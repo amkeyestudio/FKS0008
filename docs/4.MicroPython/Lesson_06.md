@@ -2,7 +2,7 @@
 
 #### **6.1 Introduction:**
 
-<!-- FIGURE TODO: intro_l6.jpg — 本课场景图 -->
+![Servo and motor car](./media/lesson_06.jpg)
 
 This is where the car learns to move. A servo holds an exact angle; two DC motors drive the wheels through an H-bridge. Master both and every later project becomes a variation of these two skills.
 
@@ -20,7 +20,8 @@ This is where the car learns to move. A servo holds an exact angle; two DC motor
 
 ##### **6.3.1 Expected Behavior:**
 
-Upload the sketch and observe the car's movement and the serial output.
+After power-on, the servo first moves to the centred 90° position, then sweeps smoothly from 0° to 180° and back, repeating continuously. The motion is step-by-step rather than a single jump; changing the per-step delay makes the sweep faster or slower. Keep the servo's travel unobstructed.
+
 
 ##### **6.3.2 Test Code:**
 
@@ -75,34 +76,23 @@ while True:
 
 ##### **6.3.4 Code Explanation:**
 
-To make it clearer how the code works, we break down the core logic:
-
-1.  **Module Import and Initialization**:
-    *   `from machine import Pin, PWM`: Import hardware control modules. `Pin` is used to specify the pin (telling the system which metal pin we want to use), and `PWM` is used to generate pulse signals.
-    *   `servo = PWM(Pin(SERVO_PIN), freq=50)`: Configure GPIO42 as a PWM output and strictly set the frequency to 50Hz (20ms period), which is the basis for the servo to recognize signals.
-2.  **Angle Mapping Function `set_angle(angle)`**:
-    *   **Boundary Protection**: First, use an `if` statement to limit the input angle between 0 and 180 degrees to prevent incorrect commands from damaging the hardware.
-    *   **Pulse Width Calculation**: Use the linear formula `pulse_us = 500 + (angle / 180) * 2000` to convert the angle into a target pulse width of 500~2500 microseconds.
-    *   **Duty Cycle Conversion**: The 16-bit PWM maximum value of the ESP32 is 65535. Convert the microsecond-level pulse width into a duty cycle value that the chip can understand via `duty = int(pulse_us / 20000 * 65535)`, and finally output the signal via `servo.duty_u16(duty)`.
-3.  **Smooth Motion Control**:
-    *   In the main loop, use `for angle in range(...)` to gradually change the angle value.
-    *   After each angle change, add a `time.sleep_ms(15)` delay. These 15 milliseconds are crucial as they give the servo time to physically rotate. If the delay is removed, the servo will instantly jump to the final position instead of achieving a "smooth scanning" effect.
-
+- **PWM setup**: `PWM(Pin(SERVO_PIN), freq=50)` gives a 20 ms frame — the timing a servo expects. `Pin` selects the GPIO, `PWM` generates the pulse.
+- **Angle mapping**: `set_angle(angle)` clamps the input to 0–180°, converts it to a 500–2500 µs pulse (`500 + angle/180*2000`), then to a 16-bit duty (`pulse_us/20000*65535`) for `duty_u16()`.
+- **Sweep**: a loop steps the angle with a small `time.sleep_ms()` per step for smooth motion.
 
 #### **6.4 Experiment 2: Motor Driving and Speed Control**
 
 ##### **6.4.1 Expected Behavior:**
 
-After uploading the code and connecting the external power supply, please observe your motor (or car):
+After power-on, watch the motors:
 
-1.  **Smooth Forward Movement**: After receiving the command, the motor starts to accelerate very smoothly from a standstill and rotates (forward). You will hear the motor sound gradually getting louder. After the acceleration is complete, it maintains full-speed rotation for about 1 second.
-2.  **Smooth Backward Movement**: Next, the motor smoothly decelerates until it stops, then seamlessly starts smooth reverse acceleration, backing up at full speed for about 0.6 seconds.
-3.  **Differential Steering**: Subsequently, the car demonstrates turning left in place (left wheel reverse, right wheel forward) for 2 seconds, followed by turning right in place for 2 seconds. At this point, the car rotates rapidly around its center point.
-4.  **Cyclic Pause**: After completing all actions, the motor completely stops for 2 seconds, and then repeats the entire process described above.
+1. They accelerate smoothly into forward rotation, hold full speed for about one second, then decelerate to a stop.
+2. They accelerate smoothly in reverse for about 0.6 s.
+3. The car turns left in place (left wheel reverse, right wheel forward) for two seconds, then right in place for two seconds.
+4. It stops for two seconds and repeats.
 
-If you open the **Serial Monitor (a window on the computer used to display text information sent back by the development board)** (with the **Baud Rate (speed of data transmission)** set to 115200), you will see the program print out current status prompts such as "Forward", "Backward", "Turn Left", etc., which helps you confirm which step the program is currently running.
+The REPL prints the current step (e.g. "Forward", "Turn Left").
 
-**Awesome! If you see the motor running smoothly at this rhythm, congratulations! You have successfully controlled real mechanical power!**
 
 ##### **6.4.2 Test Code:**
 
@@ -204,22 +194,8 @@ while True:
 
 ##### **6.4.4 Code Explanation:**
 
-Let's break down this code to see how it commands our "mighty worker." Don't be intimidated by the length of the code; let's divide it into a few chunks:
-
-1.  **The "Call for Helper" Stage (Import and Initialization)**:
-    *   `from ... import ...` and `car = ...`: Just like buying a set of Lego blocks, these two steps involve taking the blocks out of the box and assembling the base. We bring in a specialized "toolkit" to control this car and name it `car`.
-2.  **The "Recognize Fingers" Stage (Pin Definitions)**:
-    *   `MOTOR_AIN = 40` and the other four lines: The brain (development board) has many "fingers" (pins), and we must clearly tell it that finger number 40 is responsible for the left wheel's direction, and 41 is responsible for the left wheel's speed. This prevents it from giving messy commands.
-    *   `car.Motor_init(...)`: Formally hands over the list of recognized fingers to the car program, completing "pre-job training."
-3.  **The "Safe Start" Stage (Initial State)**:
-    *   `car.stop_motor()`: Hits the brakes right at the beginning. Why? Because just in case the motors were still spinning when the power was last cut off, or to prevent the car from suddenly darting forward and startling you when power is first applied, stopping first is the safest option.
-    *   `print(...)` : Broadcasts a message on the computer telling you "I am ready."
-4.  **The "Infinite Loop" Stage (Main Loop)**:
-    *   `while True:`: This is a magic instruction meaning "repeat the things below forever." As long as the battery has power, the car will continuously loop through this set of actions.
-    *   `car.forward(255, 255)`: `255` is the maximum value for speed (like pressing the gas pedal all the way down). This line of code makes the left and right wheels move forward at full speed.
-
-    *   `time.sleep(2)`: Let time "fly" for 2 seconds. During these 2 seconds, the car keeps its current action unchanged.
-    *   The subsequent moving backward, turning left, turning right, and stopping follow the exact same logic: perform an action first, then maintain it for a period of time. By changing the combinations of speed and direction of the left and right wheels, various fancy actions are achieved!
+- **Setup**: `car = Keyes_ESP32S3_4WD()` creates the control object; `Motor_init()` binds the four motor pins (two direction, two PWM). `car.stop_motor()` brakes on startup so the car cannot lurch.
+- **Motion**: `car.forward(...)`, `car.back(...)`, `car.left(...)`, `car.right(...)`, `car.stop_motor()` cover the five states. Speed is a 0–255 value; `left()`/`right()` differ the two wheels to pivot in place.
 
 #### **6.5 Parameters:**
 
@@ -242,41 +218,18 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 #### **6.7 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
-
 ##### **6.7.1 Experiment: Servo Control**
 
-(1) The servo keeps twitching, or makes a "clucking" sound, but does not rotate.
+(1) The servo jitters or does not move: it is stalled at a limit, or the pin is not a PWM-capable output. Keep the angle within 0–180°.
 
-*   **Cause**: Usually caused by insufficient power supply. The USB power supply of the ESP32S3 Pro may cause voltage fluctuations when driving the servo, or the servo load is too large.
-*   **Solution**: Check if the red wire is indeed connected to 5V. If it still twitches, try reducing the rotation angle range (e.g., only rotating from 30 degrees to 150 degrees) to avoid the limit positions at both ends of the servo where internal resistance is usually highest.
+(2) The servo jerks on power-on: start at the centred 90° position rather than 0°.
 
-(2) The servo only rotates in one direction and does not return.
-
-*   **Cause**: The loop logic in the code might be reversed, or the `for` loop for reverse rotation was omitted when modifying the code. Additionally, if you are using a 360-degree continuous rotation servo, it lacks angle feedback and can only control direction and speed, making automatic return impossible.
-*   **Solution**: Check whether the code has a reverse loop logic like `range(180, -1, -1)`. Confirm that you are using a 180-degree standard servo rather than a 360-degree servo.
-
-(3) An error occurs when uploading the code.
-
-*   **Cause**: If you are using MicroPython code, it might be because the development board hasn't had the MicroPython firmware flashed, or the wrong serial port (the communication channel between the computer and the development board) / board model was selected in the IDE (Integrated Development Environment, the software used for writing code).
-*   **Solution**: Confirm that the MicroPython firmware has been correctly flashed to the development board. Check whether the serial port selection in the IDE (for example, Thonny's **Run → Configure interpreter...**) is correct, ensuring no other program is occupying the serial port. Also make sure the `ESP32S3_4WD_Car.py` library has been uploaded to the board's `/lib` directory, because `Servo_init()` and `Servo_set_angle()` come from it.
-
-(4) The servo stops halfway, or the angle is incorrect.
-
-*   **Cause**: Different brands and batches of servos may have slight differences in the physical limits of their internal potentiometers. The fixed 500~2500 microsecond pulse width in the code may not completely match your servo.
-*   **Solution**: You can fine-tune the minimum and maximum values of `pulse_us` in the code (e.g., changing them to 600~2400 microseconds) for personalized calibration until the servo can perfectly cover 0~180 degrees without gear slipping.
-
-(5) Beginner-exclusive pitfall - Wires plugged backward or into the wrong pins.
-
-*   **Cause**: Pushing the jumper wires in too hard caused misalignment, or misreading the pin numbers (e.g., mistaking GPIO42 for GPIO24).
-*   **Solution**: Cut off the power! Re-verify the "Wiring Instructions" table, checking wire by wire. Remember the mantra: "Brown/Black to ground (GND), Red to power (5V), Orange/Yellow to signal (GPIO42)."
-
-(6) Beginner-exclusive pitfall - Not saving the code or not clicking "Run" before checking the results.
-
-*   **Cause**: After modifying the code, you directly unplugged/plugged in the power or forgot to click the "Run/Download" button in the software, which means the old code is still running on the development board.
-*   **Solution**: Form a good habit: every time you modify the code, click "Save" first, then click "Run" or "Download to development board". Wait until the software prompts "Success" before observing the servo's movement.
+For library problems (`machine.PWM` missing), see Section 4.5.
 
 ##### **6.7.2 Experiment: Motor Driving and Speed Control**
 
-No common issues reported.
+(1) A wheel spins backwards: the motor direction pins are swapped. Check the wiring in Section 1.6.
 
+(2) The car does not move: the battery is flat, the driver GND is not tied to the board GND, or the pins are wrong. Check the common ground first.
+
+(3) The speed is too low or uneven: raise the 0–255 speed value or charge the battery. Both wheels should get the same value for straight driving.

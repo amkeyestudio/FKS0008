@@ -22,10 +22,9 @@ Parts used in this project:
 
 ## 2.3 Expected Behavior
 
-- **At Power-on**: The car will remain stationary for about 1.5 seconds (the `delay` in the code).
-- **Straight Driving**: When `validVal` is 5, and `offsetVal` and `angleVal` are close to 0, the car moves straight forward at a moderate speed (PWM=80).
-- **Cornering**: When the car approaches a curve, `angleVal` or `offsetVal` will exceed the threshold (such as >25), and the car will automatically trigger the `right` or `left` function, smoothly negotiating the curve through the speed difference between the left and right wheels.
-- **Line Loss**: If the car accidentally deviates from the track causing `validVal` to not be 5, it will move forward briefly for 0.3 seconds and then stop completely to prevent running off the track entirely.
+
+After power-on the car pauses about 1.5 seconds, then follows the black line: with all probes on the line it drives straight; on a curve the appropriate left/right action steers it through by the wheel speed difference. If it leaves the track, it drives forward briefly and then stops.
+
 
 ## 2.4 Test Code
 
@@ -86,7 +85,9 @@ while True:
 
 ## 2.6 Code Explanation
 
-See the comments in the code above.
+- **Vision module**: `AiCam` in LINE mode returns the line's horizontal offset. `car.Line_init()` and `car.Motor_init()` prepare the hardware.
+- **Steering**: the offset drives `car.forward()`, `car.left()` and `car.right()`; a larger offset means a stronger turn. `car.stop_motor()` is called at startup so the car does not lurch.
+- **Loop**: read offset → adjust wheel speeds → repeat.
 
 ## 2.7 Parameters
 
@@ -109,6 +110,4 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 (1) The car does not react to the color/line: confirm the vision mode and crossed serial wires (TX↔RX). Check the printed result in the Serial Monitor.
 
-(2) The gripper does not move: check the servo signal on GPIO11 and 5 V supply with a common ground.
-
-(3) The car turns the wrong way: swap the motor plugs or flip the left/right mapping in code.
+(2) The car turns the wrong way: swap the motor plugs or flip the left/right mapping in code.

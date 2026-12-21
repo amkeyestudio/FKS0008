@@ -2,7 +2,7 @@
 
 #### **7.1 Introduction:**
 
-<!-- FIGURE TODO: intro_l7.jpg — 本课场景图 -->
+![Basic components car](./media/lesson_07.jpg)
 
 The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expressions on the 8×16 dot matrix. These are the smallest building blocks behind every project in this book.
 
@@ -20,23 +20,8 @@ The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expres
 
 ##### **7.3.1 Expected Behavior:**
 
-1. **Upload the Code**: Click the "Upload" button in the upper left corner of the Arduino IDE (the right-arrow icon). Wait for "Upload successful" to appear at the bottom.
+After uploading, the LED turns on and off repeatedly at a steady rate. Changing the `delay()` value changes how fast it blinks — a larger delay gives a slower blink. If the LED stays off, check its orientation and `LED_PIN`.
 
-2. **Observe the LED**: You should see the small light on the LED module **turn on for 1 second**, then **turn off for 1 second**, and then turn on again, repeating this cycle rhythmically like breathing.
-
-3. **Check the Serial Monitor**: Click the "Serial Monitor" icon in the upper right corner (magnifying glass shape). Make sure the baud rate selected in the lower right corner is **9600 baud**. You will see the screen continuously scrolling with:
-
-   ```text
-   LED is ON
-   LED is OFF
-   LED is ON
-   LED is OFF
-   ...
-   ```
-
-   This shows that the code is not only controlling the light, but also "chatting" with you!
-
-If the LED does not flash, but stays constantly on or off, please check whether the wiring is secure, or whether the pin number `11` in the code matches the pin you actually connected to.
 
 ##### **7.3.2 Test Code:**
 
@@ -80,52 +65,15 @@ void loop() {
 
 ##### **7.3.4 Code Explanation:**
 
-Let's take apart this code like a toy to see how it works:
-
-**Part 1: Preparation**
-
-
-
-This line of code gives the number 11 a name called `ledPin`. The advantage of doing this is that if we later move the LED to the io15 pin, we only need to change this one number instead of searching for all 11s below to modify them, which is very convenient! `const` means that once this number is set, it will not change.
-
-**Part 2: The setup() Function**
-
-
-
-`setup()` is like the preparation work we do after waking up; it only runs once.
-
-*   `Serial.begin(9600)`: Opens the "telephone line" between the development board and the computer, allowing us to see what the development board says on the computer.
-*   `pinMode(ledPin, OUTPUT)`: Tells the development board: "Hey, I'm going to use the io11 pin to output current to control the LED, please get ready!" If you don't write this sentence, the LED might not light up.
-
-**Part 3: The loop() Function**
-
-
-
-`loop()` is the main loop, and the code inside will repeat over and over again, never stopping.
-
-*   `digitalWrite(ledPin, HIGH)`: Sends a high level to io11, which is equivalent to pressing a switch, and the LED turns on.
-*   `delay(1000)`: The program "daydreams" here for 1000 milliseconds (1 second). Without this sentence, the LED would switch on and off too fast, and the human eye would perceive it as being constantly on.
-*   `digitalWrite(ledPin, LOW)`: Sends a low level to io11, which is equivalent to turning off the switch, and the LED turns off.
-*   Another `delay(1000)`: Keeps the LED off for 1 second.
-
-Awesome! You just used code to control real hardware!
-
+- **Pin setup**: `LED_PIN` names the GPIO the LED is on; `pinMode(LED_PIN, OUTPUT)` makes it an output.
+- **Blink**: `digitalWrite(LED_PIN, HIGH)` turns the LED on, `LOW` off; `delay()` holds each state. Longer delay = slower blink.
 
 #### **7.4 Experiment 2: Breathing Light**
 
 ##### **7.4.1 Expected Behavior:**
 
-Congratulations! When you click the "Upload" button and wait for the progress bar to finish, the magic happens:
+After uploading, the LED gradually brightens from off to full, then fades back to off, repeating continuously — a breathing effect. Smaller duty steps with a short delay make the fade smoother. If it stays fully on or off, check the PWM pin and the duty ramp.
 
-1.  **Visual Observation**: The red LED connected to the io11 pin does not turn on suddenly, but starts from a completely off state and gradually, smoothly, and evenly becomes brighter.
-2.  **Reaching the Peak**: The LED slowly brightens until it reaches its maximum state, lingering for a split second.
-3.  **Gradual Fading**: Then, it begins to gently and evenly dim until it turns completely off.
-4.  **Continuous Loop**: This process continues indefinitely, just like smooth breathing in your sleep—inhaling and exhaling with a strong sense of rhythm.
-
-**How to determine success?**
-
-*   If the light goes straight to fully on or off without a gradual transition, please check whether `analogWrite` was used instead of `digitalWrite`, and whether the pin is correct.
-*   If the light flickers severely instead of transitioning smoothly, try increasing the value inside `delay()` or decreasing the value of `fadeAmount`.
 
 ##### **7.4.2 Test Code:**
 
@@ -172,49 +120,23 @@ void loop() {
 
 ##### **7.4.4 Code Explanation:**
 
-Let's break down this magical piece of code step by step to see how it commands the LED to "breathe".
-
-
-Here we define three "little boxes" (variables):
-*   `ledPin` stores the pin number 11, so changing the pin later only requires modifying this single line.
-*   `brightness` stores the current brightness, starting from 0.
-*   `fadeAmount` stores the amount of brightness to add or subtract each time. Setting it to 5 means the brightness increases or decreases by 5 per loop. If you change it to 1, the breathing will become very slow and delicate; if you change it to 20, the breathing will become rushed.
-
-
-This part is the same as the previous lesson, telling the development board: "io11 pin, get ready to output electrical signals to light up the LED!"
-
-
-This is the protagonist of this lesson! Unlike `digitalWrite` which only has on and off, `analogWrite` can output PWM waves with different duty cycles based on the value of `brightness` (0-255). When `brightness` is 128, it outputs half-energy power.
-
-
-This line of code changes the brightness. On the first loop, `brightness` is 0, adding `fadeAmount` (5) makes it 5. The next time it becomes 10, 15... and the light gets brighter and brighter.
-
-
-This is a smart decision-making logic:
-
-*   When the brightness increases to 255 (maximum brightness), we need to make it start dimming. Therefore, we change `fadeAmount` from 5 to -5.
-*   The next time `brightness = brightness + (-5)` is executed, the brightness begins to decrease.
-*   When the brightness decreases to 0 (minimum brightness), change `fadeAmount` back to 5 to make it brighten again.
-*   This creates an infinite "breathing" loop!
-
-
-Without this delay, the ESP32 runs too fast (240MHz) and completes the change from 0 to 255 in an instant. You wouldn't notice a gradient at all, and would only see the light stay fully lit. A 30-millisecond pause allows the human eye to catch the subtle changes in brightness.
-
+- **PWM**: `ledcAttach(LED_PIN, freq, 8)` sets an 8-bit PWM channel (duty 0–255); 8-bit means 256 brightness levels.
+- **Breathing**: `analogWrite()` / `ledcWrite()` ramps the duty up then down in a loop. Small steps with a short `delay()` make the fade smooth; fewer, larger steps make it jerky.
+- **Frequency**: a higher PWM frequency removes visible flicker but is less noticeable to the eye than the duty ramp.
 
 #### **7.5 Experiment 3: Buzzer**
 
 ##### **7.5.1 Expected Behavior:**
 
-After successfully uploading the code, please observe and listen carefully:
+After uploading, listen to the buzzer:
 
-1.  **Alarm Stage**: You will hear the buzzer emit three short, sharp "Beep! Beep! Beep!" sounds, with a short pause between each sound. This is just like a fire alarm.
-2.  **Rest Stage**: After the alarm ends, it will be quiet for about 1 second.
-3.  **Music Stage**: Next, the buzzer will emit seven tones in sequence, from low to high: Do, Re, Mi, Fa, Sol, La, and Si. Each note lasts for half a second, sounding like a small piano testing its keys.
-4.  **Loop**: After playing the scale, it will be quiet for 2 seconds, and then restart the loop from the alarm sound.
+1. Three short beeps, each with a brief pause.
+2. About one second of silence.
+3. Seven tones in ascending order (Do–Si), half a second each.
+4. Two seconds of silence, then the pattern repeats.
 
-If you hear a continuous long buzzing sound "Beep————" instead of a rhythmic sound, please check whether the code was uploaded successfully, or whether the buzzer module is an active buzzer (active buzzers cannot change pitch via `tone()`, they can only be turned on and off).
+If you hear a continuous buzz instead of distinct tones, the buzzer may be an active type (which cannot change pitch via `tone()`). The Serial Monitor at **115200** prints the current stage.
 
-Open the Serial Monitor (with the baud rate set to 115200), and you should see text prompts like "Playing Alarm...", "Resting...", and "Playing Scale...", which helps you know where the program is currently running.
 
 ##### **7.5.2 Test Code:**
 
@@ -272,33 +194,15 @@ void loop() {
 
 ##### **7.5.4 Code Explanation:**
 
-Let's break down this code to see how it commands the buzzer to "sing".
-
-
-
-We store the pin number `10` to which the buzzer is connected into the variable `buzzerPin`, and use `const` to define it as a constant. This way, if you change the pin later, you only need to change this one line of numbers instead of searching for a needle in a haystack in your code. Clever, right?
-
-
-
-This is the core magic! The `tone()` function takes two parameters: the first is the pin number, and the second is the frequency. Here we make IO10 output a 1000Hz signal. 1000Hz means vibrating 1000 times per second, which is a relatively sharp sound.
-
-
-
-Where there is a start, there is an end. The `noTone()` function stops the specified pin from outputting a signal, and the buzzer falls silent. If you don't add this line, the buzzer might keep buzzing continuously until you unplug the power or call a new `tone()`.
-
-
-
-This is a "utility" function we created ourselves. Because playing each note requires writing three lines of code (`tone`, `delay`, `noTone`), it is too cumbersome. So we packaged it into a function. When you call `playNote(buzzerPin, 262, 500)`, it automatically completes the whole process of "sound-wait-stop" for you. This keeps the main program `loop()` very neat and as easy to read as sheet music.
-
-**Try modifying it:**
-If you change the frequency value in `playNote` from 262 to 523, do you think the pitch will go higher or lower? (Answer: It goes higher because the frequency is doubled!)
-
+- **Pin setup**: `BUZZER_PIN` names the GPIO; `pinMode(..., OUTPUT)` configures it.
+- **Tone**: `tone(BUZZER_PIN, frequency)` drives the buzzer at a given pitch (Hz); higher frequency = higher note. `noTone()` stops it. Alternating tones with `delay()` produces a simple melody.
 
 #### **7.6 Experiment 4: 8×16 LED Matrix**
 
 ##### **7.6.1 Expected Behavior:**
 
-Upload the sketch and observe the car's movement and the serial output.
+After power-on, the 8×16 matrix displays a steady smiling face. The pattern is held by repeatedly sending the same 16-byte bitmap over the clock/data pins. If the display is blank or garbled, check CLK (GPIO9) and DIN (GPIO8).
+
 
 ##### **7.6.2 Test Code:**
 
@@ -429,27 +333,10 @@ void IIC_end() {
 
 ##### **7.6.4 Code Explanation:**
 
-Let's break down this code to see how it controls the lamp beads.
-
-**1. Including Libraries and Defining Pins**
-
-At the beginning of the code, instead of including third-party libraries, we directly define the hardware pins. `#define CLK_Pin 8` and `#define DIN_Pin 9` bind the physical pins to variables in the code. This software-simulated serial protocol approach allows us to flexibly use any GPIO pin of the ESP32S3 without being limited by the hardware I2C interface.
-
-**2. Defining Heart and Smile Patterns**
-
-We defined two arrays, `smile` and `heart`. Each array contains 16 hexadecimal numbers (such as `0x3C`). These 16 numbers correspond to the 16 columns of the dot matrix, and the 8 binary bits of each number correspond to the 8 rows of that column. For example, `0x3C` converted to binary is `00111100`, which means the 3rd, 4th, 5th, and 6th lamp beads in that column will light up. These array data are usually generated using "PCtoLCD" or online matrix code-generation software.
-
-**3. setup() Initialization**
-
-In the `setup()` function, we first set `CLK_Pin` and `DIN_Pin` to output mode and initialize them to a default HIGH state. Next, we create an all-zero array `clear_data` and call `matrix_display()`. This step clears any residual data on the screen, ensuring the experiment starts from a clean state.
-
-**4. loop() Main Loop**
-
-In `loop()`, the program first calls `matrix_display(heart)` to display the heart pattern, pauses for 3 seconds via `delay(3000)`, and then displays the smile pattern for 2 seconds. Finally, using a `for` loop, it cyclically shifts the data of the `smile` array, cooperating with a `delay(150)` delay to achieve the visual effect of the pattern scrolling from right to left.
-
-**5. Core Communication Function**
-
-The `matrix_display` function is the core of the control. It first sends `0x40` to enable the data writing mode, then sends `0xC0` to specify the starting address, and then sends 16 bytes of data consecutively. Finally, it sends `0x87` to turn on the display and set the maximum brightness (Note: `0x8A` in the original code exceeds the valid brightness control range `0x80~0x87` of the AiP1640, so it has been corrected to `0x87`). `IIC_start`, `IIC_send`, and `IIC_end` strictly follow the timing requirements of the AiP1640, simulating data transmission by pulling the CLK and DIN pins HIGH/LOW.
+- **Libraries**: `Wire.h` handles I2C; the dot matrix is driven through a simple clock/data (`CLK`/`DIN`) interface.
+- **Bitmap**: the smile is stored as 16 bytes, one per column. `matrix_display()` sends each byte over the interface; changing the bytes changes the picture.
+- **Timing**: `IIC_start()` / `IIC_send()` / `IIC_end()` implement the clock/data handshake — a small `delayMicroseconds()` between transitions sets the speed.
+- **Shared pins**: CLK/DIN are GPIO9/8, the same pins as the line sensor's I2C. Only one is active at a time; do not run both examples together.
 
 #### **7.7 Parameters:**
 
@@ -473,97 +360,24 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 #### **7.9 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
-
 ##### **7.9.1 Experiment: Lighting Up an LED**
 
-(1) The LED light does not turn on at all
-Cause: The wiring may be loose, or the positive and negative poles are reversed, or the wrong pin was selected.
-Solution:
-
-1. Check if the jumper wires are firmly inserted.
-2. Confirm that the `+` of the LED module is connected to `5V` of the development board, and `-` is connected to `GND`.
-3. Confirm that the signal wire `S` is connected to `io11`.
-
-(2) The LED stays on all the time and doesn't flash
-Cause: The `delay()` time in the code is too short, or `digitalWrite` was written incorrectly.
-Solution: Check if there is `delay(1000);` in the code. If the delay is 10 or 100, the blinking will be so fast that the naked eye cannot see it. Try changing it to 1000 to see the effect.
-
-(3) Code upload fails, prompting "Connection Error"
-Cause: The USB cable is not plugged in properly, the driver is not installed, or the wrong development board model is selected.
-Solution:
-
-1. Unplug and replug the USB cable.
-2. In the "Tools" menu of the Arduino IDE, confirm that the development board selected is "ESP32S3 Dev Module" or a similar option.
-3. Confirm that the correct COM port is selected under Port.
-
-(4) The serial monitor displays garbled text
-Cause: The baud rate of the serial monitor does not match the one set in the code.
-Solution: The code says `Serial.begin(9600);`, so the lower right corner of the serial monitor must be set to **9600 baud**. If 115200 is selected, garbled characters will appear.
+(1) The LED does not light: it is inserted backwards (long leg is +), or the pin does not match the code. Check the LED orientation and `LED_PIN`.
 
 ##### **7.9.2 Experiment: Breathing Light**
 
-(1) The LED light does not turn on at all.
-Cause: The wiring may be loose, or the positive and negative terminals of the LED might be reversed.
-Solution: First, check whether the jumper wires are plugged in securely. Next, try swapping the two wires of the LED (since LEDs are polarized, they won't conduct electricity if reversed). Make sure the positive terminal is connected to io11 and the negative terminal to GND.
+(1) The LED stays fully on or off: the PWM pin is wrong, or the duty is not ramping. Confirm `ledcAttach()` uses the LED pin and the loop changes the duty.
 
-(2) The LED light is very bright, but there is no "breathing" effect; it just stays on.
-Cause: You might have mistakenly used `digitalWrite` in the code, or the `delay` time is too short for the human eye to distinguish the change.
-Solution: Check whether `analogWrite(ledPin, brightness)` is used in the code. Additionally, try changing `delay(30)` to `delay(100)` to see if you can observe the change.
-
-(3) The LED light flickers violently like a disco ball.
-Cause: `fadeAmount` is set too large, or `delay` is set improperly, causing noticeable jumps in brightness.
-Solution: Change `int fadeAmount = 5;` to `int fadeAmount = 1;` so that it changes only a little bit each time, making the transition smoother.
-
-(4) An error occurs when uploading the code, indicating a pin error.
-Cause: The pin naming of the ESP32S3 Pro may require a specific format, or the wrong board model was selected.
-Solution: Make sure "ESP32S3 Dev Module" is selected under "Tools" -> "Board" in the Arduino IDE. The pin definition `const int ledPin = 11;` in the code is a generic GPIO number and is usually fine.
+(2) The fade is jerky: use smaller duty steps and a shorter delay.
 
 ##### **7.9.3 Experiment: Buzzer**
 
-(1) The buzzer keeps making a single continuous long beep with no rhythm changes.
+(1) No sound: the buzzer is an active type driven wrong, or `tone()` uses the wrong pin. Check `BUZZER_PIN` and the buzzer type.
 
-*   **Cause**: You might be using an **active buzzer**, or the code only uses `digitalWrite` instead of `tone()`. An active buzzer has an internal oscillating source; it beeps when powered and stops when unpowered, making it impossible to change pitch.
-*   **Solution**: Confirm your module type. If it is a passive buzzer, ensure you use the `tone()` function. If it is an active buzzer, you can only control the "beep" and "stop" rhythm via `digitalWrite(HIGH/LOW)` combined with `delay()`, but you cannot change the pitch.
-
-(2) No sound.
-
-*   **Cause**: It could be that you didn't turn on the expansion board switch, or the expansion board is not powered. Since the buzzer is integrated onto the expansion board, its power supply is also handled by the expansion board.
-*   **Solution**: Connect an external DC power supply and turn on the expansion board switch, or ensure Type-C power supply is working properly.
-
-(3) The buzzer doesn't sound after changing pins.
-
-*   **Cause**: Certain pins on the ESP32-S3 (such as Strapping Pins or pure input pins) may not support hardware PWM output, causing the `tone()` function to fail.
-*   **Solution**: Try to use recommended general GPIO pins of the ESP32-S3 (such as IO10, IO11, etc.) to connect the buzzer. If you must change pins, check the ESP32-S3 datasheet to confirm that the pin supports LEDC/PWM output.
-
-**Safety & Operation Tips**:
-
-*   Do not let the buzzer work continuously at maximum volume for a long time to avoid overheating the module.
-*   Although the buzzer's working voltage is very low, it is very important to form a good habit of "powering off before wiring or rewiring" to protect your ESP32-S3 Pro development board from accidental short circuits.
-*   If you are sensitive to sound, it is recommended to gently cover the buzzer with your hand during the initial experiment, or lower the sound frequency in the code to protect your hearing.
+(2) The pitch is wrong: the frequency argument in `tone()` controls pitch; adjust it.
 
 ##### **7.9.4 Experiment: 8×16 LED Matrix**
 
-(1) The screen does not light up at all and has no response
+(1) The display is blank or garbled: CLK/DIN are swapped or the matrix is not powered. CLK = GPIO9, DIN = GPIO8.
 
-*   **Cause**: The power might not be connected, or VCC/GND might be reversed; or the pin definitions in the code do not match the actual wiring.
-*   **Solution**: Check if the USB cable is plugged in properly, and confirm that the VCC of the dot matrix is connected to the 5V of the development board, and GND is connected to GND. You can use a multimeter to check whether there is a 5V voltage between VCC and GND of the dot matrix module. At the same time, verify whether `CLK_Pin` and `DIN_Pin` in the code are 8 and 9 respectively.
-
-(2) The screen lights up, but displays garbled characters or strange stripes
-
-*   **Cause**: The DIN and CLK signal lines are connected wrongly, or the timing delay is too short for the chip to correctly recognize the data.
-*   **Solution**: Carefully check the wiring table. Make sure the DIN of the dot matrix is connected to IO9, and CLK is connected to IO8. If the wiring is correct, you can try to slightly increase the delay time in `delayMicroseconds(3)` in the code (for example, change it to 5 or 10) to lower the communication rate and improve stability.
-
-(3) The heart pattern is incomplete, or only half is displayed
-
-*   **Cause**: The 8×16 dot matrix is controlled by 16 columns of data. If the data generated by the matrix software has a width of only 8 columns, or the loop count in the code is written as 8, only half will be displayed.
-*   **Solution**: Check `for (int i = 0; i < 16; i++)` in the `matrix_display` function to ensure the loop count is 16. At the same time, check the matrix software settings to ensure the dot matrix size is set to 8×16 (or 16x8, depending on the row/column definition) and output 16 bytes of hexadecimal data.
-
-(4) Compilation error, prompting that the relevant library cannot be found
-
-*   **Cause**: Some tutorials use the `LedControl.h` library, but this library is specifically designed for the Max7219 chip and is not suitable for the AiP1640.
-*   **Solution**: The code provided in this tutorial uses pure software to simulate the AiP1640 communication protocol and **does not require** the installation of any additional third-party libraries. Please make sure you directly copied the complete code provided in this article and did not import incompatible library files.
-
-**⚠️ Safety and Protection Tips**:
-Although the LED dot matrix voltage is not high, do not stare directly at high-brightness LEDs for a long time to avoid eye fatigue. In addition, do not forcibly plug or unplug jumper wires while powered on, as this can easily damage the pins or cause a short circuit. Have fun!
-
+(2) The line sensor stops working after this experiment: the matrix and sensor share GPIO8/9. Only run one at a time.

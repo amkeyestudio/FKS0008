@@ -2,7 +2,7 @@
 
 #### **4.1 Introduction:**
 
-<!-- FIGURE TODO: intro_l4.jpg — 本课场景图 -->
+![Line tracking car](./media/lesson_04.jpg)
 
 A black line on a white floor becomes a road the car can follow on its own. The 5-channel sensor reads the line through an I2C expander; the first experiment reads the probes, the second drives the car along the track.
 
@@ -20,7 +20,8 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 
 ##### **4.3.1 Expected Behavior:**
 
-Upload the sketch and observe the car's movement and the serial output.
+Open the Serial Monitor at **115200** and hold the sensor over a black line: the corresponding probe reads as detected (LOW on black, inverted to 1 in the code), while probes over white read the opposite. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20.
+
 
 ##### **4.3.2 Test Code:**
 
@@ -64,26 +65,15 @@ while True:
 
 ##### **4.3.4 Code Explanation:**
 
-To make you completely understand how the code works, let's break down the code above and explain it step by step:
-
-1.  **Import the toolkit**: `from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD`. Just like taking out pots and pans before cooking, you need to bring the required tools before writing code. Here, we brought in the core code library that controls the car.
-2.  **Import the time tool**: `import time`. We need the program to learn how to "wait," so we import the time module.
-
-3.  **Create the car object**: `line = Keyes_ESP32S3_4WD()`. This line of code allocates a piece of space in memory specifically for storing the car's control information and tags it as `line`.
-4.  **Define pin numbers**: `SDA = 8` and `SCL = 9`. We store the numbers 8 and 9 into the variables `SDA` and `SCL` respectively for later use. Why define variables? Because if we ever need to change the pins in the future, we only need to change the numbers here instead of modifying all the code below.
-5.  **Initialize the sensor**: `line.Line_init(SCL, SDA)`. This line calls the `Line_init` function in the toolkit, which configures pins 8 and 9 on the development board to prepare them for I2C communication with the sensor.
-6.  **Print a prompt message**: `print("5-channel line tracking sensor initialization complete!")`. This is purely for human readers so you know in the serial monitor that the program has successfully reached this point.
-7.  **Start an infinite loop**: `while True:`. In robot control, we usually need the program to run continuously rather than exiting after executing once. `while True` makes the program enter a loop that it can never exit, constantly repeating the actions inside.
-8.  **Read sensor data**: `A, B, C, D, E = line.Line_get_data()`. This is the core action! The program asks the sensor via the I2C line: "What do you see?" The sensor packages and sends back the status of the 5 probes, and the program splits them into 5 parts, putting them into the 5 variables A through E respectively.
-9.  **Display data**: `print(A,B,C,D,E)`. Prints the 5 data points just obtained onto the computer screen so we can see them intuitively.
-10.  **Delay and wait**: `time.sleep_ms(500)`. Pauses the program for 500 milliseconds. Without this line of code, the program would read and print frantically at high speed, instantly flooding the computer screen with data making it impossible to read clearly, while also wasting CPU resources.
-
+- **Library and pins**: `Keyes_ESP32S3_4WD` provides `Line_init()` and `Line_get_data()`. SDA = GPIO8, SCL = GPIO9; `time` supplies delays.
+- **Reading**: `Line_get_data()` returns the five probe values in one call over I2C. The sensor reads LOW on black, so the code inverts them before use.
 
 #### **4.4 Experiment 2: Line-Tracking Car**
 
 ##### **4.4.1 Expected Behavior:**
 
-Upload the sketch and observe the car's movement and the serial output.
+Place the car on a black line on white paper. It drives forward along the line; if the line curves under the left probes the car steers left, and under the right probes it steers right. With no line detected it stops. The car should follow a gentle curve without leaving the track.
+
 
 ##### **4.4.2 Test Code:**
 
@@ -190,27 +180,8 @@ while True:
 
 ##### **4.4.4 Code Explanation:**
 
-To help you fully understand the code above, we break down the core logic and explain it in plain terms:
-
-1.  **Import and Initialization**: Just like getting pots and pans ready before cooking, we first `import` the dedicated module for controlling the car and instantiate the car (naming it `car`). Next, we tell the car which "pins" (metal interfaces) the sensors and motors are plugged into.
-2.  **Main Loop `while True:`**: This is a loop that is always true. As long as the car is not turned off, this code will execute several times a second like a heartbeat.
-3.  **Reading Data `car.Line_get_data()`**: In each cycle, the car asks the sensors: "What do the 5 of you see right now?" The sensors reply with 5 numbers (0 or 1).
-4.  **State Code Combination (Bitwise Operations)**:
-    *   The `<<` in the code is the "left shift" operator, and `|` is the "bitwise OR" operator. Sounds intimidating? It's actually very simple!
-    *   Suppose the sensors return `A=0, B=1, C=1, D=1, E=0`.
-    *   The purpose of this line of code is to string these 5 independent numbers together into a 5-digit binary code, much like skewering candied haws: `01110`.
-    *   This way, the car only needs to evaluate this single "state code" to know exactly where the black line is.
-5.  **Logic Evaluation `if...elif...else`**: The state code selects one of eight groups, and each group sends a different pair of wheel speeds:
-    *   `00100`, `01110`, `11111` — line centred, wide line, or a crossing: both wheels at `BASE_SPEED`.
-    *   `01100` — slightly left: left wheel `BASE_SPEED // 2`, right wheel `BASE_SPEED`.
-    *   `01000`, `11100` — further left: left wheel `0`, right wheel `BASE_SPEED`, so the car pivots around the stopped wheel.
-    *   `11000`, `10000` — far left: `-SPIN_SPEED` and `+SPIN_SPEED`, a spin in place.
-    *   `00110`, `00010` / `00111`, `00011` / `00001` — the exact mirror image for a line on the right.
-    *   `00000` — line lost: look at `last_dir` and spin back towards the side it was last seen on.
-    *   Any other combination (a crossing or noise) — hold the previous command for one cycle.
-6.  **One Motor Function `car.drive_motors(left, right)`**: it replaces the four helpers `forward`, `back`, `left` and `right`. A positive value drives that wheel forward, a negative value reverses it, so `car.drive_motors(BASE_SPEED, BASE_SPEED)` is straight ahead, `car.drive_motors(0, BASE_SPEED)` pivots left, and `car.drive_motors(-SPIN_SPEED, SPIN_SPEED)` spins left on the spot.
-7.  **Remembering the Side `last_dir`**: every correction also records where the line was (`1` left, `2` right, `0` straight). When all five probes suddenly read white, that memory decides which way to turn back, instead of stopping dead at the first gap in the tape.
-8.  **Delay `time.sleep_ms(2)`**: the loop runs roughly 300 times a second. **Why so fast?** The car keeps rolling while the probes are read, so a slow loop means every correction arrives late and the car weaves. If yours still weaves, raise this value first (5 or 10 ms) before lowering the speed.
+- **State code**: the five probe values combine into a 5-bit number with `<<` (left shift) and `|` (bitwise OR), e.g. `01110` means the three centre probes see black.
+- **Actions**: `if/elif` matches the pattern to `car.forward`, `car.left`, `car.right` or `car.stop_motor`. `BASE_SPEED` (220) sets the straight speed; `time.sleep_ms(20)` paces the loop.
 
 #### **4.5 Parameters:**
 
@@ -233,13 +204,20 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 #### **4.7 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
-
 ##### **4.7.1 Experiment: 5-Channel Line Tracking Sensor**
 
-No common issues reported.
+(1) All probes read the same value, or nothing changes: SDA/SCL are swapped or the I2C address is wrong. SDA = GPIO8, SCL = GPIO9, address 0x20.
+
+(2) The readings are inverted (black reads 0): expected — the sensor outputs LOW on black, and the code inverts it.
+
+For library problems (`ImportError`), see Section 4.5.
 
 ##### **4.7.2 Experiment: Line-Tracking Car**
 
-No common issues reported.
+(1) The car does not follow the line: place the probes over the black line at power-on and check the sensor readings from Experiment 1.
 
+(2) It overshoots or wobbles on curves: `BASE_SPEED` (220) is too high. Lower it first.
+
+(3) It stops when the line disappears: `00000` should keep the last turning direction. Check the pattern branches in the loop.
+
+(4) The car jerks or drives backwards: motor pins are reversed. See Section 1.6.

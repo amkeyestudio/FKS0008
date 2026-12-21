@@ -20,10 +20,9 @@ Parts used in this project:
 
 ## 1.3 Expected Behavior
 
-1. **Power-on Initialization**: After the car is powered on, the servo rotates to 160 degrees, and the football gripper fully opens. The car remains stationary in place, and the TinyVision module camera indicator light turns on.
-2. **Identifying Red Objects**: When a red object is placed directly in front of the camera, the car's football gripper rapidly closes (70 degrees) to clamp the object; then the car rotates in place to the left by about 90 degrees; next, it drives straight forward for a certain distance; upon reaching the designated position, it stops, and the football gripper opens to release the object; subsequently, the car reverses back to near the origin, rotates 90 degrees to the right to straighten the chassis, and finally stops and waits.
-3. **Identifying Yellow Objects**: The action sequence is completely identical to that for red objects, but the turning direction is reversed (turns right first, then turns left back to center after releasing).
-4. **No Target or Wrong Color**: The car remains stationary, and the football gripper stays in the open state.
+
+After power-on the gripper opens to 160° and the car waits. Place a red object in front of the camera: the gripper closes to 70° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
+
 
 ## 1.4 Test Code
 
@@ -178,7 +177,9 @@ void loop() {
 
 ## 1.6 Code Explanation
 
-See the comments in the code above.
+- **Vision module**: `AiCam.h` drives the TinyVision camera; `cam.setMode(COLOR)` puts it in colour-recognition mode. The module reports the detected colour over serial.
+- **Actuation**: on a red result the car turns one way, on yellow the other; `myServo` (GPIO11) opens and closes the gripper to hold the item while the motors (GPIO40/41/38/21) move it to the target area.
+- **Loop**: the main loop reads the camera result and maps it to a motor direction — the same drive functions used in the earlier lessons.
 
 ## 1.7 Parameters
 
