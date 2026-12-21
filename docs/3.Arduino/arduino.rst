@@ -33,11 +33,11 @@
     Lesson_07
 
 
-3.7 Extended Tutorial
------------------------------
-
 
 .. toctree::
-    :maxdepth: 2
+    :maxdepth: 1
 
-    Extension
+    Extension_Overview
+    Extension_01_Color_Sorting
+    Extension_02_Vision_Line
+    Extension_03_Video_Car

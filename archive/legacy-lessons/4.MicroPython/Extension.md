@@ -1,4 +1,4 @@
-# Extension
+# 4.7 Extended Tutorial
 
 Note: The Video Smart Car project (Project 4 in the Arduino extended tutorial) is Arduino-only, because the TinyVision video program is written in C/C++. The other three extended projects - Color Sorting, Vision Line-Following, and Soccer - are available in both Arduino and MicroPython versions.
 

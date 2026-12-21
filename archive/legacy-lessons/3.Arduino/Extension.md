@@ -1,4 +1,4 @@
-# Extension
+# 3.7 Extended Tutorial
 
 > **Note**: The TinyVision AI vision module used in these projects is **not included** in the FKS0008 kit and must be purchased separately.
 
