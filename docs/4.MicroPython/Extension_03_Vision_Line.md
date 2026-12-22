@@ -1,26 +1,28 @@
-# 2. Vision Line-Following Car
+# 3. Vision Line-Following Car
 
 ![a4fgd5fg5ds1g](./media/a4fgd5fg5ds1g.jpg)
 
-## 2.1 Introduction
+## 3.1 Introduction
 
 The vision line-following smart car is a classic application project combining artificial intelligence and robotics technology.
 
 In this project, the **TinyVision module** acts as the "eyes" of the car, responsible for capturing track images in real time and performing AI vision algorithm processing to extract the center offset and angle information of the line; the **ESP32S3 main control board** acts as the "brain" and "nervous center" of the car. After receiving data from the vision module, it calculates the target rotational speeds of the left and right wheels through motion control algorithms, thereby driving the **4WD smart car** to achieve smooth and precise automatic line-following.
 
-## 2.2 Parts List
+## 3.2 Parts List
 
 Parts used in this project:
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | TinyVision AI Vision Module ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/tinyvision.png) |
-| Car Track ×1 |  |  |
-| ![](../media/wps31.jpg) |  |  |
+| Car Track ×1 | Geared Motor with wheel ×4 |  |
+| ![](../media/wps31.jpg) | ![](../media/wps20.jpg) |  |
 
 **⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own LEGO pieces and color items before starting — they are not supplied in the kit.**
 
-## 2.3 Expected Behavior
+**Mounting**: this project uses **Method B (frame mount)** for the TinyVision module — fit the module into the yellow frame, then fix the frame to the camera holder with four black standoffs. See [1. Module Installation](./Extension_01_Module_Installation.md) for the step-by-step pictures.
+
+## 3.3 Expected Behavior
 
 
 After power-on the car pauses about 1.5 seconds, then follows the black line with the camera: when the line angle and offset are small it drives straight; on a curve it steers left or right by the wheel speed difference. If the line is lost, it drives forward briefly and then stops.
@@ -28,7 +30,7 @@ After power-on the car pauses about 1.5 seconds, then follows the black line wit
 ![Vision line-following car demo](./media/02.gif)
 
 
-## 2.4 Test Code
+## 3.4 Test Code
 
 Code file: see the resource pack for this project's source.
 
@@ -81,17 +83,17 @@ while True:
         car.stop_motor()
 ```
 
-## 2.5 Flowchart
+## 3.5 Flowchart
 
 ![Flowchart](./media/ext4_2_flow.svg)
 
-## 2.6 Code Explanation
+## 3.6 Code Explanation
 
 - **Vision module**: `AiCam` in LINE mode returns the line's horizontal offset. `car.Line_init()` and `car.Motor_init()` prepare the hardware.
 - **Steering**: the offset drives `car.forward()`, `car.left()` and `car.right()`; a larger offset means a stronger turn. `car.stop_motor()` is called at startup so the car does not lurch.
 - **Loop**: read offset → adjust wheel speeds → repeat.
 
-## 2.7 Parameters
+## 3.7 Parameters
 
 | Item | Parameter |
 | --- | --- |
@@ -99,7 +101,7 @@ while True:
 | Base speed | set in code; lower if overshooting |
 | Vision serial | IO18 RX / IO17 TX, 9600 8N1 |
 
-## 2.8 Wiring
+## 3.8 Wiring
 
 Power off before touching any wire. **Common ground is mandatory.**
 
@@ -108,7 +110,7 @@ Power off before touching any wire. **Common ground is mandatory.**
 | Vision module | TX / RX | IO18 / IO17 | crossed serial |
 | Motors A/B | AIN/AEN, BIN/BEN | IO40/41, IO38/21 | motor library |
 
-## 2.9 Troubleshooting
+## 3.9 Troubleshooting
 
 (1) The car does not react to the color/line: confirm the vision mode and crossed serial wires (TX↔RX). Check the printed result in the Serial Monitor.
 

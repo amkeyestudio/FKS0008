@@ -36,19 +36,12 @@
 3.7 Extended Tutorial
 -----------------------------
 
-**Note**: The TinyVision AI vision module used in these projects is **not included** in the FKS0008 kit and must be purchased separately.
-
-**Gripper Installation:**
-
-.. image:: ./media/FKS0008_44.png
-
-**AI Vision Module Installation:**
-
-.. image:: ./media/4ae992e1debe12b5aef52fc67dbb6f15.jpg
+**Note**: The TinyVision AI vision module used in these projects is **not included** in the FKS0008 kit and must be purchased separately. See the installation chapter below for fitting instructions.
 
 
 .. toctree::
     :maxdepth: 1
 
-    Extension_01_Color_Sorting
-    Extension_02_Vision_Line
+    Extension_01_Module_Installation
+    Extension_02_Color_Sorting
+    Extension_03_Vision_Line

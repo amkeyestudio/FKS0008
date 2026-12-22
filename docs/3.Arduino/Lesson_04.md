@@ -22,6 +22,7 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 
 Open the Serial Monitor at **115200** and hold the sensor over a black line: the corresponding probe reads as detected (LOW on black, inverted to 1 in the code), while probes over white read the opposite. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20.
 
+![Serial output of the five line-tracking probes](./media/4-1.jpg)
 
 ##### **4.3.2 Test Code:**
 

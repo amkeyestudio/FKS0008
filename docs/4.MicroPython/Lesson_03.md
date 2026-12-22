@@ -28,6 +28,7 @@ Open Thonny's REPL and move your hand in front of the sensor:
 
 The numbers should track your hand smoothly.
 
+![Serial output of measured distance](./media/3-1.jpg)
 
 ##### **3.3.2 Test Code:**
 

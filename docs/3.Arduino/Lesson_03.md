@@ -22,6 +22,7 @@ The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a 
 
 Open the Serial Monitor at **115200** and move your hand in front of the sensor: the printed distance changes with the hand's position, in centimetres. No object (or one beyond 3 m) reads `0 cm` or a large random number — the echo timed out. Values are only valid between 2 and 300 cm.
 
+![Serial output of measured distance](./media/3-1.jpg)
 
 ##### **3.3.2 Test Code:**
 

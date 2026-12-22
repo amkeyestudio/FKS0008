@@ -1,24 +1,26 @@
-# 1. Color Sorting Car
+# 2. Color Sorting Car
 
 ![afd4g56df1](./media/afd4g56df1.jpg)
 
-## 1.1 Introduction
+## 2.1 Introduction
 
 This project aims to build an intelligent color sorting car by utilizing the powerful color recognition capabilities of the TinyVision module, combined with the football gripper mechanical structure of the car. The system can capture and recognize specific color targets within its field of view in real time, autonomously plan its movement trajectory based on the recognition results, and accurately transport items of different colors to designated locations: red items are sorted to the left area, and yellow items are sorted to the right area.
 
-## 1.2 Parts List
+## 2.2 Parts List
 
 Parts used in this project:
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Mechanical Gripper ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps32.png) |
-| TinyVision AI Vision Module ×1 |  |  |
-| ![](../media/tinyvision.png) |  |  |
+| TinyVision AI Vision Module ×1 | Geared Motor with wheel ×4 |  |
+| ![](../media/tinyvision.png) | ![](../media/wps20.jpg) |  |
 
 **⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own Red & Yellow Items before starting — they are not supplied in the kit.**
 
-## 1.3 Expected Behavior
+**Mounting**: this project uses **Method B (frame mount)** for the TinyVision module — fit the module into the yellow frame, then fix the frame to the camera holder with four black standoffs. See [1. Module Installation](./Extension_01_Module_Installation.md) for the step-by-step pictures.
+
+## 2.3 Expected Behavior
 
 
 After power-on the gripper opens to 160° and the car waits. Place a red object in front of the camera: the gripper closes to 70° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
@@ -26,7 +28,7 @@ After power-on the gripper opens to 160° and the car waits. Place a red object 
 ![Color sorting car demo](./media/01.gif)
 
 
-## 1.4 Test Code
+## 2.4 Test Code
 
 Code file: see the resource pack for this project's source.
 
@@ -173,17 +175,17 @@ void loop() {
 }
 ```
 
-## 1.5 Flowchart
+## 2.5 Flowchart
 
 ![Flowchart](./media/ext3_1_flow.svg)
 
-## 1.6 Code Explanation
+## 2.6 Code Explanation
 
 - **Vision module**: `AiCam.h` drives the TinyVision camera; `cam.setMode(COLOR)` puts it in colour-recognition mode. The module reports the detected colour over serial.
 - **Actuation**: on a red result the car turns one way, on yellow the other; `myServo` (GPIO11) opens and closes the gripper to hold the item while the motors (GPIO40/41/38/21) move it to the target area.
 - **Loop**: the main loop reads the camera result and maps it to a motor direction — the same drive functions used in the earlier lessons.
 
-## 1.7 Parameters
+## 2.7 Parameters
 
 | Item | Parameter |
 | --- | --- |
@@ -192,7 +194,7 @@ void loop() {
 | Turn speed | 220 (0–255) |
 | Vision serial | IO18 RX / IO17 TX, 9600 8N1 |
 
-## 1.8 Wiring
+## 2.8 Wiring
 
 Power off before touching any wire. **Common ground is mandatory.**
 
@@ -202,7 +204,7 @@ Power off before touching any wire. **Common ground is mandatory.**
 | Gripper servo | Signal | GPIO 11 | 5 V supply |
 | Motors A/B | AIN/AEN, BIN/BEN | IO40/41, IO38/21 | H-bridge |
 
-## 1.9 Troubleshooting
+## 2.9 Troubleshooting
 
 (1) The car does not react to the color/line: confirm the vision mode and crossed serial wires (TX↔RX). Check the printed result in the Serial Monitor.
 
