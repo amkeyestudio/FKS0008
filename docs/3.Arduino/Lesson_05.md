@@ -11,8 +11,8 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
-| 17-Key Infrared Remote ×1 |  |  |
-| ![](../media/wps21.jpg) |  |  |
+| 17-Key Infrared Remote ×1 | Geared Motor with wheel ×4 |  |
+| ![](../media/wps21.jpg) | ![](../media/wps20.jpg) |  |
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
@@ -22,10 +22,9 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 Open the Serial Monitor at **115200** and press keys on the remote. Each press prints an 8-bit key code (e.g. `70` for Up, `64` for Stop) with a header line. Note the codes — Experiment 2 uses them to drive the car. Nothing prints until a key is pressed.
 
-
 ##### **5.3.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_05_IR_Remote_Control/1_Infrared_Remote_Control_Receiving_Sensor/1_Infrared_Remote_Control_Receiving_Sensor.ino`.
 
 ```cpp
 #include <IRremote.hpp> // Include the IRremote infrared remote control library
@@ -76,15 +75,21 @@ void loop()
 
 ##### **5.4.1 Expected Behavior:**
 
-Set your WiFi name and password at the top of the code, make sure `webpage.h` sits beside `18_Soccer_Car.ino`, then upload. Open the Serial Monitor at **115200**: dots print while it connects, then the IP address — write it down (connection steps are the same as Lesson 1).
+Upload the code, open the Serial Monitor at **115200**, and point the remote at the receiver on the car. Each press prints an `------ Infrared Data ------` block with `IR Value:` and the decoded key code (e.g. `70`), followed by a `Status:` line:
 
-On a phone on the **same WiFi**, open a browser and enter that IP. Test the movement buttons (`↑`/`↓`/`←`/`→`/`■`) as in Lesson 1. To shoot, place a ball in the clamp: press `Open`, then `Close` to squeeze and launch it, and `Open` again to reload.
+1. `↑` — `Status: Forward`; both wheels run forward.
+2. `↓` — `Status: Backward`; the car reverses.
+3. `←` — `Status: Turn left`; the left wheel reverses and the right wheel goes forward.
+4. `→` — `Status: Turn right`; the left wheel goes forward and the right wheel reverses.
+5. `■` — `Status: Stop`; the car stops immediately.
 
-![](./media/PRO18.png)
+Hold a direction key and the car keeps moving; release it and the car stops by itself within about 1.5 seconds. If the printed values match the keys and the car makes the corresponding moves, the infrared control works.
+
+![Infrared remote control car demo](./media/5-2.gif)
 
 ##### **5.4.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_05_IR_Remote_Control/2_Infrared_Remote_Control_Car/2_Infrared_Remote_Control_Car.ino`.
 
 ```cpp
 #include <IRremote.hpp>  // Include the IRremote infrared remote control library

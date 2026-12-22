@@ -11,8 +11,8 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
-| 5-Channel Line Tracking Sensor ×1 |  |  |
-| ![](../media/wps7.jpg) |  |  |
+| 5-Channel Line Tracking Sensor ×1 | Geared Motor with wheel ×4 |  |
+| ![](../media/wps7.jpg) | ![](../media/wps20.jpg) |  |
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
@@ -25,7 +25,7 @@ Open the Serial Monitor at **115200** and hold the sensor over a black line: the
 
 ##### **4.3.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_04_Line_Tracking/1_5_Channel_Line_Tracking_Sensor/1_5_Channel_Line_Tracking_Sensor.ino`.
 
 ```cpp
 #include <Wire.h>       // Include Arduino's built-in I2C (Wire) communication library
@@ -97,10 +97,11 @@ Place the car on a black line on white paper:
 3. Push it slightly left: the line falls under the right probes and the car steers right; push it right and it steers left. A small deviation slows one wheel; a large one spins it in place.
 4. The car follows a curved line without running off.
 
+![Line-tracking car demo](./media/4-2.gif)
 
 ##### **4.4.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_04_Line_Tracking/2_Line_Tracking_Car/2_Line_Tracking_Car.ino`.
 
 ```cpp
 #include <Wire.h>

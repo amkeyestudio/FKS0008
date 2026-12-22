@@ -11,8 +11,8 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
-| 17-Key Infrared Remote ×1 |  |  |
-| ![](../media/wps21.jpg) |  |  |
+| 17-Key Infrared Remote ×1 | Geared Motor with wheel ×4 |  |
+| ![](../media/wps21.jpg) | ![](../media/wps20.jpg) |  |
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
@@ -22,10 +22,9 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 Open the Serial Monitor at **115200** and press keys on the remote. Each press prints an 8-bit key code (e.g. `70` for Up, `64` for Stop) with a header line. Note the codes — Experiment 2 uses them to drive the car. Nothing prints until a key is pressed.
 
-
 ##### **5.3.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `MicroPython_Resource/codes/Lesson_05_IR_Remote_Control/1_Infrared_Remote_Control_Receiving_Sensor/1_Infrared_Remote_Control_Receiving_Sensor.py`.
 
 ```python
 # main.py - ESP32-S3 Infrared Reception (NEC Protocol)
@@ -81,15 +80,21 @@ while True:
 
 ##### **5.4.1 Expected Behavior:**
 
-Set your WiFi name and password at the top of the code, make sure `webpage.h` sits beside `18_Soccer_Car.ino`, then upload. Open the Serial Monitor at **115200**: dots print while it connects, then the IP address — write it down (connection steps are the same as Lesson 1).
+Run the code in Thonny. It prints `Infrared reception started, please press a remote control button...`, then point the remote at the receiver on the car. Each press prints `Button value:` with the decoded key code (e.g. `70`); a held key also prints `Holding down...`:
 
-On a phone on the **same WiFi**, open a browser and enter that IP. Test the movement buttons (`↑`/`↓`/`←`/`→`/`■`) as in Lesson 1. To shoot, place a ball in the clamp: press `Open`, then `Close` to squeeze and launch it, and `Open` again to reload.
+1. `↑` — the car moves forward.
+2. `↓` — the car moves backward.
+3. `←` — the car turns left (left wheel reverses, right wheel goes forward).
+4. `→` — the car turns right (left wheel goes forward, right wheel reverses).
+5. `■` — the car stops immediately.
 
-![](./media/PRO18.png)
+If the printed values match the keys and the car makes the corresponding moves, the infrared control works.
+
+![Infrared remote control car demo](./media/5-2.gif)
 
 ##### **5.4.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `MicroPython_Resource/codes/Lesson_05_IR_Remote_Control/2_Infrared_Remote_Control_Car/2_Infrared_Remote_Control_Car.py`.
 
 ```python
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD  # Import the car-specific "driving manual" library so we can easily control the car
@@ -113,7 +118,6 @@ BASE_SPEED = 220  # Base driving speed, ranging from 0 to 255. 220 is a relative
 
 # Stop motors in initial state
 car.stop_motor() # When first started, make the car stop first to prevent it from running around randomly upon power-up
-
 
 # Define the infrared reception pin as IO48 (telling the brain that the wire receiving the infrared signal is plugged into interface 48)
 IR_RX_PIN = 48
@@ -147,7 +151,6 @@ def ir_callback(data, addr, ctrl):
 ir = NEC_8(Pin(IR_RX_PIN, Pin.IN), ir_callback) 
 
 print("Infrared reception started, please press a remote control button...") # Print a prompt on the computer telling you it's ready
-
 
 while True: # This is an "infinite loop", meaning the code below will repeat continuously until you disconnect the power
     # The main loop can handle other tasks, while infrared reception is done in the background by interrupts (a background auto-handling mechanism)

@@ -10,18 +10,17 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 #### **1.2 Parts List:**
 
-Parts used in this lesson:
-
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | 8×16 LED Matrix ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps9.jpg) |
 | 5-Channel Line Tracking Sensor ×1 | HC-SR04 Ultrasonic Sensor ×1 | Mechanical Gripper ×1 |
 | ![](../media/wps7.jpg) | ![](../media/wps4.jpg) | ![](../media/wps32.png) |
+| Geared Motor with wheel ×4 |  |  |
+| ![](../media/wps20.jpg) |  |  |
 
 **⚠️All parts are already fitted after assembly (see Chapter 2); this table is for reference only. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user.**
 
 - **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
-
 
 #### **1.3 Experiment 1: WiFi Controlled Smart Car:**
 
@@ -35,11 +34,9 @@ Parts used in this lesson:
 
 ![The web control page on a phone](./media/image-20260920095951063.png)
 
-<!-- FIGURE TODO: wifi_car_demo.gif — 实验1 运行现象演示（按键→车轮动作） -->
-
 ##### **1.3.2 Test Code:**
 
-- **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 1.6.
+- **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 1.7.
 
 :::{admonition} Note
 :class: note
@@ -47,10 +44,12 @@ Parts used in this lesson:
 
 Two more conditions must hold at the same time: the WiFi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
 
-**This project has two files**: `16_ESP32S3_WiFi_Car.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails with `webpage.h: No such file or directory`.
+**This project has two files**: `1_WiFi_Controlled_Smart_Car.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails with `webpage.h: No such file or directory`.
 :::
 
-`16_ESP32S3_WiFi_Car.ino`:
+Code file: `Arduino_Resource/Codes/Lesson_01_WiFi_Remote_Control/1_WiFi_Controlled_Smart_Car/1_WiFi_Controlled_Smart_Car.ino` (with `webpage.h` in the same folder).
+
+`1_WiFi_Controlled_Smart_Car.ino`:
 
 ```cpp
 #include <WiFi.h>
@@ -508,21 +507,17 @@ Four points matter here:
 
 #### **1.4 Experiment 2: ESP32S3 WiFi Basics (reference):**
 
-<!-- FIGURE TODO: intro_l1_wifi_basic.jpg — 实验2 场景图（WiFi 连接） -->
-
 ##### **1.4.1 Expected Behavior:**
 
-A small program connects to your router and prints `Connected to WiFi` plus the assigned IP address in the Serial Monitor at **115200**. A second example shows a plain "Hello World" page if you open that IP in a browser.
+A small program connects to your router and prints `Connected to WiFi` plus the assigned IP address in the Serial Monitor at **115200**.
 
 ![Serial Monitor showing the assigned IP address](./media/a69.png)
 
-![A browser showing the "Hello World" page served by the board](./media/a70.png)
-
 ##### **1.4.2 Test Code:**
 
-- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.6.
+- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
-Code file: `Arduino_Resource/Codes/15_1_Connect_To_WIFI/15_1_Connect_To_WIFI.ino`. Replace `ssid`/`password` with your own 2.4 GHz credentials.
+Code file: `Arduino_Resource/Codes/Lesson_01_WiFi_Remote_Control/2_ESP32S3_WiFi_Basics/2_ESP32S3_WiFi_Basics.ino`. Replace `ssid`/`password` with your own 2.4 GHz credentials.
 
 ```cpp
 #include <WiFi.h>
@@ -557,7 +552,115 @@ void loop() {
 
 ![ESP32S3 WiFi functional architecture](./media/a68.png)
 
-#### **1.5 Parameters:**
+#### **1.5 Experiment 3: Web Page Display:**
+
+##### **1.5.1 Expected Behavior:**
+
+After uploading, the Serial Monitor at **115200** prints dots while connecting, then `WiFi connected`, `IP Address: 192.168.x.x` and `HTTP server started`. Open that IP in a browser on the same LAN — the page shows a **Hello World** heading plus a line saying it is served by ESP32S3 Pro. The page reloads on every refresh.
+
+![Browser displaying Hello World web page](./media/a70.png)
+
+##### **1.5.2 Test Code:**
+
+- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
+
+Code file: `Arduino_Resource/Codes/Lesson_01_WiFi_Remote_Control/3_Web_Page_Display/3_Web_Page_Display.ino`. Replace `ssid`/`password` with your own 2.4 GHz credentials.
+
+```cpp
+/*
+  Project Name: Web Page Display
+  Author: Keyestudio
+  Description: Introduces how to use ESP32S3 to connect to Wi-Fi and set up a web page displaying "Hello World"
+*/
+
+#include <WiFi.h>
+#include <esp_http_server.h> // Include the ESP32 HTTP server library
+
+// Please replace the following information with your network credentials
+const char *ssid = "your_SSID";          // Change to your Wi-Fi name
+const char *password = "your_PASSWORD";  // Change to your Wi-Fi password
+
+httpd_handle_t web_httpd = NULL;  // HTTP server handle for starting and managing the server
+
+// Simplified HTML page containing only the title content
+// Using R"rawliteral(...)rawliteral" preserves multi-line strings as-is without escaping quotes
+static const char INDEX_HTML[] = R"rawliteral(
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>ESP32 Web Server</title>
+  </head>
+  <body>
+    <h1>Hello World</h1>  <!-- Title text in the page body -->
+    <p>This web page is provided by ESP32S3 Pro.</p>
+  </body>
+</html>
+)rawliteral";
+
+// Callback function to handle requests for the root URL ("/")
+static esp_err_t index_handler(httpd_req_t *req) {
+  httpd_resp_set_type(req, "text/html");  // Set response content type to HTML
+  // Send the HTML response containing the title
+  return httpd_resp_send(req, INDEX_HTML, strlen(INDEX_HTML));  
+}
+
+// Start the HTTP server and register the request handler for the root path ("/")
+void startWebServer() {
+  httpd_config_t config = HTTPD_DEFAULT_CONFIG();  // Use default HTTP configuration
+  config.server_port = 80;  // Set the HTTP server listening port to 80 (default HTTP port)
+
+  // Configure request handling rules for the root path ("/")
+  httpd_uri_t index_uri = {
+    .uri = "/",               // Set the request URI path to "/"
+    .method = HTTP_GET,       // Set the request method to GET
+    .handler = index_handler, // Set the callback function for handling requests
+    .user_ctx = NULL          // No extra context data
+  };
+
+  // Start the HTTP server
+  if (httpd_start(&web_httpd, &config) == ESP_OK) {
+    // Register the URI handler, binding the root path to the callback function
+    httpd_register_uri_handler(web_httpd, &index_uri);  
+  }
+}
+
+void setup() {
+  Serial.begin(115200);  // Start the serial monitor and set the baud rate to 115200
+
+  // Connect to the Wi-Fi network
+  WiFi.begin(ssid, password);  // Start Wi-Fi connection
+  // Wait continuously if Wi-Fi is not connected
+  while (WiFi.status() != WL_CONNECTED) {  
+    delay(500);  // Delay for 500ms each time
+    Serial.print(".");  // Print a dot on the serial monitor to indicate connection attempt
+  }
+  Serial.println("");  // New line
+  Serial.println("WiFi connected");  // Print message when Wi-Fi is successfully connected
+  Serial.print("IP Address: ");
+  Serial.println(WiFi.localIP());   // Print the assigned IP address
+  
+  // Start the HTTP server
+  startWebServer();  // Start the web server and register handlers
+  Serial.println("HTTP server started");
+}
+
+void loop() {
+  // The main loop is empty because the HTTP server handles requests in the background via interrupts/tasks
+}
+```
+
+##### **1.5.3 Flowchart:**
+
+![Web page display flowchart](./media/l1_e3_flow.svg)
+
+##### **1.5.4 Code Explanation:**
+
+- **HTTP server library**: `#include <esp_http_server.h>` pulls in the lightweight HTTP server from ESP-IDF; `httpd_start()` launches it on port 80.
+- **HTML page**: `INDEX_HTML` uses a C++11 raw string (`R"rawliteral(...)rawliteral"`) so the multi-line HTML needs no quote escaping.
+- **Root handler**: `index_handler()` sets the response type to `text/html` with `httpd_resp_set_type()` and sends the page with `httpd_resp_send()`; `httpd_register_uri_handler()` binds it to `GET /`.
+- **`setup` and `loop`**: WiFi connection and server startup happen once in `setup`; `loop` stays empty because the HTTP server runs in ESP32 background tasks.
+
+#### **1.6 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -567,9 +670,7 @@ void loop() {
 | Ultrasonic thresholds | follow 10/30/50 cm, avoid 15 cm |
 | WiFi | 2.4 GHz only; set the network name and password in the code |
 
-#### **1.6 Wiring:**
-
-<!-- FIGURE TODO: wiring_l1.png — 整机接线示意图 -->
+#### **1.7 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -586,15 +687,13 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 - GPIO8/GPIO9 are shared by the line sensor (I2C) and the matrix (CLK/DIN). The program never starts the matrix, so driving does not conflict; do not run the matrix example at the same time.
 
-#### **1.7 Troubleshooting:**
+#### **1.8 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
-
-##### **1.7.1 Experiment: WiFi Controlled Smart Car**
+##### **1.8.1 Experiment: WiFi Controlled Smart Car**
 
 (1) The car does not respond to the phone: check the chain — a wrong password or a 5 GHz network keeps it from connecting (endless dots in Serial). Use **2.4 GHz**, snap the antenna on, and move closer. If an IP appears but the page will not open, enter it with `http://` on a phone on the same WiFi, turn off mobile data, and disable AP isolation.
 
-(2) `webpage.h: No such file or directory` when compiling: put `webpage.h` beside `16_ESP32S3_WiFi_Car.ino`.
+(2) `webpage.h: No such file or directory` when compiling: put `webpage.h` beside `1_WiFi_Controlled_Smart_Car.ino`.
 
 (3) The page loads but buttons are unstyled: `index_html` was truncated while editing. Re-copy `webpage.h` from the code package.
 

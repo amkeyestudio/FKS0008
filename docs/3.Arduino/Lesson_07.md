@@ -11,8 +11,8 @@ The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expres
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | 8×16 LED Matrix ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps9.jpg) |
-| Red LED Module ×1 | Buzzer ×1 | Battery case ×1 |
-| ![](../media/wps8.jpg) | ![](./media/4ae992e1debe12b5aef52fc67dbb6f15.jpg) | ![](../media/wps30.jpg) |
+| Red LED Module ×1 | Battery case ×1 |  |
+| ![](../media/wps8.jpg) | ![](../media/wps30.jpg) |  |
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
@@ -25,7 +25,7 @@ After uploading, the LED turns on and off repeatedly at a steady rate. Changing 
 
 ##### **7.3.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_07_Basic_Components/1_Lighting_Up_an_LED/1_Lighting_Up_an_LED.ino`.
 
 ```cpp
 // Define the pin number connected to the LED, here we use io11
@@ -74,10 +74,9 @@ void loop() {
 
 After uploading, the LED gradually brightens from off to full, then fades back to off, repeating continuously — a breathing effect. Smaller duty steps with a short delay make the fade smoother. If it stays fully on or off, check the PWM pin and the duty ramp.
 
-
 ##### **7.4.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_07_Basic_Components/2_Breathing_Light/2_Breathing_Light.ino`.
 
 ```cpp
 // Define the LED connection pin as io11
@@ -124,78 +123,108 @@ void loop() {
 - **Breathing**: `analogWrite()` / `ledcWrite()` ramps the duty up then down in a loop. Small steps with a short `delay()` make the fade smooth; fewer, larger steps make it jerky.
 - **Frequency**: a higher PWM frequency removes visible flicker but is less noticeable to the eye than the duty ramp.
 
-#### **7.5 Experiment 3: Buzzer**
+#### **7.5 Experiment 3: Birthday Song:**
 
 ##### **7.5.1 Expected Behavior:**
 
-After uploading, listen to the buzzer:
+After uploading, the buzzer plays "Happy Birthday" in a loop: 25 notes with the rhythm held for about 0.2–0.8 s each, then a short pause before the tune repeats. If you hear only a continuous tone, the buzzer is an active type that cannot change pitch via `tone()`.
 
-1. Three short beeps, each with a brief pause.
-2. About one second of silence.
-3. Seven tones in ascending order (Do–Si), half a second each.
-4. Two seconds of silence, then the pattern repeats.
-
-If you hear a continuous buzz instead of distinct tones, the buzzer may be an active type (which cannot change pitch via `tone()`). The Serial Monitor at **115200** prints the current stage.
-
+![Experiment 3 demo](./media/7-3.gif)
 
 ##### **7.5.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+- **Wiring check first**: the buzzer is soldered to the board — no extra wiring. Make sure the power switch is on before testing.
+
+Code file: `Arduino_Resource/Codes/Lesson_07_Basic_Components/3_Birthday_Song/3_Birthday_Song.ino`.
 
 ```cpp
 // Define the buzzer control pin as IO10
 const int buzzerPin = 10; 
 
-// Custom function to play notes, encapsulating sound generation, delay, and stop logic to make the code cleaner
-void playNote(int pin, int frequency, int duration) {
-  tone(pin, frequency);       // Generate sound at the specified frequency
-  delay(duration);            // Sustain for the specified duration
-  noTone(pin);                // Stop sound generation
-  delay(50);                  // Short pause between notes to make the sound clearer
-}
+// Define the note frequency array (including low, medium, and high pitches)
+// Indices 0-6 are low notes, 7-13 are medium notes, 14-20 are high notes
+int doremi[] = {
+  262, 294, 330, 349, 392, 440, 494,       // Low Do to Si 
+  523, 587, 659, 698, 784, 880, 988,       // Medium Do to Si
+  1047, 1175, 1319, 1397, 1568, 1760, 1967 // High Do to Si
+};
+
+// Note indices corresponding to the numbered musical notation of Happy Birthday (position numbers in the array, starting from 1)
+int happybirthday[] = {
+  5, 5, 6, 5, 8, 7, 
+  5, 5, 6, 5, 9, 8, 
+  5, 5, 12, 10, 8, 7, 6, 
+  11, 11, 10, 8, 9, 8
+};   
+
+// Rhythm array, values represent relative note lengths
+int meter[] = {
+  1, 1, 2, 2, 2, 4, 
+  1, 1, 2, 2, 2, 4, 
+  1, 1, 2, 2, 2, 2, 2, 
+  1, 1, 2, 2, 2, 4
+};    
 
 void setup() {
-  // Initialize serial communication with a baud rate of 115200 for debugging output
-  Serial.begin(115200);
   // Set the buzzer pin to output mode
-  pinMode(buzzerPin, OUTPUT);
+  pinMode(buzzerPin, OUTPUT); 
 }
 
 void loop() {
-  Serial.println("Playing Alarm...");
-  // 1. Alarm stage: Produce short, sharp "beep-beep-beep" sounds
-  for (int i = 0; i < 3; i++) {
-    playNote(buzzerPin, 1000, 200); // 1000Hz sharp sound, lasting 200ms
-    delay(200);                     // Pause for 200ms
+  // Iterate through the score, array length is 25, indices from 0 to 24
+  for (int i = 0; i <= 24; i++) {       
+    // Get the frequency of the current note (array index needs to minus 1)
+    int frequency = doremi[happybirthday[i] - 1];
+    
+    // Use the tone() function to output a square wave signal of the specified frequency
+    tone(buzzerPin, frequency);
+    
+    // Calculate the delay time based on the rhythm (base rhythm 200ms)
+    delay(meter[i] * 200); 
+    
+    // Stop sound, prepare to play the next note
+    noTone(buzzerPin);
+    
+    // Add a very short pause between notes to make the rhythm clearer
+    delay(20); 
   }
   
-  // 2. Rest stage
-  Serial.println("Resting...");
-  delay(1000); // Quiet for 1 second
-
-  Serial.println("Playing Scale...");
-  // 3. Music stage: Play the Do-Re-Mi-Fa-Sol-La-Si scale
-  playNote(buzzerPin, 262, 500); // Low Do
-  playNote(buzzerPin, 294, 500); // Low Re
-  playNote(buzzerPin, 330, 500); // Low Mi
-  playNote(buzzerPin, 349, 500); // Low Fa
-  playNote(buzzerPin, 392, 500); // Low Sol
-  playNote(buzzerPin, 440, 500); // Low La
-  playNote(buzzerPin, 494, 500); // Low Si
-  
-  // 4. Long rest before looping
-  delay(2000); // Quiet for 2 seconds before restarting
+  // After playing the whole song, pause for 2 seconds before looping
+  delay(2000);
 }
 ```
 
+
 ##### **7.5.3 Flowchart:**
 
-![Experiment 3 flowchart](./media/l7_e3_flow.svg)
+![Birthday song flowchart](./media/l7_e3_flow.svg)
 
 ##### **7.5.4 Code Explanation:**
 
-- **Pin setup**: `BUZZER_PIN` names the GPIO; `pinMode(..., OUTPUT)` configures it.
-- **Tone**: `tone(BUZZER_PIN, frequency)` drives the buzzer at a given pitch (Hz); higher frequency = higher note. `noTone()` stops it. Alternating tones with `delay()` produces a simple melody.
+- **Note table**: `doremi[]` holds 21 frequencies — indices 0–6 low, 7–13 middle, 14–20 high — matching the numbered notation.
+- **Score arrays**: `happybirthday[]` stores note indices (Do = 1) and `meter[]` stores relative beat lengths; together they encode the melody.
+- **Playback**: `loop()` walks all 25 notes, calls `tone(buzzerPin, frequency)`, waits `meter[i] * 200` ms, then `noTone()` before the next note.
+- **Tempo**: change the `200` ms base in `delay()` to speed up or slow down the song; edit `happybirthday[]` to play a different tune.
+
+**Finding the tone frequencies from numbered musical notation:**
+
+![Happy Birthday Jianpu](./media/8698e8ed66a48a70d21d9acca4e191d2.png)
+
+Compare with the numbered notation to find out whether the corresponding tone is a low, middle, or high pitch.
+
+![Low, Mid, and High Pitch Frequency Comparison Chart](./media/20230321145807.jpg)
+
+Use the chart above to identify the pitch, then use the number with its pitch to find the frequency:
+
+| Note | Frequency(Hz) | Note | Frequency(Hz) | Note | Frequency(Hz) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| Low 1 Do | 262 | Mid 1 Do | 523 | High 1 Do | 1047 |
+| Low 2 Re | 294 | Mid 2 Re | 587 | High 2 Re | 1175 |
+| Low 3 Mi | 330 | Mid 3 Mi | 659 | High 3 Mi | 1319 |
+| Low 4 Fa | 349 | Mid 4 Fa | 698 | High 4 Fa | 1397 |
+| Low 5 So | 392 | Mid 5 So | 784 | High 5 So | 1568 |
+| Low 6 La | 440 | Mid 6 La | 880 | High 6 La | 1760 |
+| Low 7 Si | 494 | Mid 7 Si | 988 | High 7 Si | 1967 |
 
 #### **7.6 Experiment 4: 8×16 LED Matrix**
 
@@ -203,10 +232,11 @@ void loop() {
 
 After power-on, the 8×16 matrix displays a steady smiling face. The pattern is held by repeatedly sending the same 16-byte bitmap over the clock/data pins. If the display is blank or garbled, check CLK (GPIO9) and DIN (GPIO8).
 
+![8x16 LED matrix demo](./media/7-5.gif)
 
 ##### **7.6.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_07_Basic_Components/4_8x16_LED_Matrix/4_8x16_LED_Matrix.ino`.
 
 ```cpp
 // Define communication pins, keeping consistent with the wiring table
@@ -370,11 +400,11 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 (2) The fade is jerky: use smaller duty steps and a shorter delay.
 
-##### **7.9.3 Experiment: Buzzer**
+##### **7.9.3 Experiment: Birthday Song**
 
-(1) No sound: the buzzer is an active type driven wrong, or `tone()` uses the wrong pin. Check `BUZZER_PIN` and the buzzer type.
+(1) The tune plays as one continuous beep: a passive buzzer needs `tone()` to change pitch — if yours is an active buzzer it cannot play notes. Check `buzzerPin` is GPIO10.
 
-(2) The pitch is wrong: the frequency argument in `tone()` controls pitch; adjust it.
+(2) The melody is too fast or slow: increase or decrease the `200` ms base in `delay(meter[i] * 200)`.
 
 ##### **7.9.4 Experiment: 8×16 LED Matrix**
 

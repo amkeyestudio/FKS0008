@@ -8,8 +8,6 @@ The car has a second servo on the front: the mechanical gripper. Lesson 1 used i
 
 #### **2.2 Parts List:**
 
-Parts used in this lesson:
-
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Mechanical Gripper ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps32.png) |
@@ -19,7 +17,6 @@ Parts used in this lesson:
 | ![](../media/wps34.jpg) |  |  |
 
 **⚠️Everything above except the soccer ball is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
-
 
 #### **2.3 Experiment 1: Gripper Control and Grabbing**
 
@@ -36,10 +33,9 @@ Watch the gripper run one full cycle after power-on:
 
 Success: the fingers open and close smoothly and repeatedly. If they only buzz or move once, see Troubleshooting.
 
-
 ##### **2.3.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `MicroPython_Resource/codes/Lesson_02_Gripper_Soccer_Car/1_Gripper_Control_and_Grabbing/1_Gripper_Control_and_Grabbing.py`.
 
 ```python
 # Import the car control class for the ESP32S3 4WD car
@@ -99,11 +95,13 @@ Set `SSID` and `PASSWORD` at the top, upload the soccer-specific library (it con
 
 On a phone on the **same WiFi**, open a browser and enter that IP. Test the movement buttons as in Lesson 1. Then place a ball in the clamp: press `Open`, then `Close` to squeeze and launch it, and `Open` again to reload.
 
+![Soccer smart car demo](./media/2-2.gif)
+
 ![](./media/PRO18.png)
 
 ##### **2.4.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `MicroPython_Resource/codes/Lesson_02_Gripper_Soccer_Car/2_Soccer_Smart_Car/2_Soccer_Smart_Car.py`.
 
 ```python
 # ==================== Import Modules ====================
@@ -327,8 +325,6 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
 #### **2.7 Troubleshooting:**
-
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
 
 ##### **2.7.1 Experiment: Gripper Control and Grabbing**
 

@@ -11,8 +11,8 @@ The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expres
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | 8×16 LED Matrix ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps9.jpg) |
-| Red LED Module ×1 | Buzzer ×1 | Battery case ×1 |
-| ![](../media/wps8.jpg) | ![](./media/4ae992e1debe12b5aef52fc67dbb6f15.jpg) | ![](../media/wps30.jpg) |
+| Red LED Module ×1 | Battery case ×1 |  |
+| ![](../media/wps8.jpg) | ![](../media/wps30.jpg) |  |
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
@@ -25,7 +25,7 @@ After running the program, the LED turns on and off repeatedly at a steady rate.
 
 ##### **7.3.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `MicroPython_Resource/codes/Lesson_07_Basic_Components/1_Lighting_Up_an_LED/1_Lighting_Up_an_LED.py`.
 
 ```python
 # Import the Pin class from the machine module, used for controlling GPIO pin input and output
@@ -66,10 +66,9 @@ while True:
 
 After running, the LED gradually brightens then fades, repeating — a breathing effect. Smaller duty steps with a short sleep make the fade smoother. If it stays fully on or off, check the PWM pin and the duty ramp.
 
-
 ##### **7.4.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `MicroPython_Resource/codes/Lesson_07_Basic_Components/2_Breathing_Light/2_Breathing_Light.py`.
 
 ```python
 # Import the Pin and PWM classes from the machine module; Pin is used to specify pins, and PWM is used to output adjustable-brightness pulses
@@ -118,82 +117,93 @@ while True:
 - **PWM**: `PWM(Pin(LED_PIN), freq=...)` sets a pulse channel on the LED pin; `duty_u16()` sets brightness (0–65535).
 - **Breathing**: a loop ramps the duty up then down with a short `time.sleep_ms()` per step. Smaller steps make the fade smoother.
 
-#### **7.5 Experiment 3: Buzzer**
+#### **7.5 Experiment 3: Birthday Song:**
 
 ##### **7.5.1 Expected Behavior:**
 
-After running, listen to the buzzer: three short beeps, about one second of silence, then seven tones in ascending order (Do–Si), half a second each. After two seconds of silence the pattern repeats. A continuous buzz means the buzzer is an active type that cannot change pitch via PWM.
+After running, the buzzer plays the full "Happy Birthday" tune, then pauses about 2 seconds and repeats. If you hear only a continuous tone, the buzzer is an active type that cannot change pitch via PWM.
 
+![Experiment 3 demo](./media/7-3.gif)
 
 ##### **7.5.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+- **Wiring check first**: the buzzer is soldered to the board — no extra wiring. Make sure the power switch is on before testing.
+
+Code file: `MicroPython_Resource/codes/Lesson_07_Basic_Components/3_Birthday_Song/3_Birthday_Song.py`.
 
 ```python
-# Import the "control toolbox" written specifically for this car development board, which encapsulates ready-made commands for controlling hardware such as the buzzer
+# Import the "control toolbox" written specifically for this car development board
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
-# Import the "time" toolbox, used to make the program wait (delay) to control the rhythm of the sound
+# Import the "time" toolbox for delays
 import time
 
-# Create an object named car, which is equivalent to waking up our development board car, ready to receive commands
+# Create an object named car to wake up the development board
 car = Keyes_ESP32S3_4WD()
 
-# Define a variable buzzer_pin, telling the program that the buzzer is connected to pin number 10 (IO10)
-buzzer_pin = 10
+# Define the buzzer control pin as IO10, because the buzzer is soldered to this pin
+BUZZER_PIN = 10
 
-# Initialize the onboard buzzer, preparing the development board to send control signals to the buzzer through pin 10
-car.Buzzer_init(buzzer_pin)
+# Initialize the onboard buzzer, preparing pin 10 to output control signals
+car.Buzzer_init(BUZZER_PIN)
 
-# Start an infinite loop, making the code below repeat continuously until you manually stop the program
+
+# Define a list (which can be thought of as a row of boxes) containing the note indices for "Happy Birthday"
+# Numbers represent Do=1, Re=2, Mi=3... These numbers correspond to the preset scale positions in the underlying library
+HAPPY_BIRTHDAY = [
+    5, 5, 6, 5, 8, 7,       # Wish you a happy birthday
+    5, 5, 6, 5, 9, 8,       # Wish you a happy birthday
+    5, 5, 12, 10, 8, 7, 6,  # Wish you a happy birthday (climactic part)
+    11, 11, 10, 8, 9, 8     # Wish you a happy birthday
+]
+
+# Define a list containing the beat length (duration of the sound) corresponding to each note
+# Values represent relative beat lengths, where the base beat is 200ms (0.2 seconds), e.g., 2 means 400ms
+METER = [
+    1, 1, 2, 2, 2, 4,       # Duration corresponding to the first phrase
+    1, 1, 2, 2, 2, 4,       # Duration corresponding to the second phrase
+    1, 1, 2, 2, 2, 2, 2,    # Duration corresponding to the third phrase
+    1, 1, 2, 2, 2, 4        # Duration corresponding to the fourth phrase
+]
+
+# Start an infinite loop to keep playing the song
 while True:
-    
-    # Print a prompt line of text "Playing Alarm..." on the computer, making it easy for you to know which step the program is running
-    print("Playing Alarm...")
-    # 1. Alarm stage: emit a short, sharp "beep-beep-beep" sound
-    # Use a for loop to make i go from 0 to 2, executing a total of 3 iterations
-    for i in range(3):
-        # Call the play command: set frequency to 1000Hz (sharp sound), continuous sound duration 200 milliseconds (0.2 seconds)
-        car.Buzzer_play(1000, 200)
-        # Pause the program for 200 milliseconds to form the pause interval between "beeps"
-        time.sleep_ms(200)
-
-    # 2. Rest stage
-    # Print the prompt text "Resting..." on the computer, indicating that the alarm has ended and rest begins
-    print("Resting...")
-    # Pause the program quietly for 1000 milliseconds (which is 1 second); during this time, the buzzer does not sound
-    time.sleep_ms(1000)
-
-    # 3. Music stage: play the Do-Re-Mi-Fa-Sol-La-Si scale
-    # Print the prompt text "Playing Scale..." on the computer, indicating the start of playing the scale
-    print("Playing Scale...")
-    # Call the ready-made function to play low Do (frequency about 262Hz)
-    car.Buzzer_play_Do()  # Low Do
-    # Call the ready-made function to play low Re (frequency about 294Hz)
-    car.Buzzer_play_Re()  # Low Re
-    # Call the ready-made function to play low Mi (frequency about 330Hz)
-    car.Buzzer_play_Mi()  # Low Mi
-    # Call the ready-made function to play low Fa (frequency about 349Hz)
-    car.Buzzer_play_Fa()  # Low Fa
-    # Call the ready-made function to play low Sol (frequency about 392Hz)
-    car.Buzzer_play_Sol() # Low Sol
-    # Call the ready-made function to play low La (frequency about 440Hz)
-    car.Buzzer_play_La()  # Low La
-    # Call the ready-made function to play low Si (frequency about 494Hz)
-    car.Buzzer_play_Si()  # Low Si
-
-    # 4. Long rest before looping
-    # Pause the program quietly for 2000 milliseconds (which is 2 seconds), preparing to restart the next round of the loop
+    # Call the underlying encapsulated music playback function, passing the note list and meter list to it for automatic performance
+    car.Buzzer_play_Music(HAPPY_BIRTHDAY,METER)
+    # After the entire song finishes playing, pause the program for 2000 milliseconds (2 seconds) before looping to play it again
     time.sleep_ms(2000)
+        
 ```
+
 
 ##### **7.5.3 Flowchart:**
 
-![Experiment 3 flowchart](./media/l7_e3_flow.svg)
+![Birthday song flowchart](./media/l7_e3_flow.svg)
 
 ##### **7.5.4 Code Explanation:**
 
-- **Setup**: `BUZZER_PIN` names the GPIO; `PWM(Pin(BUZZER_PIN), freq=...)` drives it.
-- **Tone**: the PWM frequency sets the pitch (Hz); changing `freq` plays different notes. Setting duty to 0 stops the sound. Alternating frequencies with a delay produces a melody.
+- **Score arrays**: `HAPPY_BIRTHDAY` stores note indices (Do = 1) and `METER` stores relative beat lengths; together they encode the melody.
+- **Playback**: `car.Buzzer_init(10)` prepares the on-board buzzer; `car.Buzzer_play_Music(HAPPY_BIRTHDAY, METER)` plays the whole score through the library.
+- **Repeat**: `time.sleep_ms(2000)` pauses 2 seconds after the song, then `while True` plays it again. Edit `HAPPY_BIRTHDAY` to play a different tune.
+
+**Finding the pitch frequencies from numbered musical notation:**
+
+![Happy Birthday Numbered Musical Notation: Shows notes and beats of the song](./media/8698e8ed66a48a70d21d9acca4e191d2.png)
+
+In numbered notation, dots below the numbers indicate low pitch, no dots indicate medium pitch, and dots above indicate high pitch.
+
+![Low, Medium, and High Pitch Frequency Comparison Chart: Shows frequency values corresponding to different pitches](./media/20230321145807.jpg)
+
+Use the chart above to identify the pitch, then find the corresponding frequency:
+
+| Note | Frequency(Hz) | Note | Frequency(Hz) | Note | Frequency(Hz) |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| Low 1 Do | 262 | Mid 1 Do | 523 | High 1 Do | 1047 |
+| Low 2 Re | 294 | Mid 2 Re | 587 | High 2 Re | 1175 |
+| Low 3 Mi | 330 | Mid 3 Mi | 659 | High 3 Mi | 1319 |
+| Low 4 Fa | 349 | Mid 4 Fa | 698 | High 4 Fa | 1397 |
+| Low 5 So | 392 | Mid 5 So | 784 | High 5 So | 1568 |
+| Low 6 La | 440 | Mid 6 La | 880 | High 6 La | 1760 |
+| Low 7 Si | 494 | Mid 7 Si | 988 | High 7 Si | 1967 |
 
 #### **7.6 Experiment 4: 8×16 LED Matrix**
 
@@ -201,10 +211,11 @@ while True:
 
 After power-on, the 8×16 matrix displays a steady smiling face. The pattern is held by repeatedly sending the same 16-byte bitmap over the clock/data pins. If the display is blank or garbled, check CLK (GPIO9) and DIN (GPIO8).
 
+![8x16 LED matrix demo](./media/7-5.gif)
 
 ##### **7.6.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `MicroPython_Resource/codes/Lesson_07_Basic_Components/4_8x16_LED_Matrix/4_8x16_LED_Matrix.py`.
 
 ```python
 # From the pre-prepared "toolbox" (ESP32S3_4WD_Car library), grab the "magic book" specifically designed to control this development board (Keyes_ESP32S3_4WD class)
@@ -298,11 +309,11 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 (2) The fade is jerky: use smaller duty steps and a shorter sleep.
 
-##### **7.9.3 Experiment: Buzzer**
+##### **7.9.3 Experiment: Birthday Song**
 
-(1) No sound: the buzzer is an active type driven wrong, or the PWM pin is wrong. Check `BUZZER_PIN` and the buzzer type.
+(1) The tune plays as one continuous beep: a passive buzzer needs PWM to change pitch — if yours is an active buzzer it cannot play notes. Check `BUZZER_PIN` is GPIO10.
 
-(2) The pitch is wrong: the PWM frequency sets the pitch; adjust it.
+(2) The melody is too fast or slow: increase or decrease the `0.2` s base in the playback delay.
 
 ##### **7.9.4 Experiment: 8×16 LED Matrix**
 

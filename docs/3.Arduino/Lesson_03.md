@@ -11,8 +11,8 @@ The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
-| HC-SR04 Ultrasonic Sensor ×1 | Servo ×1 |  |
-| ![](../media/wps4.jpg) | ![](../media/wps10.jpg) |  |
+| HC-SR04 Ultrasonic Sensor ×1 | Servo ×1 | Geared Motor with wheel ×4 |
+| ![](../media/wps4.jpg) | ![](../media/wps10.jpg) | ![](../media/wps20.jpg) |
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
@@ -25,7 +25,7 @@ Open the Serial Monitor at **115200** and move your hand in front of the sensor:
 
 ##### **3.3.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_03_Ultrasonic_Sensing/1_Ultrasonic_Sensor/1_Ultrasonic_Sensor.ino`.
 
 ```cpp
 // Define pins
@@ -93,7 +93,7 @@ void loop() {
 
 ##### **3.4.1 Expected Behavior:**
 
-Open the Serial Monitor at **115200** (or Thonny's REPL): scrolling numbers show the current distance, e.g. `Current distance: 45 cm`. Then test the follow behaviour:
+Open the Serial Monitor at **115200**: scrolling numbers show the current distance, e.g. `Current distance: 45 cm`. Then test the follow behaviour:
 
 1. Block the sensor at about 40 cm — the wheels turn forward to approach you.
 2. Move your hand closer; below about 30 cm the car stops. Move beyond 50 cm and it also stops (so it does not run away).
@@ -101,9 +101,11 @@ Open the Serial Monitor at **115200** (or Thonny's REPL): scrolling numbers show
 
 If the car moves smoothly without shaking, the following car works.
 
+![Ultrasonic following car demo](./media/3-2.gif)
+
 ##### **3.4.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_03_Ultrasonic_Sensing/2_Ultrasonic_Following_Car/2_Ultrasonic_Following_Car.ino`.
 
 ```cpp
 // ================= Ultrasonic Pin Definitions =================
@@ -258,10 +260,11 @@ void stopMotor() {
 
 Place the car in an open area and power on. It drives forward until something is within about 15 cm, then stops and turns the ultrasonic "head" left and right to measure both sides. It steers toward the side with more room and resumes forward driving. Keep your hands clear while it runs — the car moves on its own.
 
+![Ultrasonic obstacle-avoidance car demo](./media/3-3.gif)
 
 ##### **3.5.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_03_Ultrasonic_Sensing/3_Ultrasonic_Obstacle_Avoidance_Car/3_Ultrasonic_Obstacle_Avoidance_Car.ino`.
 
 ```cpp
 #include <ESP32Servo.h>  // Include the ESP32 servo control library

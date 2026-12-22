@@ -19,7 +19,7 @@ This tutorial has two parallel tracks with the same lessons:
 Start with Chapter 1 for the product overview and packing list, then
 Chapter 2 to assemble the car, and then pick either programming track.
 An extended chapter at the end of each track adds AI-vision projects
-(color sorting, vision line following, soccer, and a video car) using
+(color sorting and vision line following) using
 the TinyVision camera module.
 
 .. toctree::

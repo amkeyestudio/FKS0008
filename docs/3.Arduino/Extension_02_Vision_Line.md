@@ -25,6 +25,8 @@ Parts used in this project:
 
 After power-on the car pauses briefly, then follows the black line: with the line centred it drives straight; on a curve it speeds the outer wheel and slows the inner one; at a sharp turn the inner wheel reverses slightly to pivot. If the line is lost, the car arcs toward the side where it was last seen and searches; when no line is found it stops. The Serial Monitor prints the mode, offset and direction every 100 ms.
 
+![Vision line-following car demo](./media/02.gif)
+
 
 ## 2.4 Test Code
 

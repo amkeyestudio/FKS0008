@@ -10,18 +10,17 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 #### **1.2 Parts List:**
 
-Parts used in this lesson:
-
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | 8×16 LED Matrix ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps9.jpg) |
 | 5-Channel Line Tracking Sensor ×1 | HC-SR04 Ultrasonic Sensor ×1 | Mechanical Gripper ×1 |
 | ![](../media/wps7.jpg) | ![](../media/wps4.jpg) | ![](../media/wps32.png) |
+| Geared Motor with wheel ×4 |  |  |
+| ![](../media/wps20.jpg) |  |  |
 
 **⚠️All parts are already fitted after assembly (see Chapter 2); this table is for reference only. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user.**
 
 - **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
-
 
 #### **1.3 Experiment 1: WiFi Controlled Smart Car:**
 
@@ -35,11 +34,9 @@ Parts used in this lesson:
 
 ![The web control page on a phone](./media/image-20260920095951063.png)
 
-<!-- FIGURE TODO: wifi_car_demo.gif — 实验1 运行现象演示（按键→车轮动作） -->
-
 ##### **1.3.2 Test Code:**
 
-- **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 1.6.
+- **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 1.7.
 
 :::{admonition} Note
 :class: note
@@ -47,10 +44,12 @@ Parts used in this lesson:
 
 Two more conditions must hold at the same time: the WiFi must be **2.4 GHz** (the board doesn't support 5 GHz), and the phone and the car must be on the **same LAN** — otherwise the browser can't open the board's IP.
 
-**This project has two files**: `16_ESP32S3_WiFi_Car.py` and `ESP32S3_4WD_Car.py`. The web page is embedded in the main program as `INDEX_HTML`, so there is no third file. Upload the library to `/lib` or the board root; use this version, since an older copy changes line-tracking and ranging behaviour.
+**This project has two files**: `1_WiFi_Controlled_Smart_Car.py` and `ESP32S3_4WD_Car.py`. The web page is embedded in the main program as `INDEX_HTML`, so there is no third file. Upload the library to `/lib` or the board root; use this version, since an older copy changes line-tracking and ranging behaviour.
 :::
 
-`16_ESP32S3_WiFi_Car.py`:
+Code file: `MicroPython_Resource/codes/Lesson_01_WiFi_Remote_Control/1_WiFi_Controlled_Smart_Car/1_WiFi_Controlled_Smart_Car.py` (library from `MicroPython_Resource/lib/`).
+
+`1_WiFi_Controlled_Smart_Car.py`:
 
 ```python
 # ==================== 1. Import Modules ====================
@@ -358,19 +357,17 @@ The Arduino version uses a 14-case `switch` with a `lastDir` memory; this MicroP
 
 #### **1.4 Experiment 2: ESP32S3 WiFi Basics (reference):**
 
-<!-- FIGURE TODO: intro_l1_wifi_basic.jpg — 实验2 场景图（WiFi 连接） -->
-
 ##### **1.4.1 Expected Behavior:**
 
 A small program connects to your router and prints `Connecting to WiFi...`, then `Connected to WiFi` and `IP Address: 192.168.x.x` in Thonny's REPL.
 
-![A browser showing the "Hello World" page served by the board](./media/a70.png)
+![Serial monitor showing successful connection and IP address](./media/image-20260915094029964.png)
 
 ##### **1.4.2 Test Code:**
 
-- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.6.
+- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
-Code file: `MicroPython_Resource/codes/15_1_Connect_To_WIFI.py`. Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
+Code file: `MicroPython_Resource/codes/Lesson_01_WiFi_Remote_Control/2_ESP32S3_WiFi_Basics/2_ESP32S3_WiFi_Basics.py`. Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
 
 ```python
 import network
@@ -405,7 +402,115 @@ print("IP Address:", ip_address)
 
 ![ESP32S3 WiFi functional architecture](./media/a68.png)
 
-#### **1.5 Parameters:**
+#### **1.5 Experiment 3: Web Page Display:**
+
+##### **1.5.1 Expected Behavior:**
+
+After running, Thonny's REPL prints dots while connecting, then `WiFi connected`, `IP Address: 192.168.x.x` and `HTTP server started`. Open that IP in a browser on the same LAN — the page shows a **Hello World** heading plus a line saying it is served by ESP32S3 Pro. Each refresh prints `Client connected from ...` in the REPL.
+
+![Effect diagram of a mobile phone or computer browser displaying the Hello World webpage](./media/a70.png)
+
+##### **1.5.2 Test Code:**
+
+- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
+
+Code file: `MicroPython_Resource/codes/Lesson_01_WiFi_Remote_Control/3_Web_Page_Display/3_Web_Page_Display.py`. Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
+
+```python
+# Import the network module to manage Wi-Fi connections
+import network
+# Import the socket module to create a TCP server (equivalent to establishing a communication channel)
+import socket
+# Import the time module for delays
+import time
+
+# Please replace the following information with your network credentials (your Wi-Fi name and password)
+SSID = "your_SSID"          # Change to your Wi-Fi name
+PASSWORD = "your_PASSWORD"  # Change to your Wi-Fi password
+
+# Define the HTML page content to be displayed, using triple quotes to preserve multi-line formatting; this is akin to the "letter content" we want to send to the browser
+HTML = """<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <title>ESP32 Web Server</title>
+  </head>
+  <body>
+    <h1>Hello World</h1>
+    <p>This is a web page provided by ESP32S3 Pro.</p>
+  </body>
+</html>
+"""
+
+# ==================== Connect to Wi-Fi ====================
+# Create a WLAN object with interface type STA (Station mode, i.e., connecting to a router)
+wlan = network.WLAN(network.STA_IF)
+# Activate the WLAN interface, turning on the Wi-Fi switch
+wlan.active(True)
+# Connect to the specified Wi-Fi network
+wlan.connect(SSID, PASSWORD)
+
+# Print connection prompt
+print("Connecting to WiFi...")
+# Loop to check connection status until successfully connected
+while not wlan.isconnected():
+    # Delay for 500 milliseconds (0.5 seconds) to allow faster feedback during the connection process
+    time.sleep(0.5)
+    # Print a dot to indicate an ongoing connection attempt, without a newline
+    print(".", end="")
+
+# Connection successful, print a newline and message
+print()
+print("WiFi connected")
+# Get and print the IP address; ifconfig()[0] extracts the IP address
+print("IP Address:", wlan.ifconfig()[0])
+
+# ==================== Start HTTP Server ====================
+# Create a TCP socket using IPv4 and TCP protocols, akin to getting a telephone
+s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+# Set address reuse to avoid port occupation after restart, akin to allowing a phone to be called right after hanging up
+s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+# Bind to port 80 (the default HTTP port) across all network interfaces. Port 80 is the "default front door" for web access
+s.bind(('', 80))
+# Start listening with a maximum backlog of 5 connections, akin to waiting by the phone with a maximum queue of 5 people
+s.listen(5)
+
+# Print server startup information
+print("HTTP server started")
+
+# Main loop to continuously handle client requests. This is an infinite loop that keeps the server running without resting
+while True:
+    # Wait for a client connection, returning the connection object (conn) and client address (addr), akin to answering a phone call
+    conn, addr = s.accept()
+    # Print the client address to see who is visiting us
+    print("Client connected from", addr)
+    try:
+        # Receive client request data (up to 1024 bytes), listening to what the other party said over the phone
+        request = conn.recv(1024)
+        # Construct the HTTP response header, specifying the content type as HTML, encoding as UTF-8, and appending our HTML web content
+        response = 'HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=UTF-8\r\nConnection: close\r\n\r\n' + HTML
+        # Send the response content encoded in UTF-8, "speaking" the web content to the browser
+        conn.send(response.encode('utf-8'))
+    except Exception as e:
+        # If an exception occurs (e.g., a sudden network drop), print the error message
+        print("Error:", e)
+    finally:
+        # Close the client connection, akin to hanging up the phone and getting ready for the next call
+        conn.close()
+```
+
+##### **1.5.3 Flowchart:**
+
+![Web page display flowchart](./media/l1_e3_flow.svg)
+
+##### **1.5.4 Code Explanation:**
+
+- **Socket server**: `socket.socket()` creates a TCP socket, `bind(('', 80))` listens on the default HTTP port, and `listen(5)` queues incoming browsers.
+- **HTML page**: `HTML` is a triple-quoted string holding the page sent to the browser; no escaping is needed.
+- **Request loop**: `accept()` waits for a client, `recv()` reads its request, and the response is built from an HTTP 200 header plus the `HTML` body before `send()` and `close()`.
+- **Connection print**: `print("Client connected from", addr)` shows who opened the page, so you can confirm a request arrived.
+
+#### **1.6 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -415,9 +520,7 @@ print("IP Address:", ip_address)
 | Ultrasonic thresholds | follow 10/30/50 cm, avoid 15 cm |
 | WiFi | 2.4 GHz only; set the network name and password in the code |
 
-#### **1.6 Wiring:**
-
-<!-- FIGURE TODO: wiring_l1.png — 整机接线示意图 -->
+#### **1.7 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -433,11 +536,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 - GPIO8/GPIO9 are shared by the line sensor (I2C) and the optional 8×16 matrix (CLK/DIN). This program does not start the matrix, so there is no conflict; do not run the matrix example at the same time.
 
-#### **1.7 Troubleshooting:**
+#### **1.8 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
-
-##### **1.7.1 Experiment: WiFi Controlled Smart Car**
+##### **1.8.1 Experiment: WiFi Controlled Smart Car**
 
 (1) The car does not respond to the phone: check the chain — a wrong password or a 5 GHz network keeps it from connecting (endless dots in the REPL). Use **2.4 GHz**, snap the antenna on, and move closer. If an IP appears but the page will not open, enter it with `http://` on a phone on the same WiFi, turn off mobile data, and disable AP isolation.
 

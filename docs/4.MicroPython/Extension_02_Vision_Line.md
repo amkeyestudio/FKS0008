@@ -23,7 +23,9 @@ Parts used in this project:
 ## 2.3 Expected Behavior
 
 
-After power-on the car pauses about 1.5 seconds, then follows the black line: with all probes on the line it drives straight; on a curve the appropriate left/right action steers it through by the wheel speed difference. If it leaves the track, it drives forward briefly and then stops.
+After power-on the car pauses about 1.5 seconds, then follows the black line with the camera: when the line angle and offset are small it drives straight; on a curve it steers left or right by the wheel speed difference. If the line is lost, it drives forward briefly and then stops.
+
+![Vision line-following car demo](./media/02.gif)
 
 
 ## 2.4 Test Code

@@ -8,8 +8,6 @@ The car has a second servo on the front: the mechanical gripper. Lesson 1 used i
 
 #### **2.2 Parts List:**
 
-Parts used in this lesson:
-
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Mechanical Gripper ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps32.png) |
@@ -19,7 +17,6 @@ Parts used in this lesson:
 | ![](../media/wps34.jpg) |  |  |
 
 **⚠️Everything above except the soccer ball is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
-
 
 #### **2.3 Experiment 1: Gripper Control and Grabbing**
 
@@ -36,10 +33,9 @@ Watch the gripper run one full cycle after power-on:
 
 Success: the fingers open and close smoothly and repeatedly. If they only buzz or move once, see Troubleshooting.
 
-
 ##### **2.3.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_02_Gripper_Soccer_Car/1_Gripper_Control_and_Grabbing/1_Gripper_Control_and_Grabbing.ino`.
 
 ```cpp
 #include <ESP32Servo.h>
@@ -101,16 +97,17 @@ The gripper mechanism is reused in Lesson 1 (WiFi Car) and Lesson 2 (Soccer Car)
 
 ##### **2.4.1 Expected Behavior:**
 
-Set your WiFi name and password, keep `webpage.h` beside `18_Soccer_Car.ino`, and upload. Power on and open the Serial Monitor at **115200**: dots print while it connects, then an `IP address:` — write it down (connection steps are the same as Lesson 1).
+Set your WiFi name and password, keep `webpage.h` beside `2_Soccer_Smart_Car.ino`, and upload. Power on and open the Serial Monitor at **115200**: dots print while it connects, then an `IP address:` — write it down (connection steps are the same as Lesson 1).
 
 On a phone on the **same WiFi**, open a browser and enter the IP. The movement buttons (`↑`/`↓`/`←`/`→`/`■`) work as in Lesson 1. To shoot, place a ball in the clamp, press `Open` then `Close` to squeeze and launch it, and `Open` again to reload.
 
-![](./media/PRO18.png)
+![Soccer smart car demo](./media/2-2.gif)
 
+![](./media/PRO18.png)
 
 ##### **2.4.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_02_Gripper_Soccer_Car/2_Soccer_Smart_Car/2_Soccer_Smart_Car.ino`.
 
 ```cpp
 #include <WiFi.h>
@@ -178,7 +175,6 @@ void right(int leftSpeed, int rightSpeed) {
 void stop_Motor() {
   setMotor(0, 0); // Set speed to 0
 }
-
 
 // ================= Web Server Request Handling =================
 
@@ -308,8 +304,6 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 #### **2.7 Troubleshooting:**
 
-<!-- FIGURE TODO: RESET.png — 开发板 RESET 按钮位置图 -->
-
 ##### **2.7.1 Experiment: Gripper Control and Grabbing**
 
 (1) The fingers do not move, or only buzz: the signal is not on GPIO11, or the motor PWM claimed the servo timers. Check the orange/yellow wire on GPIO11; if Serial keeps restarting, add the four `allocateTimer()` lines before `attach()`.
@@ -322,7 +316,7 @@ For library installation (`ESP32Servo.h` missing), see Section 3.5.
 
 ##### **2.7.2 Experiment: Soccer Smart Car**
 
-(1) `webpage.h: No such file or directory` when compiling: put `webpage.h` beside `18_Soccer_Car.ino` before compiling — do not upload the `.ino` alone.
+(1) `webpage.h: No such file or directory` when compiling: put `webpage.h` beside `2_Soccer_Smart_Car.ino` before compiling — do not upload the `.ino` alone.
 
 (2) The Serial Monitor prints dots forever: wrong WiFi credentials, or a 5 GHz network. Check spelling and case; ESP32 only supports **2.4 GHz** (connection troubleshooting is the same as Lesson 1, see Section 3.5).
 

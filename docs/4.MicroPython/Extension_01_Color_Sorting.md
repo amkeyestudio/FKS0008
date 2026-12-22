@@ -23,6 +23,8 @@ Parts used in this project:
 
 After power-on the gripper opens to 160° and the car waits. Place a red object in front of the camera: the gripper closes to 70° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
 
+![Color sorting car demo](./media/01.gif)
+
 
 ## 1.4 Test Code
 

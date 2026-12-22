@@ -25,7 +25,7 @@ After power-on, the servo first moves to the centred 90° position, then sweeps 
 
 ##### **6.3.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_06_Servo_Motor/1_Servo_Control/1_Servo_Control.ino`.
 
 ```cpp
 #include <ESP32Servo.h>  // Include the ESP32 servo control library
@@ -87,7 +87,7 @@ The Serial Monitor at **115200** prints the current step (e.g. "Forward", "Turn 
 
 ##### **6.4.2 Test Code:**
 
-Code file: see the resource pack for this lesson's source.
+Code file: `Arduino_Resource/Codes/Lesson_06_Servo_Motor/2_Motor_Driving_and_Speed_Control/2_Motor_Driving_and_Speed_Control.ino`.
 
 ```cpp
 // ================= Pin Definitions =================
