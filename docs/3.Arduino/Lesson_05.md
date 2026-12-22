@@ -26,8 +26,6 @@ Open the Serial Monitor at **115200** and press keys on the remote. Each press p
 
 ##### **5.3.2 Test Code:**
 
-Code file: `Arduino_Resource/Codes/Lesson_05_IR_Remote_Control/1_Infrared_Remote_Control_Receiving_Sensor/1_Infrared_Remote_Control_Receiving_Sensor.ino`.
-
 ```cpp
 #include <IRremote.hpp> // Include the IRremote infrared remote control library
 
@@ -90,8 +88,6 @@ Hold a direction key and the car keeps moving; release it and the car stops by i
 ![Infrared remote control car demo](./media/5-2.gif)
 
 ##### **5.4.2 Test Code:**
-
-Code file: `Arduino_Resource/Codes/Lesson_05_IR_Remote_Control/2_Infrared_Remote_Control_Car/2_Infrared_Remote_Control_Car.ino`.
 
 ```cpp
 #include <IRremote.hpp>  // Include the IRremote infrared remote control library

@@ -26,8 +26,6 @@ After running the program, the LED turns on and off repeatedly at a steady rate.
 
 ##### **7.3.2 Test Code:**
 
-Code file: `MicroPython_Resource/codes/Lesson_07_Basic_Components/1_Lighting_Up_an_LED/1_Lighting_Up_an_LED.py`.
-
 ```python
 # Import the Pin class from the machine module, used for controlling GPIO pin input and output
 from machine import Pin
@@ -70,8 +68,6 @@ After running, the LED gradually brightens then fades, repeating — a breathing
 ![Breathing light demo](./media/7-2.gif)
 
 ##### **7.4.2 Test Code:**
-
-Code file: `MicroPython_Resource/codes/Lesson_07_Basic_Components/2_Breathing_Light/2_Breathing_Light.py`.
 
 ```python
 # Import the Pin and PWM classes from the machine module; Pin is used to specify pins, and PWM is used to output adjustable-brightness pulses
@@ -132,8 +128,6 @@ After running, the buzzer plays the full "Happy Birthday" tune, then pauses abou
 
 - **Wiring check first**: the buzzer is soldered to the board — no extra wiring. Make sure the power switch is on before testing.
 
-Code file: `MicroPython_Resource/codes/Lesson_07_Basic_Components/3_Birthday_Song/3_Birthday_Song.py`.
-
 ```python
 # Import the "control toolbox" written specifically for this car development board
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
@@ -148,7 +142,6 @@ BUZZER_PIN = 10
 
 # Initialize the onboard buzzer, preparing pin 10 to output control signals
 car.Buzzer_init(BUZZER_PIN)
-
 
 # Define a list (which can be thought of as a row of boxes) containing the note indices for "Happy Birthday"
 # Numbers represent Do=1, Re=2, Mi=3... These numbers correspond to the preset scale positions in the underlying library
@@ -176,7 +169,6 @@ while True:
     time.sleep_ms(2000)
         
 ```
-
 
 ##### **7.5.3 Flowchart:**
 
@@ -218,8 +210,6 @@ After power-on, the 8×16 matrix displays a steady smiling face. The pattern is 
 
 ##### **7.6.2 Test Code:**
 
-Code file: `MicroPython_Resource/codes/Lesson_07_Basic_Components/4_8x16_LED_Matrix/4_8x16_LED_Matrix.py`.
-
 ```python
 # From the pre-prepared "toolbox" (ESP32S3_4WD_Car library), grab the "magic book" specifically designed to control this development board (Keyes_ESP32S3_4WD class)
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
@@ -237,7 +227,6 @@ DIN_PIN = 8   # Data pin, connects to the DIN pin on the module (megaphone)
 # Tell the "magic book" which two pins we want to use to communicate with the dot matrix module
 matrix.Matrix_init(CLK_PIN, DIN_PIN)
 
-
 # Define data for the "smile" pattern (16 bytes, corresponding to 16 columns, where each byte's 8 bits correspond to 8 rows)
 # These numbers starting with 0x are the "pattern passwords" we generated in the modulus tool
 smile = bytes([
@@ -250,7 +239,6 @@ heart = bytes([
     0x00, 0x00, 0x00, 0x00, 0x08, 0x1c, 0x3e, 0x7c,
     0x7c, 0x3e, 0x1c, 0x08, 0x00, 0x00, 0x00, 0x00
 ])
-
 
 # Initialize screen-clearing operation, sending 16 zero-bytes to turn off all lights and prevent garbled displays upon initial power-up
 matrix.Matrix_display(bytes(16))       

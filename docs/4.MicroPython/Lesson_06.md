@@ -26,8 +26,6 @@ After power-on, the servo first moves to the centred 90° position, then sweeps 
 
 ##### **6.3.2 Test Code:**
 
-Code file: `MicroPython_Resource/codes/Lesson_06_Servo_Motor/1_Servo_Control/1_Servo_Control.py`.
-
 ```python
 # Take out a "magic box" (control module) named Keyes_ESP32S3_4WD from the "Car/Robot" toolkit provided by the manufacturer
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
@@ -97,8 +95,6 @@ The REPL prints the current step (e.g. "Forward", "Turn Left").
 ![Motor driving demo](./media/6-2.gif)
 
 ##### **6.4.2 Test Code:**
-
-Code file: `MicroPython_Resource/codes/Lesson_06_Servo_Motor/2_Motor_Driving_and_Speed_Control/2_Motor_Driving_and_Speed_Control.py`.
 
 ```python
 # From the file (library) named ESP32S3_4WD_Car, import the Keyes_ESP32S3_4WD toolkit, which encapsulates the complex code for controlling the robot car for us

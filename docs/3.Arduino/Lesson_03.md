@@ -26,8 +26,6 @@ Open the Serial Monitor at **115200** and move your hand in front of the sensor:
 
 ##### **3.3.2 Test Code:**
 
-Code file: `Arduino_Resource/Codes/Lesson_03_Ultrasonic_Sensing/1_Ultrasonic_Sensor/1_Ultrasonic_Sensor.ino`.
-
 ```cpp
 // Define pins
 const int trigPin = 13;   // Trigger pin connected to io13
@@ -105,8 +103,6 @@ If the car moves smoothly without shaking, the following car works.
 ![Ultrasonic following car demo](./media/3-2.gif)
 
 ##### **3.4.2 Test Code:**
-
-Code file: `Arduino_Resource/Codes/Lesson_03_Ultrasonic_Sensing/2_Ultrasonic_Following_Car/2_Ultrasonic_Following_Car.ino`.
 
 ```cpp
 // ================= Ultrasonic Pin Definitions =================
@@ -264,8 +260,6 @@ Place the car in an open area and power on. It drives forward until something is
 ![Ultrasonic obstacle-avoidance car demo](./media/3-3.gif)
 
 ##### **3.5.2 Test Code:**
-
-Code file: `Arduino_Resource/Codes/Lesson_03_Ultrasonic_Sensing/3_Ultrasonic_Obstacle_Avoidance_Car/3_Ultrasonic_Obstacle_Avoidance_Car.ino`.
 
 ```cpp
 #include <ESP32Servo.h>  // Include the ESP32 servo control library

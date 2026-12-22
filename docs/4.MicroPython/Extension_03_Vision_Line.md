@@ -20,19 +20,17 @@ Parts used in this project:
 
 **⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own LEGO pieces and color items before starting — they are not supplied in the kit.**
 
-**Mounting**: this project uses **Method B (frame mount)** for the TinyVision module — fit the module into the yellow frame, then fix the frame to the camera holder with four black standoffs. See [1. Module Installation](./Extension_01_Module_Installation.md) for the step-by-step pictures.
+**Mounting**: this project uses **Method A (frame mount)** for the TinyVision module — fit the module into the yellow frame, then fix the frame to the camera holder with four black standoffs. See [1. Module Installation](./Extension_01_Module_Installation.md) for the step-by-step pictures.
 
 ## 3.3 Expected Behavior
-
 
 After power-on the car pauses about 1.5 seconds, then follows the black line with the camera: when the line angle and offset are small it drives straight; on a curve it steers left or right by the wheel speed difference. If the line is lost, it drives forward briefly and then stops.
 
 ![Vision line-following car demo](./media/02.gif)
 
-
 ## 3.4 Test Code
 
-Code file: see the resource pack for this project's source.
+See the resource pack for this project's source.
 
 ```python
 from machine import Pin

@@ -49,7 +49,7 @@ Two more conditions must hold at the same time: the WiFi must be **2.4 GHz** (th
 **This project has two files**: `1_WiFi_Controlled_Smart_Car.py` and `ESP32S3_4WD_Car.py`. The web page is embedded in the main program as `INDEX_HTML`, so there is no third file. Upload the library to `/lib` or the board root; use this version, since an older copy changes line-tracking and ranging behaviour.
 :::
 
-Code file: `MicroPython_Resource/codes/Lesson_01_WiFi_Remote_Control/1_WiFi_Controlled_Smart_Car/1_WiFi_Controlled_Smart_Car.py` (library from `MicroPython_Resource/lib/`).
+The library is in `MicroPython_Resource/lib/`.
 
 `1_WiFi_Controlled_Smart_Car.py`:
 
@@ -369,7 +369,7 @@ A small program connects to your router and prints `Connecting to WiFi...`, then
 
 - **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
-Code file: `MicroPython_Resource/codes/Lesson_01_WiFi_Remote_Control/2_ESP32S3_WiFi_Basics/2_ESP32S3_WiFi_Basics.py`. Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
+Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
 
 ```python
 import network
@@ -416,7 +416,7 @@ After running, Thonny's REPL prints dots while connecting, then `WiFi connected`
 
 - **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
-Code file: `MicroPython_Resource/codes/Lesson_01_WiFi_Remote_Control/3_Web_Page_Display/3_Web_Page_Display.py`. Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
+Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
 
 ```python
 # Import the network module to manage Wi-Fi connections

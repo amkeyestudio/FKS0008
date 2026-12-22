@@ -28,11 +28,9 @@ Open Thonny's REPL and move your hand in front of the sensor:
 
 The numbers should track your hand smoothly.
 
-![Serial output of measured distance](./media/3-1.jpg)
+![Serial output of measured distance](./media/P3-1.jpg)
 
 ##### **3.3.2 Test Code:**
-
-Code file: `MicroPython_Resource/codes/Lesson_03_Ultrasonic_Sensing/1_Ultrasonic_Sensor/1_Ultrasonic_Sensor.py`.
 
 ```python
 # Import the Keyes_ESP32S3_4WD toolkit from the ESP32S3_4WD_Car file, which contains various functions to control the car
@@ -86,8 +84,6 @@ If the car moves smoothly without shaking, the following car works.
 ![Ultrasonic following car demo](./media/3-2.gif)
 
 ##### **3.4.2 Test Code:**
-
-Code file: `MicroPython_Resource/codes/Lesson_03_Ultrasonic_Sensing/2_Ultrasonic_Following_Car/2_Ultrasonic_Following_Car.py`.
 
 ```python
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD  # Import the car-controlling "expert" (class) from the dedicated library file to get ready for work
@@ -152,8 +148,6 @@ Place the car in an open area and power on. It drives forward until something is
 ![Ultrasonic obstacle-avoidance car demo](./media/3-3.gif)
 
 ##### **3.5.2 Test Code:**
-
-Code file: `MicroPython_Resource/codes/Lesson_03_Ultrasonic_Sensing/3_Ultrasonic_Obstacle_Avoidance_Car/3_Ultrasonic_Obstacle_Avoidance_Car.py`.
 
 ```python
 # Import the car control class from the ESP32S3_4WD_Car library, equivalent to hiring an "assistant" who understands car control

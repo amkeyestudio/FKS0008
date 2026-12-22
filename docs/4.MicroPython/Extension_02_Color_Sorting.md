@@ -18,19 +18,17 @@ Parts used in this project:
 
 **⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own Red & Yellow Items before starting — they are not supplied in the kit.**
 
-**Mounting**: this project uses **Method B (frame mount)** for the TinyVision module — fit the module into the yellow frame, then fix the frame to the camera holder with four black standoffs. See [1. Module Installation](./Extension_01_Module_Installation.md) for the step-by-step pictures.
+**Mounting**: this project uses **Method A (frame mount)** for the TinyVision module — fit the module into the yellow frame, then fix the frame to the camera holder with four black standoffs. See [1. Module Installation](./Extension_01_Module_Installation.md) for the step-by-step pictures.
 
 ## 2.3 Expected Behavior
-
 
 After power-on the gripper opens to 160° and the car waits. Place a red object in front of the camera: the gripper closes to 70° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
 
 ![Color sorting car demo](./media/01.gif)
 
-
 ## 2.4 Test Code
 
-Code file: see the resource pack for this project's source.
+See the resource pack for this project's source.
 
 ```python
 from machine import Pin

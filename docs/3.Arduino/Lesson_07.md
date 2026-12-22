@@ -26,8 +26,6 @@ After uploading, the LED turns on and off repeatedly at a steady rate. Changing 
 
 ##### **7.3.2 Test Code:**
 
-Code file: `Arduino_Resource/Codes/Lesson_07_Basic_Components/1_Lighting_Up_an_LED/1_Lighting_Up_an_LED.ino`.
-
 ```cpp
 // Define the pin number connected to the LED, here we use io11
 const int ledPin = 11; 
@@ -78,8 +76,6 @@ After uploading, the LED gradually brightens from off to full, then fades back t
 ![Breathing light demo](./media/7-2.gif)
 
 ##### **7.4.2 Test Code:**
-
-Code file: `Arduino_Resource/Codes/Lesson_07_Basic_Components/2_Breathing_Light/2_Breathing_Light.ino`.
 
 ```cpp
 // Define the LED connection pin as io11
@@ -138,8 +134,6 @@ After uploading, the buzzer plays "Happy Birthday" in a loop: 25 notes with the 
 
 - **Wiring check first**: the buzzer is soldered to the board — no extra wiring. Make sure the power switch is on before testing.
 
-Code file: `Arduino_Resource/Codes/Lesson_07_Basic_Components/3_Birthday_Song/3_Birthday_Song.ino`.
-
 ```cpp
 // Define the buzzer control pin as IO10
 const int buzzerPin = 10; 
@@ -197,7 +191,6 @@ void loop() {
 }
 ```
 
-
 ##### **7.5.3 Flowchart:**
 
 ![Birthday song flowchart](./media/l7_e3_flow.svg)
@@ -238,8 +231,6 @@ After power-on, the 8×16 matrix displays a steady smiling face. The pattern is 
 ![8x16 LED matrix demo](./media/7-5.gif)
 
 ##### **7.6.2 Test Code:**
-
-Code file: `Arduino_Resource/Codes/Lesson_07_Basic_Components/4_8x16_LED_Matrix/4_8x16_LED_Matrix.ino`.
 
 ```cpp
 // Define communication pins, keeping consistent with the wiring table

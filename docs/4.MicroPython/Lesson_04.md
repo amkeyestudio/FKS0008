@@ -11,8 +11,8 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
-| 5-Channel Line Tracking Sensor ×1 | Geared Motor with wheel ×4 |  |
-| ![](../media/wps7.jpg) | ![](../media/wps20.jpg) |  |
+| 5-Channel Line Tracking Sensor ×1 | Geared Motor with wheel ×4 | Car Track ×1 |
+| ![](../media/wps7.jpg) | ![](../media/wps20.jpg) | ![](../media/wps31.jpg) |
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
@@ -22,11 +22,9 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 
 Open the Serial Monitor at **115200** and hold the sensor over a black line: the corresponding probe reads as detected (LOW on black, inverted to 1 in the code), while probes over white read the opposite. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20.
 
-![Serial output of the five line-tracking probes](./media/4-1.jpg)
+![Serial output of the five line-tracking probes](./media/P4-1.jpg)
 
 ##### **4.3.2 Test Code:**
-
-Code file: `MicroPython_Resource/codes/Lesson_04_Line_Tracking/1_5_Channel_Line_Tracking_Sensor/1_5_Channel_Line_Tracking_Sensor.py`.
 
 ```python
 # From the car toolkit prepared in advance (ESP32S3_4WD_Car), fetch the "magic book" specifically used to control this car (module Keyes_ESP32S3_4WD)
@@ -78,8 +76,6 @@ Place the car on a black line on white paper. It drives forward along the line; 
 ![Line-tracking car demo](./media/4-2.gif)
 
 ##### **4.4.2 Test Code:**
-
-Code file: `MicroPython_Resource/codes/Lesson_04_Line_Tracking/2_Line_Tracking_Car/2_Line_Tracking_Car.py`.
 
 ```python
 # ==================== Import Modules ====================

@@ -22,11 +22,9 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 Open the Serial Monitor at **115200** and press keys on the remote. Each press prints an 8-bit key code (e.g. `70` for Up, `64` for Stop) with a header line. Note the codes — Experiment 2 uses them to drive the car. Nothing prints until a key is pressed.
 
-![Serial output of decoded infrared key codes](./media/5-1.jpg)
+![Serial output of decoded infrared key codes](./media/P5-1.jpg)
 
 ##### **5.3.2 Test Code:**
-
-Code file: `MicroPython_Resource/codes/Lesson_05_IR_Remote_Control/1_Infrared_Remote_Control_Receiving_Sensor/1_Infrared_Remote_Control_Receiving_Sensor.py`.
 
 ```python
 # main.py - ESP32-S3 Infrared Reception (NEC Protocol)
@@ -95,8 +93,6 @@ If the printed values match the keys and the car makes the corresponding moves, 
 ![Infrared remote control car demo](./media/5-2.gif)
 
 ##### **5.4.2 Test Code:**
-
-Code file: `MicroPython_Resource/codes/Lesson_05_IR_Remote_Control/2_Infrared_Remote_Control_Car/2_Infrared_Remote_Control_Car.py`.
 
 ```python
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD  # Import the car-specific "driving manual" library so we can easily control the car

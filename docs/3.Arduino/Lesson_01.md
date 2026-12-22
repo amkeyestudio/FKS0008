@@ -49,8 +49,6 @@ Two more conditions must hold at the same time: the WiFi must be **2.4 GHz** (th
 **This project has two files**: `1_WiFi_Controlled_Smart_Car.ino` and `webpage.h`. All the page HTML lives in `webpage.h`; the `.ino` keeps only the Arduino logic. Put both files in the same folder — if one is missing, compilation fails with `webpage.h: No such file or directory`.
 :::
 
-Code file: `Arduino_Resource/Codes/Lesson_01_WiFi_Remote_Control/1_WiFi_Controlled_Smart_Car/1_WiFi_Controlled_Smart_Car.ino` (with `webpage.h` in the same folder).
-
 `1_WiFi_Controlled_Smart_Car.ino`:
 
 ```cpp
@@ -519,7 +517,7 @@ A small program connects to your router and prints `Connected to WiFi` plus the 
 
 - **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
-Code file: `Arduino_Resource/Codes/Lesson_01_WiFi_Remote_Control/2_ESP32S3_WiFi_Basics/2_ESP32S3_WiFi_Basics.ino`. Replace `ssid`/`password` with your own 2.4 GHz credentials.
+Replace `ssid`/`password` with your own 2.4 GHz credentials.
 
 ```cpp
 #include <WiFi.h>
@@ -566,7 +564,7 @@ After uploading, the Serial Monitor at **115200** prints dots while connecting, 
 
 - **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
-Code file: `Arduino_Resource/Codes/Lesson_01_WiFi_Remote_Control/3_Web_Page_Display/3_Web_Page_Display.ino`. Replace `ssid`/`password` with your own 2.4 GHz credentials.
+Replace `ssid`/`password` with your own 2.4 GHz credentials.
 
 ```cpp
 /*
