@@ -22,6 +22,7 @@ The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expres
 
 After running the program, the LED turns on and off repeatedly at a steady rate. Changing the sleep time changes how fast it blinks — a longer sleep gives a slower blink. If it stays off, check the LED orientation and the pin in the code.
 
+![LED lighting demo](./media/7-1.gif)
 
 ##### **7.3.2 Test Code:**
 
@@ -65,6 +66,8 @@ while True:
 ##### **7.4.1 Expected Behavior:**
 
 After running, the LED gradually brightens then fades, repeating — a breathing effect. Smaller duty steps with a short sleep make the fade smoother. If it stays fully on or off, check the PWM pin and the duty ramp.
+
+![Breathing light demo](./media/7-2.gif)
 
 ##### **7.4.2 Test Code:**
 

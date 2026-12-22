@@ -32,6 +32,8 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 4. Press and hold `↑` — both wheels run; release — the car stops. `Open`/`Close` moves the mechanical gripper.
 5. Put the car on a black line and press `Line Track` — it drives itself. No USB cable is attached.
 
+![WiFi controlled smart car demo](./media/1-1.gif)
+
 ![The web control page on a phone](./media/image-20260920095951063.png)
 
 ##### **1.3.2 Test Code:**

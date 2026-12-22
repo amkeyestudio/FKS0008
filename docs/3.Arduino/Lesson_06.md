@@ -22,6 +22,7 @@ This is where the car learns to move. A servo holds an exact angle; two DC motor
 
 After power-on, the servo first moves to the centred 90° position, then sweeps smoothly from 0° to 180° and back, repeating continuously. The motion is step-by-step rather than a single jump; changing the per-step delay makes the sweep faster or slower. Keep the servo's travel unobstructed.
 
+![Servo control demo](./media/6-1.gif)
 
 ##### **6.3.2 Test Code:**
 
@@ -84,6 +85,7 @@ After power-on, watch the motors:
 
 The Serial Monitor at **115200** prints the current step (e.g. "Forward", "Turn Left").
 
+![Motor driving demo](./media/6-2.gif)
 
 ##### **6.4.2 Test Code:**
 

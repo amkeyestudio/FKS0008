@@ -22,6 +22,7 @@ The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expres
 
 After uploading, the LED turns on and off repeatedly at a steady rate. Changing the `delay()` value changes how fast it blinks — a larger delay gives a slower blink. If the LED stays off, check its orientation and `LED_PIN`.
 
+![LED lighting demo](./media/7-1.gif)
 
 ##### **7.3.2 Test Code:**
 
@@ -73,6 +74,8 @@ void loop() {
 ##### **7.4.1 Expected Behavior:**
 
 After uploading, the LED gradually brightens from off to full, then fades back to off, repeating continuously — a breathing effect. Smaller duty steps with a short delay make the fade smoother. If it stays fully on or off, check the PWM pin and the duty ramp.
+
+![Breathing light demo](./media/7-2.gif)
 
 ##### **7.4.2 Test Code:**
 
