@@ -13,11 +13,12 @@ sensor, and an 8x16 LED matrix give the car eyes, ears, and a face.
 
 This tutorial has two parallel tracks with the same lessons:
 
-- Arduino (C/C++ with the Arduino IDE) - Chapter 3
-- MicroPython (with the Thonny IDE) - Chapter 4
+- Arduino (C/C++ with the Arduino IDE) - Chapter 4
+- MicroPython (with the Thonny IDE) - Chapter 5
 
 Start with Chapter 1 for the product overview and packing list, then
-Chapter 2 to assemble the car, and then pick either programming track.
+Chapter 2 to assemble the car, and Chapter 3 to install the USB driver.
+Then pick either programming track.
 An extended chapter at the end of each track adds AI-vision projects
 (color sorting and vision line following) using
 the TinyVision camera module.
@@ -28,5 +29,6 @@ the TinyVision camera module.
 
    docs/1.Introduction
    docs/2.Installation
-   docs/3.Arduino/arduino
-   docs/4.MicroPython/micropython
+   docs/3.Driver_Installation
+   docs/4.Arduino/arduino
+   docs/5.MicroPython/micropython
