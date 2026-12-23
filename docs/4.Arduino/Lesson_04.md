@@ -6,7 +6,17 @@
 
 This is where the car learns to move. A servo holds an exact angle; two DC motors drive the wheels through an H-bridge. Master both and every later project becomes a variation of these two skills.
 
-#### **4.2 Parts List:**
+#### **4.2 Principle:**
+
+![Servo angle vs. pulse width](./media/pr4_servo.svg)
+
+A servo is a closed-loop positioning device rather than a plain motor: give it a pulse width and it turns to the matching angle and stays there. Closed loop means it senses and holds its own position — the controller never has to read the angle back.
+
+##### **4.2.1 PWM input**
+
+The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets the target angle: 0.5 ms for 0°, 1.5 ms for 90°, 2.5 ms for 180°, approximately linear across the travel. Equivalently, 1 ms gives 45° and 2 ms gives 135°.
+
+#### **4.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
@@ -16,15 +26,15 @@ This is where the car learns to move. A servo holds an exact angle; two DC motor
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **4.3 Experiment 1: Servo Control**
+#### **4.4 Experiment 1: Servo Control**
 
-##### **4.3.1 Expected Behavior:**
+##### **4.4.1 Expected Behavior:**
 
 After power-on, the servo first moves to the centred 90° position, then sweeps smoothly from 0° to 180° and back, repeating continuously. The motion is step-by-step rather than a single jump; changing the per-step delay makes the sweep faster or slower. Keep the servo's travel unobstructed.
 
 ![Servo control demo](./media/4-1.gif)
 
-##### **4.3.2 Test Code:**
+##### **4.4.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>  // Include the ESP32 servo control library
@@ -60,19 +70,19 @@ void loop() {
 }
 ```
 
-##### **4.3.3 Flowchart:**
+##### **4.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l4_e1_flow.svg)
 
-##### **4.3.4 Code Explanation:**
+##### **4.4.4 Code Explanation:**
 
 - **Library and object**: `ESP32Servo.h` drives the servo; `myServo` is the object. `attach()` binds it to a pin and maps `write(0)`–`write(180)` to pulse widths.
 - **Safe start**: `write(90)` centres the servo on power-on — if it starts at 0°, going straight to the sweep can make it jerk. The middle position keeps movement gentle.
 - **Sweep**: a `for` loop walks `angle` from 0 to 180 and back, with a small `delay()` per step for smooth motion. Change the step or delay to speed it up or slow it down.
 
-#### **4.4 Experiment 2: Motor Driving and Speed Control**
+#### **4.5 Experiment 2: Motor Driving and Speed Control**
 
-##### **4.4.1 Expected Behavior:**
+##### **4.5.1 Expected Behavior:**
 
 After power-on, watch the motors:
 
@@ -85,7 +95,7 @@ The Serial Monitor at **115200** prints the current step (e.g. "Forward", "Turn 
 
 ![Motor driving demo](./media/4-2.gif)
 
-##### **4.4.2 Test Code:**
+##### **4.5.2 Test Code:**
 
 ```cpp
 // ================= Pin Definitions =================
@@ -181,16 +191,16 @@ void loop() {
 }
 ```
 
-##### **4.4.3 Flowchart:**
+##### **4.5.3 Flowchart:**
 
 ![Experiment 2 flowchart](./media/l4_e2_flow.svg)
 
-##### **4.4.4 Code Explanation:**
+##### **4.5.4 Code Explanation:**
 
 - **Pins and PWM**: pin macros keep wiring in one place. `ledcAttach(MOTOR_AEN, 1000, 8)` sets a 1000 Hz, 8-bit PWM channel (duty 0–255); direction pins use `pinMode(OUTPUT)`. In ESP32 Arduino Core 3.x the pin itself is the channel — no separate channel number.
 - **Motion logic**: `forward()` sets AIN/BIN HIGH and writes PWM to AEN/BEN. `left()`/`right()` differ the two wheel speeds to pivot in place. `back()` reverses the direction pins.
 
-#### **4.5 Parameters:**
+#### **4.6 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -198,7 +208,7 @@ void loop() {
 | Motor channels | A (left) IO40 / IO41, B (right) IO38 / IO21 |
 | Speed range | −255 to +255 (negative reverses, 0 stops) |
 
-#### **4.6 Wiring:**
+#### **4.7 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -209,9 +219,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
-#### **4.7 Troubleshooting:**
+#### **4.8 Troubleshooting:**
 
-##### **4.7.1 Experiment: Servo Control**
+##### **4.8.1 Experiment: Servo Control**
 
 (1) The servo jitters or does not move: it is stalled at a limit, or the PWM timer was claimed by the motor driver. Keep the sweep within 0–180° and call `attach()` after reserving timers.
 
@@ -219,7 +229,7 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 For library installation (`ESP32Servo.h` missing), see Section 4.5.
 
-##### **4.7.2 Experiment: Motor Driving and Speed Control**
+##### **4.8.2 Experiment: Motor Driving and Speed Control**
 
 (1) A wheel spins backwards: the AIN/BIN direction pins are swapped. Check the wiring in Section 1.6.
 

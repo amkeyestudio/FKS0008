@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="100%" font-family="sans-serif">
+  <rect width="640" height="340" fill="#ffffff"/>
+  <text x="320" y="28" text-anchor="middle" font-size="16" fill="#222">WiFi Control: Browser → HTTP → Car</text>
+  <defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M1 1L9 5L1 9" fill="none" stroke="#6b7280" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </marker></defs>
+
+  <!-- 手机 -->
+  <rect x="40" y="70" width="84" height="150" rx="12" fill="#1f2937"/>
+  <rect x="48" y="84" width="68" height="116" rx="4" fill="#eff6ff"/>
+  <g fill="#93c5fd">
+    <rect x="58" y="96" width="48" height="12" rx="2"/>
+    <rect x="58" y="116" width="22" height="22" rx="3"/><rect x="84" y="116" width="22" height="22" rx="3"/>
+    <rect x="58" y="144" width="22" height="22" rx="3"/><rect x="84" y="144" width="22" height="22" rx="3"/>
+    <rect x="58" y="174" width="48" height="16" rx="3" fill="#fca5a5"/>
+  </g>
+  <circle cx="82" cy="210" r="4" fill="#9ca3af"/>
+  <text x="82" y="244" text-anchor="middle" font-size="11" fill="#1d4ed8">Phone browser</text>
+
+  <!-- WiFi 弧线 -->
+  <g fill="none" stroke="#3b82f6" stroke-width="1.6">
+    <path d="M142 120 A26 26 0 0 1 142 172"/>
+    <path d="M152 106 A46 46 0 0 1 152 186"/>
+  </g>
+  <text x="160" y="96" font-size="10" fill="#1d4ed8">2.4 GHz LAN</text>
+
+  <!-- 请求箭头 -->
+  <line x1="172" y1="128" x2="352" y2="128" stroke="#3b82f6" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="262" y="118" text-anchor="middle" font-size="11" fill="#1d4ed8">GET /cmd?move=forward</text>
+  <line x1="352" y1="176" x2="172" y2="176" stroke="#22c55e" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="262" y="196" text-anchor="middle" font-size="11" fill="#15803d">HTTP 200 "OK" / HTML page</text>
+
+  <!-- ESP32 板 -->
+  <rect x="362" y="76" width="110" height="130" rx="8" fill="#1f2937"/>
+  <rect x="378" y="92" width="78" height="52" rx="3" fill="#374151" stroke="#9ca3af"/>
+  <text x="417" y="122" text-anchor="middle" font-size="10" fill="#e5e7eb">ESP32S3</text>
+  <g fill="#facc15">
+    <rect x="370" y="156" width="8" height="6"/><rect x="382" y="156" width="8" height="6"/><rect x="394" y="156" width="8" height="6"/><rect x="406" y="156" width="8" height="6"/><rect x="418" y="156" width="8" height="6"/><rect x="430" y="156" width="8" height="6"/><rect x="442" y="156" width="8" height="6"/><rect x="454" y="156" width="8" height="6"/>
+    <rect x="370" y="176" width="8" height="6"/><rect x="382" y="176" width="8" height="6"/><rect x="394" y="176" width="8" height="6"/><rect x="406" y="176" width="8" height="6"/><rect x="418" y="176" width="8" height="6"/><rect x="430" y="176" width="8" height="6"/><rect x="442" y="176" width="8" height="6"/><rect x="454" y="176" width="8" height="6"/>
+  </g>
+  <text x="417" y="228" text-anchor="middle" font-size="11" fill="#15803d">HTTP server :80</text>
+
+  <!-- 小车执行 -->
+  <line x1="476" y1="141" x2="512" y2="141" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <rect x="520" y="118" width="82" height="38" rx="7" fill="#fff7ed" stroke="#f97316" stroke-width="1.8"/>
+  <circle cx="540" cy="162" r="14" fill="#374151"/><circle cx="540" cy="162" r="5" fill="#facc15"/>
+  <circle cx="582" cy="162" r="14" fill="#374151"/><circle cx="582" cy="162" r="5" fill="#facc15"/>
+  <text x="561" y="142" text-anchor="middle" font-size="10" fill="#c2410c">car moves</text>
+
+  <!-- 底部说明 -->
+  <rect x="40" y="266" width="560" height="50" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="320" y="288" text-anchor="middle" font-size="11" fill="#7e22ce">Each button press sends one request; loop() keeps applying the current carMode between requests</text>
+  <text x="320" y="306" text-anchor="middle" font-size="10" fill="#7e22ce">manual · line · avoid · follow</text>
+</svg>

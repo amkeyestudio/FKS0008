@@ -8,7 +8,15 @@ Turn your phone into a remote control and drive the car from a web browser — n
 
 A second, shorter part at the end covers the WiFi basics behind the scenes (how the board joins your network and prints its IP). It is reference material — you do not need it to drive the car, so come back whenever you want to understand `wlan.connect()`.
 
-#### **9.2 Parts List:**
+#### **9.2 Principle:**
+
+
+![WiFi STA and HTTP request/response](./media/pr9_http.svg)
+- **WiFi STA mode**: in station mode the ESP32S3 joins an existing 2.4 GHz router as a client and receives an IP address on the same local network as your phone. ESP32 does not support 5 GHz networks, so the router must be 2.4 GHz.
+- **HTTP request/response on port 80**: the board runs an HTTP server on the default port 80. Opening its IP sends a `GET /` request, and the server replies with the control page stored in `webpage.h`. Pressing a button sends `GET /cmd?move=...`, which the server maps to a handler that drives the motors or servos and returns "OK".
+- **State between requests**: HTTP is request-driven, so the page does not continuously stream commands. `loop()` keeps applying the current `carMode` (`manual`, `line`, `avoid`, `follow`) and motor state between requests; each button press or mode switch updates that state.
+
+#### **9.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | 8×16 LED Matrix ×1 |
 | :---: | :---: | :---: |
@@ -22,9 +30,9 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 - **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
 
-#### **9.3 Experiment 1: WiFi Controlled Smart Car:**
+#### **9.4 Experiment 1: WiFi Controlled Smart Car:**
 
-##### **9.3.1 Expected Behavior:**
+##### **9.4.1 Expected Behavior:**
 
 1. Power the car — the 8×16 matrix shows a smiling face.
 2. Open Thonny's REPL: dots appear, then `WiFi Connected Successfully!` and `IP Address: 192.168.x.x`. Note the IP.
@@ -36,7 +44,7 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 ![The web control page on a phone](./media/image-20260920095951063.png)
 
-##### **9.3.2 Test Code:**
+##### **9.4.2 Test Code:**
 
 - **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 1.7.
 
@@ -342,11 +350,11 @@ while True:
         run_follow()
 ```
 
-##### **9.3.3 Flowchart:**
+##### **9.4.3 Flowchart:**
 
 ![WiFi controlled car flowchart](./media/wifi_car_flow.svg)
 
-##### **9.3.4 Code Explanation:**
+##### **9.4.4 Code Explanation:**
 
 Four points matter here:
 
@@ -357,15 +365,15 @@ Four points matter here:
 
 The Arduino version uses a 14-case `switch` with a `lastDir` memory; this MicroPython version is deliberately simpler (five state groups, fixed `left()`/`right()` calls). Both follow the same black-line logic but behave differently on a sharp corner.
 
-#### **9.4 Experiment 2: ESP32S3 WiFi Basics (reference):**
+#### **9.5 Experiment 2: ESP32S3 WiFi Basics (reference):**
 
-##### **9.4.1 Expected Behavior:**
+##### **9.5.1 Expected Behavior:**
 
 A small program connects to your router and prints `Connecting to WiFi...`, then `Connected to WiFi` and `IP Address: 192.168.x.x` in Thonny's REPL.
 
 ![Serial monitor showing successful connection and IP address](./media/image-20260915094029964.png)
 
-##### **9.4.2 Test Code:**
+##### **9.5.2 Test Code:**
 
 - **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
@@ -392,11 +400,11 @@ ip_address = wlan.ifconfig()[0]
 print("IP Address:", ip_address)
 ```
 
-##### **9.4.3 Flowchart:**
+##### **9.5.3 Flowchart:**
 
 ![WiFi basics flowchart](./media/wifi_basic_flow.svg)
 
-##### **9.4.4 Code Explanation:**
+##### **9.5.4 Code Explanation:**
 
 - `network.WLAN(network.STA_IF)` puts the board in station mode (like a phone joining a router).
 - `wlan.connect(SSID, PASSWORD)` starts the request; the `while` loop waits until `wlan.isconnected()` is true.
@@ -404,15 +412,15 @@ print("IP Address:", ip_address)
 
 ![ESP32S3 WiFi functional architecture](./media/a68.png)
 
-#### **9.5 Experiment 3: Web Page Display:**
+#### **9.6 Experiment 3: Web Page Display:**
 
-##### **9.5.1 Expected Behavior:**
+##### **9.6.1 Expected Behavior:**
 
 After running, Thonny's REPL prints dots while connecting, then `WiFi connected`, `IP Address: 192.168.x.x` and `HTTP server started`. Open that IP in a browser on the same LAN — the page shows a **Hello World** heading plus a line saying it is served by ESP32S3 Pro. Each refresh prints `Client connected from ...` in the REPL.
 
 ![Effect diagram of a mobile phone or computer browser displaying the Hello World webpage](./media/a70.png)
 
-##### **9.5.2 Test Code:**
+##### **9.6.2 Test Code:**
 
 - **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
@@ -501,18 +509,18 @@ while True:
         conn.close()
 ```
 
-##### **9.5.3 Flowchart:**
+##### **9.6.3 Flowchart:**
 
 ![Web page display flowchart](./media/l9_e3_flow.svg)
 
-##### **9.5.4 Code Explanation:**
+##### **9.6.4 Code Explanation:**
 
 - **Socket server**: `socket.socket()` creates a TCP socket, `bind(('', 80))` listens on the default HTTP port, and `listen(5)` queues incoming browsers.
 - **HTML page**: `HTML` is a triple-quoted string holding the page sent to the browser; no escaping is needed.
 - **Request loop**: `accept()` waits for a client, `recv()` reads its request, and the response is built from an HTTP 200 header plus the `HTML` body before `send()` and `close()`.
 - **Connection print**: `print("Client connected from", addr)` shows who opened the page, so you can confirm a request arrived.
 
-#### **9.6 Parameters:**
+#### **9.7 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -522,7 +530,7 @@ while True:
 | Ultrasonic thresholds | follow 10/30/50 cm, avoid 15 cm |
 | WiFi | 2.4 GHz only; set the network name and password in the code |
 
-#### **9.7 Wiring:**
+#### **9.8 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -538,9 +546,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 - GPIO8/GPIO9 are shared by the line sensor (I2C) and the optional 8×16 matrix (CLK/DIN). This program does not start the matrix, so there is no conflict; do not run the matrix example at the same time.
 
-#### **9.8 Troubleshooting:**
+#### **9.9 Troubleshooting:**
 
-##### **9.8.1 Experiment: WiFi Controlled Smart Car**
+##### **9.9.1 Experiment: WiFi Controlled Smart Car**
 
 (1) The car does not respond to the phone: check the chain — a wrong password or a 5 GHz network keeps it from connecting (endless dots in the REPL). Use **2.4 GHz**, snap the antenna on, and move closer. If an IP appears but the page will not open, enter it with `http://` on a phone on the same WiFi, turn off mobile data, and disable AP isolation.
 

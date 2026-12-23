@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" width="100%" font-family="sans-serif">
+  <rect width="640" height="350" fill="#ffffff"/>
+  <text x="320" y="28" text-anchor="middle" font-size="16" fill="#222">8×16 Matrix: One Byte per Column</text>
+
+  <!-- 16 列 x 8 行点阵，1 = 亮，0 = 灰 -->
+  <rect x="44" y="48" width="392" height="192" rx="10" fill="#1f2937"/>
+  <g id="dots">
+    <!-- row 0 -->
+    <circle cx="66" cy="68" r="7" fill="#374151"/><circle cx="90" cy="68" r="7" fill="#374151"/><circle cx="114" cy="68" r="7" fill="#fbbf24"/><circle cx="138" cy="68" r="7" fill="#fbbf24"/><circle cx="162" cy="68" r="7" fill="#374151"/><circle cx="186" cy="68" r="7" fill="#374151"/><circle cx="210" cy="68" r="7" fill="#374151"/><circle cx="234" cy="68" r="7" fill="#374151"/><circle cx="258" cy="68" r="7" fill="#374151"/><circle cx="282" cy="68" r="7" fill="#374151"/><circle cx="306" cy="68" r="7" fill="#fbbf24"/><circle cx="330" cy="68" r="7" fill="#fbbf24"/><circle cx="354" cy="68" r="7" fill="#374151"/><circle cx="378" cy="68" r="7" fill="#374151"/><circle cx="402" cy="68" r="7" fill="#374151"/><circle cx="426" cy="68" r="7" fill="#374151"/>
+    <!-- row 1 -->
+    <circle cx="66" cy="92" r="7" fill="#374151"/><circle cx="90" cy="92" r="7" fill="#fbbf24"/><circle cx="114" cy="92" r="7" fill="#374151"/><circle cx="138" cy="92" r="7" fill="#374151"/><circle cx="162" cy="92" r="7" fill="#fbbf24"/><circle cx="186" cy="92" r="7" fill="#374151"/><circle cx="210" cy="92" r="7" fill="#374151"/><circle cx="234" cy="92" r="7" fill="#374151"/><circle cx="258" cy="92" r="7" fill="#374151"/><circle cx="282" cy="92" r="7" fill="#374151"/><circle cx="306" cy="92" r="7" fill="#374151"/><circle cx="330" cy="92" r="7" fill="#fbbf24"/><circle cx="354" cy="92" r="7" fill="#374151"/><circle cx="378" cy="92" r="7" fill="#fbbf24"/><circle cx="402" cy="92" r="7" fill="#374151"/><circle cx="426" cy="92" r="7" fill="#374151"/>
+    <!-- row 2 -->
+    <circle cx="66" cy="116" r="7" fill="#374151"/><circle cx="90" cy="116" r="7" fill="#fbbf24"/><circle cx="114" cy="116" r="7" fill="#374151"/><circle cx="138" cy="116" r="7" fill="#374151"/><circle cx="162" cy="116" r="7" fill="#fbbf24"/><circle cx="186" cy="116" r="7" fill="#374151"/><circle cx="210" cy="116" r="7" fill="#374151"/><circle cx="234" cy="116" r="7" fill="#374151"/><circle cx="258" cy="116" r="7" fill="#374151"/><circle cx="282" cy="116" r="7" fill="#374151"/><circle cx="306" cy="116" r="7" fill="#374151"/><circle cx="330" cy="116" r="7" fill="#fbbf24"/><circle cx="354" cy="116" r="7" fill="#374151"/><circle cx="378" cy="116" r="7" fill="#fbbf24"/><circle cx="402" cy="116" r="7" fill="#374151"/><circle cx="426" cy="116" r="7" fill="#374151"/>
+    <!-- row 3 -->
+    <circle cx="66" cy="140" r="7" fill="#374151"/><circle cx="90" cy="140" r="7" fill="#fbbf24"/><circle cx="114" cy="140" r="7" fill="#374151"/><circle cx="138" cy="140" r="7" fill="#374151"/><circle cx="162" cy="140" r="7" fill="#fbbf24"/><circle cx="186" cy="140" r="7" fill="#374151"/><circle cx="210" cy="140" r="7" fill="#374151"/><circle cx="234" cy="140" r="7" fill="#374151"/><circle cx="258" cy="140" r="7" fill="#374151"/><circle cx="282" cy="140" r="7" fill="#374151"/><circle cx="306" cy="140" r="7" fill="#374151"/><circle cx="330" cy="140" r="7" fill="#fbbf24"/><circle cx="354" cy="140" r="7" fill="#374151"/><circle cx="378" cy="140" r="7" fill="#fbbf24"/><circle cx="402" cy="140" r="7" fill="#374151"/><circle cx="426" cy="140" r="7" fill="#374151"/>
+    <!-- row 4 -->
+    <circle cx="66" cy="164" r="7" fill="#374151"/><circle cx="90" cy="164" r="7" fill="#374151"/><circle cx="114" cy="164" r="7" fill="#fbbf24"/><circle cx="138" cy="164" r="7" fill="#374151"/><circle cx="162" cy="164" r="7" fill="#374151"/><circle cx="186" cy="164" r="7" fill="#fbbf24"/><circle cx="210" cy="164" r="7" fill="#374151"/><circle cx="234" cy="164" r="7" fill="#374151"/><circle cx="258" cy="164" r="7" fill="#374151"/><circle cx="282" cy="164" r="7" fill="#374151"/><circle cx="306" cy="164" r="7" fill="#fbbf24"/><circle cx="330" cy="164" r="7" fill="#374151"/><circle cx="354" cy="164" r="7" fill="#fbbf24"/><circle cx="378" cy="164" r="7" fill="#374151"/><circle cx="402" cy="164" r="7" fill="#374151"/><circle cx="426" cy="164" r="7" fill="#374151"/>
+    <!-- row 5 -->
+    <circle cx="66" cy="188" r="7" fill="#374151"/><circle cx="90" cy="188" r="7" fill="#374151"/><circle cx="114" cy="188" r="7" fill="#374151"/><circle cx="138" cy="188" r="7" fill="#fbbf24"/><circle cx="162" cy="188" r="7" fill="#374151"/><circle cx="186" cy="188" r="7" fill="#374151"/><circle cx="210" cy="188" r="7" fill="#374151"/><circle cx="234" cy="188" r="7" fill="#374151"/><circle cx="258" cy="188" r="7" fill="#fbbf24"/><circle cx="282" cy="188" r="7" fill="#fbbf24"/><circle cx="306" cy="188" r="7" fill="#374151"/><circle cx="330" cy="188" r="7" fill="#374151"/><circle cx="354" cy="188" r="7" fill="#374151"/><circle cx="378" cy="188" r="7" fill="#fbbf24"/><circle cx="402" cy="188" r="7" fill="#374151"/><circle cx="426" cy="188" r="7" fill="#374151"/>
+    <!-- row 6 -->
+    <circle cx="66" cy="212" r="7" fill="#374151"/><circle cx="90" cy="212" r="7" fill="#374151"/><circle cx="114" cy="212" r="7" fill="#374151"/><circle cx="138" cy="212" r="7" fill="#374151"/><circle cx="162" cy="212" r="7" fill="#fbbf24"/><circle cx="186" cy="212" r="7" fill="#fbbf24"/><circle cx="210" cy="212" r="7" fill="#fbbf24"/><circle cx="234" cy="212" r="7" fill="#fbbf24"/><circle cx="258" cy="212" r="7" fill="#374151"/><circle cx="282" cy="212" r="7" fill="#374151"/><circle cx="306" cy="212" r="7" fill="#374151"/><circle cx="330" cy="212" r="7" fill="#374151"/><circle cx="354" cy="212" r="7" fill="#fbbf24"/><circle cx="378" cy="212" r="7" fill="#fbbf24"/><circle cx="402" cy="212" r="7" fill="#374151"/><circle cx="426" cy="212" r="7" fill="#374151"/>
+  </g>
+  <g font-size="9" fill="#9ca3af" text-anchor="middle">
+    <text x="66" y="252">0</text><text x="90" y="252">1</text><text x="114" y="252">2</text><text x="138" y="252">3</text>
+    <text x="162" y="252">4</text><text x="186" y="252">5</text><text x="210" y="252">6</text><text x="234" y="252">7</text>
+    <text x="258" y="252">8</text><text x="282" y="252">9</text><text x="306" y="252">10</text><text x="330" y="252">11</text>
+    <text x="354" y="252">12</text><text x="378" y="252">13</text><text x="402" y="252">14</text><text x="426" y="252">15</text>
+  </g>
+  <text x="240" y="268" text-anchor="middle" font-size="11" fill="#6b7280">16 columns × 8 rows — one byte per column</text>
+
+  <!-- 右侧：放大第 4 列 = 1 字节 -->
+  <rect x="470" y="48" width="130" height="192" rx="10" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="535" y="72" text-anchor="middle" font-size="12" fill="#1d4ed8">column 2</text>
+  <g>
+    <rect x="512" y="84" width="46" height="14" rx="3" fill="#fbbf24" stroke="#d97706"/>
+    <rect x="512" y="102" width="46" height="14" rx="3" fill="#e5e7eb" stroke="#9ca3af"/>
+    <rect x="512" y="120" width="46" height="14" rx="3" fill="#e5e7eb" stroke="#9ca3af"/>
+    <rect x="512" y="138" width="46" height="14" rx="3" fill="#e5e7eb" stroke="#9ca3af"/>
+    <rect x="512" y="156" width="46" height="14" rx="3" fill="#fbbf24" stroke="#d97706"/>
+    <rect x="512" y="174" width="46" height="14" rx="3" fill="#e5e7eb" stroke="#9ca3af"/>
+    <rect x="512" y="192" width="46" height="14" rx="3" fill="#e5e7eb" stroke="#9ca3af"/>
+    <rect x="512" y="210" width="46" height="14" rx="3" fill="#e5e7eb" stroke="#9ca3af"/>
+  </g>
+  <text x="535" y="234" text-anchor="middle" font-size="10" fill="#1d4ed8">1 byte = 8 bits</text>
+
+  <!-- 下方时序 -->
+  <text x="44" y="296" font-size="11" fill="#1d4ed8">CLK</text>
+  <path d="M100 296 L130 296 L130 280 L160 280 L160 296 L190 296 L190 280 L220 280 L220 296 L250 296 L250 280 L280 280 L280 296 L310 296 L310 280 L340 280 L340 296 L370 296 L370 280 L400 280 L400 296" fill="none" stroke="#3b82f6" stroke-width="1.6"/>
+  <text x="44" y="328" font-size="11" fill="#c2410c">DIN</text>
+  <path d="M100 328 L100 312 L160 312 L160 328 L220 328 L220 312 L280 312 L280 328 L340 328 L340 312 L400 312" fill="none" stroke="#f97316" stroke-width="1.6"/>
+  <text x="450" y="306" font-size="10" fill="#6b7280">CLK ↑ latches bit</text>
+  <text x="450" y="324" font-size="10" fill="#6b7280">GPIO 9 / 8</text>
+</svg>

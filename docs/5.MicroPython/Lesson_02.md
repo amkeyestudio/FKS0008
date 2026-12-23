@@ -4,9 +4,17 @@
 
 ![Buzzer and music car](./media/lesson_02.jpg)
 
-The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expressions on the 8×16 dot matrix. These are the smallest building blocks behind every project in this book.
+Sound is the second output channel. A passive buzzer turns an electrical frequency into a pitch, so the same board that blinked an LED can now play notes and a short melody.
 
-#### **2.2 Parts List:**
+#### **2.2 Principle:**
+
+
+![Buzzer square-wave frequency and pitch](./media/pr2_buzzer.svg)
+- **Sound from a square wave**: a passive buzzer has a diaphragm driven by an electrical oscillation. The **frequency** (Hz) determines the pitch — higher frequency means a higher note — and the time the signal stays on determines the note's duration. `tone()` produces this square wave; `noTone()` stops it.
+- **Encoding a melody**: a tune is a sequence of (frequency, duration) pairs. `doremi[]` maps numbered musical notation (Do–Si in three octaves) to frequencies, `happybirthday[]` stores the note indices, and `meter[]` × 200 ms sets each beat length.
+- **Active vs passive buzzers**: a passive buzzer needs an external oscillating signal such as `tone()`, so it can play different notes. An active buzzer contains its own oscillator and only sounds at one fixed pitch — if you hear a steady buzz instead of a melody, the buzzer is an active type.
+
+#### **2.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
@@ -14,13 +22,13 @@ The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expres
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **2.3 Experiment 1: Buzzer**
+#### **2.4 Experiment 1: Buzzer**
 
-##### **2.3.1 Expected Behavior:**
+##### **2.4.1 Expected Behavior:**
 
 After running, listen to the buzzer: three short beeps, about one second of silence, then seven tones in ascending order (Do–Si), half a second each. After two seconds of silence the pattern repeats. A continuous buzz means the buzzer is an active type that cannot change pitch via PWM.
 
-##### **2.3.2 Test Code:**
+##### **2.4.2 Test Code:**
 
 ```python
 # Import the "control toolbox" written specifically for this car development board, which encapsulates ready-made commands for controlling hardware such as the buzzer
@@ -79,24 +87,24 @@ while True:
     time.sleep_ms(2000)
 ```
 
-##### **2.3.3 Flowchart:**
+##### **2.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l2_e1_flow.svg)
 
-##### **2.3.4 Code Explanation:**
+##### **2.4.4 Code Explanation:**
 
 - **Setup**: `BUZZER_PIN` names the GPIO; `car.Buzzer_init(BUZZER_PIN)` prepares it for output.
 - **Tone**: the PWM frequency sets the pitch (Hz); changing `freq` plays different notes. Setting duty to 0 stops the sound. Alternating frequencies with a delay produces a melody.
 
-#### **2.4 Experiment 2: Birthday Song:**
+#### **2.5 Experiment 2: Birthday Song:**
 
-##### **2.4.1 Expected Behavior:**
+##### **2.5.1 Expected Behavior:**
 
 After running, the buzzer plays the full "Happy Birthday" tune, then pauses about 2 seconds and repeats. If you hear only a continuous tone, the buzzer is an active type that cannot change pitch via PWM.
 
 ![Experiment 2 demo](./media/2-2.gif)
 
-##### **2.4.2 Test Code:**
+##### **2.5.2 Test Code:**
 
 - **Wiring check first**: the buzzer is soldered to the board — no extra wiring. Make sure the power switch is on before testing.
 
@@ -142,11 +150,11 @@ while True:
         
 ```
 
-##### **2.4.3 Flowchart:**
+##### **2.5.3 Flowchart:**
 
 ![Birthday song flowchart](./media/l2_e2_flow.svg)
 
-##### **2.4.4 Code Explanation:**
+##### **2.5.4 Code Explanation:**
 
 - **Score arrays**: `HAPPY_BIRTHDAY` stores note indices (Do = 1) and `METER` stores relative beat lengths; together they encode the melody.
 - **Playback**: `car.Buzzer_init(10)` prepares the on-board buzzer; `car.Buzzer_play_Music(HAPPY_BIRTHDAY, METER)` plays the whole score through the library.
@@ -172,34 +180,28 @@ Use the chart above to identify the pitch, then find the corresponding frequency
 | Low 6 La | 440 | Mid 6 La | 880 | High 6 La | 1760 |
 | Low 7 Si | 494 | Mid 7 Si | 988 | High 7 Si | 1967 |
 
-#### **2.5 Parameters:**
+#### **2.6 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
-| LED pin | set in code; HIGH lights the LED |
-| PWM | 0–255 duty cycle; larger is brighter |
-| Buzzer | IO10; tone frequency in Hz |
-| Dot matrix | CLK IO9, DIN IO8; 16 bytes, one per column |
+| Buzzer pin | GPIO 10 (onboard buzzer) |
+| Note frequency | `doremi[]`: 262–494 Hz (low), 523–988 Hz (medium), 1047–1967 Hz (high) |
+| Tone control | Arduino `tone(pin, frequency)` / `noTone(pin)`; MicroPython `car.Buzzer_init(10)` + `car.Buzzer_play(...)` |
+| Beat / pause | Base beat 200 ms (`meter[i] * 200`), 20 ms gap between notes, 2000 ms pause before looping |
 
-#### **2.6 Wiring:**
+#### **2.7 Wiring:**
 
-All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
+The buzzer is soldered on the development board — no external wiring is needed. **Power off before touching any wire.**
 
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
-| 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Shares pins with I2C |
-| Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
-| Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
-| Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
+| Onboard buzzer | Signal | GPIO 10 | Soldered on the board; controlled by tone / PWM |
 
-#### **2.7 Troubleshooting:**
-
+#### **2.8 Troubleshooting:**
 
 (1) No sound: the buzzer is an active type driven wrong, or the PWM pin is wrong. Check `BUZZER_PIN` and the buzzer type.
 
 (2) The pitch is wrong: the PWM frequency sets the pitch; adjust it.
-
-
 
 (1) The tune plays as one continuous beep: a passive buzzer needs PWM to change pitch — if yours is an active buzzer it cannot play notes. Check `BUZZER_PIN` is GPIO10.
 

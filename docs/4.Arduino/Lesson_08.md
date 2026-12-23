@@ -293,7 +293,6 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
 | Gripper servo | Signal | GPIO 11 | 5 V supply, common ground |
-| Pan servo | Signal | GPIO 42 | Carries the ultrasonic |
 | Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |

@@ -8,7 +8,15 @@ Turn your phone into a remote control and drive the car from a web browser — n
 
 A second, shorter part at the end covers the WiFi basics behind the scenes (how the board joins your network and prints its IP). It is reference material — you do not need to read it to drive the car, so come back to it whenever you want to understand what `WiFi.begin()` is doing.
 
-#### **9.2 Parts List:**
+#### **9.2 Principle:**
+
+
+![WiFi STA and HTTP request/response](./media/pr9_http.svg)
+- **WiFi STA mode**: in station mode the ESP32S3 joins an existing 2.4 GHz router as a client and receives an IP address on the same local network as your phone. ESP32 does not support 5 GHz networks, so the router must be 2.4 GHz.
+- **HTTP request/response on port 80**: the board runs an HTTP server on the default port 80. Opening its IP sends a `GET /` request, and the server replies with the control page stored in `webpage.h`. Pressing a button sends `GET /cmd?move=...`, which the server maps to a handler that drives the motors or servos and returns "OK".
+- **State between requests**: HTTP is request-driven, so the page does not continuously stream commands. `loop()` keeps applying the current `carMode` (`manual`, `line`, `avoid`, `follow`) and motor state between requests; each button press or mode switch updates that state.
+
+#### **9.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | 8×16 LED Matrix ×1 |
 | :---: | :---: | :---: |
@@ -22,9 +30,9 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 - **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
 
-#### **9.3 Experiment 1: WiFi Controlled Smart Car:**
+#### **9.4 Experiment 1: WiFi Controlled Smart Car:**
 
-##### **9.3.1 Expected Behavior:**
+##### **9.4.1 Expected Behavior:**
 
 1. Power the car — the 8×16 matrix shows a smiling face.
 2. Open the Serial Monitor at **115200**: dots appear, then `WiFi Connected!` and `IP Address: 192.168.x.x`. Note the IP.
@@ -36,7 +44,7 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 ![The web control page on a phone](./media/image-20260920095951063.png)
 
-##### **9.3.2 Test Code:**
+##### **9.4.2 Test Code:**
 
 - **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 1.7.
 
@@ -492,11 +500,11 @@ void matrix_display(unsigned char matrix_value[]) {
 }
 ```
 
-##### **9.3.3 Flowchart:**
+##### **9.4.3 Flowchart:**
 
 ![WiFi controlled car flowchart](./media/wifi_car_flow.svg)
 
-##### **9.3.4 Code Explanation:**
+##### **9.4.4 Code Explanation:**
 
 Four points matter here:
 
@@ -505,15 +513,15 @@ Four points matter here:
 - **Signed motor speeds**: `driveMotors(left, right)` takes −255…255; a negative value flips the direction pin and uses the absolute value as PWM duty. That single function covers forward, backward and both spins.
 - **Reusing one distance number**: `getDistance()` returns **0 for an invalid reading** (no echo, or outside 2–300 cm). `runAvoidance()` treats 0 as "clear" and drives forward — keep the car propped up while testing. `runFollow()` uses 10/30/50 cm thresholds.
 
-#### **9.4 Experiment 2: ESP32S3 WiFi Basics (reference):**
+#### **9.5 Experiment 2: ESP32S3 WiFi Basics (reference):**
 
-##### **9.4.1 Expected Behavior:**
+##### **9.5.1 Expected Behavior:**
 
 A small program connects to your router and prints `Connected to WiFi` plus the assigned IP address in the Serial Monitor at **115200**.
 
 ![Serial Monitor showing the assigned IP address](./media/a69.png)
 
-##### **9.4.2 Test Code:**
+##### **9.5.2 Test Code:**
 
 - **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
@@ -540,11 +548,11 @@ void loop() {
 }
 ```
 
-##### **9.4.3 Flowchart:**
+##### **9.5.3 Flowchart:**
 
 ![WiFi basics flowchart](./media/wifi_basic_flow.svg)
 
-##### **9.4.4 Code Explanation:**
+##### **9.5.4 Code Explanation:**
 
 - `WiFi.begin(ssid, password)` starts the connection request; the `while` loop waits until `WiFi.status() == WL_CONNECTED`.
 - `WiFi.localIP()` returns the address the router assigned — the same address you type into the phone in Experiment 1.
@@ -552,15 +560,15 @@ void loop() {
 
 ![ESP32S3 WiFi functional architecture](./media/a68.png)
 
-#### **9.5 Experiment 3: Web Page Display:**
+#### **9.6 Experiment 3: Web Page Display:**
 
-##### **9.5.1 Expected Behavior:**
+##### **9.6.1 Expected Behavior:**
 
 After uploading, the Serial Monitor at **115200** prints dots while connecting, then `WiFi connected`, `IP Address: 192.168.x.x` and `HTTP server started`. Open that IP in a browser on the same LAN — the page shows a **Hello World** heading plus a line saying it is served by ESP32S3 Pro. The page reloads on every refresh.
 
 ![Browser displaying Hello World web page](./media/a70.png)
 
-##### **9.5.2 Test Code:**
+##### **9.6.2 Test Code:**
 
 - **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
 
@@ -649,18 +657,18 @@ void loop() {
 }
 ```
 
-##### **9.5.3 Flowchart:**
+##### **9.6.3 Flowchart:**
 
 ![Web page display flowchart](./media/l9_e3_flow.svg)
 
-##### **9.5.4 Code Explanation:**
+##### **9.6.4 Code Explanation:**
 
 - **HTTP server library**: `#include <esp_http_server.h>` pulls in the lightweight HTTP server from ESP-IDF; `httpd_start()` launches it on port 80.
 - **HTML page**: `INDEX_HTML` uses a C++11 raw string (`R"rawliteral(...)rawliteral"`) so the multi-line HTML needs no quote escaping.
 - **Root handler**: `index_handler()` sets the response type to `text/html` with `httpd_resp_set_type()` and sends the page with `httpd_resp_send()`; `httpd_register_uri_handler()` binds it to `GET /`.
 - **`setup` and `loop`**: WiFi connection and server startup happen once in `setup`; `loop` stays empty because the HTTP server runs in ESP32 background tasks.
 
-#### **9.6 Parameters:**
+#### **9.7 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -670,7 +678,7 @@ void loop() {
 | Ultrasonic thresholds | follow 10/30/50 cm, avoid 15 cm |
 | WiFi | 2.4 GHz only; set the network name and password in the code |
 
-#### **9.7 Wiring:**
+#### **9.8 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -687,9 +695,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 - GPIO8/GPIO9 are shared by the line sensor (I2C) and the matrix (CLK/DIN). The program never starts the matrix, so driving does not conflict; do not run the matrix example at the same time.
 
-#### **9.8 Troubleshooting:**
+#### **9.9 Troubleshooting:**
 
-##### **9.8.1 Experiment: WiFi Controlled Smart Car**
+##### **9.9.1 Experiment: WiFi Controlled Smart Car**
 
 (1) The car does not respond to the phone: check the chain — a wrong password or a 5 GHz network keeps it from connecting (endless dots in Serial). Use **2.4 GHz**, snap the antenna on, and move closer. If an IP appears but the page will not open, enter it with `http://` on a phone on the same WiFi, turn off mobile data, and disable AP isolation.
 

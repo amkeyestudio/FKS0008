@@ -6,7 +6,15 @@
 
 A 17-key infrared remote gives the car a classic remote-control link — no app, no WiFi. First read the decoded key codes, then use them to drive the car from the handset.
 
-#### **7.2 Parts List:**
+#### **7.2 Principle:**
+
+
+![NEC infrared remote protocol frame](./media/pr7_nec.svg)
+- **Infrared carrier and NEC frames**: the remote sends infrared light modulated onto a 38 kHz carrier. The NEC protocol packs each key press into a frame with an address code, an 8-bit command code, and an inverted copy of the command for error checking.
+- **Decoded command bytes**: the receiver module demodulates the carrier and the `IRremote` library decodes the frame, so the program reads a single number (`decodedIRData.command`) rather than raw pulses — for example 70 for Up and 64 for Stop on this 17-key remote.
+- **Mapping to actions**: Experiment 1 prints the raw key codes; Experiment 2 assigns five of them (`KEY_UP`, `KEY_DOWN`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_STOP`) to motor actions. With a different remote, re-read the codes and edit only those five definitions.
+
+#### **7.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
@@ -16,15 +24,15 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **7.3 Experiment 1: Infrared Remote Control Receiving Sensor**
+#### **7.4 Experiment 1: Infrared Remote Control Receiving Sensor**
 
-##### **7.3.1 Expected Behavior:**
+##### **7.4.1 Expected Behavior:**
 
 Open the Serial Monitor at **115200** and press keys on the remote. Each press prints an 8-bit key code (e.g. `70` for Up, `64` for Stop) with a header line. Note the codes — Experiment 2 uses them to drive the car. Nothing prints until a key is pressed.
 
 ![Serial output of decoded infrared key codes](./media/P7-1.jpg)
 
-##### **7.3.2 Test Code:**
+##### **7.4.2 Test Code:**
 
 ```python
 # main.py - ESP32-S3 Infrared Reception (NEC Protocol)
@@ -67,18 +75,18 @@ while True:
     time.sleep_ms(100)
 ```
 
-##### **7.3.3 Flowchart:**
+##### **7.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l7_e1_flow.svg)
 
-##### **7.3.4 Code Explanation:**
+##### **7.4.4 Code Explanation:**
 
 - **Receiver pin**: `IR_RX_PIN` is GPIO48, set as `Pin.IN`. `NEC_8(Pin(...), ir_callback)` starts the NEC decoder and calls `ir_callback` on each received code.
 - **Callback**: `ir_callback(data, addr, ctrl)` receives the key value in `data`; the code prints and long-press state. `while True` keeps the program alive.
 
-#### **7.4 Experiment 2: Infrared Remote Control Car**
+#### **7.5 Experiment 2: Infrared Remote Control Car**
 
-##### **7.4.1 Expected Behavior:**
+##### **7.5.1 Expected Behavior:**
 
 Run the code in Thonny. It prints `Infrared reception started, please press a remote control button...`, then point the remote at the receiver on the car. Each press prints `Button value:` with the decoded key code (e.g. `70`); a held key also prints `Holding down...`:
 
@@ -92,7 +100,7 @@ If the printed values match the keys and the car makes the corresponding moves, 
 
 ![Infrared remote control car demo](./media/7-2.gif)
 
-##### **7.4.2 Test Code:**
+##### **7.5.2 Test Code:**
 
 ```python
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD  # Import the car-specific "driving manual" library so we can easily control the car
@@ -155,17 +163,17 @@ while True: # This is an "infinite loop", meaning the code below will repeat con
     time.sleep_ms(100) # Make the program rest for 100 milliseconds (0.1 seconds) per loop to prevent the brain from getting overworked, while also leaving processing time for infrared reception
 ```
 
-##### **7.4.3 Flowchart:**
+##### **7.5.3 Flowchart:**
 
 ![Experiment 2 flowchart](./media/l7_e2_flow.svg)
 
-##### **7.4.4 Code Explanation:**
+##### **7.5.4 Code Explanation:**
 
 - **Setup**: `car = Keyes_ESP32S3_4WD()` creates the control object; `Motor_init()` binds the four motor pins. `BASE_SPEED` (220) is the driving speed (255 is the limit).
 - **Callback**: `def ir_callback(...)` runs whenever a code arrives. It checks the key value (`data`) through `if/elif` and calls `car.forward()` / `back()` / `left()` / `right()` / `stop_motor()`.
 - **Receiver**: `NEC_8(Pin(48, Pin.IN), ir_callback)` opens the receiver; `while True` keeps the program running so the callback can fire.
 
-#### **7.5 Parameters:**
+#### **7.6 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -173,7 +181,7 @@ while True: # This is an "infinite loop", meaning the code below will repeat con
 | Remote range | about 5–8 m, line of sight |
 | Key codes | NEC protocol; one code per button |
 
-#### **7.6 Wiring:**
+#### **7.7 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -184,9 +192,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
-#### **7.7 Troubleshooting:**
+#### **7.8 Troubleshooting:**
 
-##### **7.7.1 Experiment: Infrared Remote Receiving Sensor**
+##### **7.8.1 Experiment: Infrared Remote Receiving Sensor**
 
 (1) No codes print when pressing keys: the receiver is not on GPIO48, or the remote has no batteries. Check the pin and the remote.
 
@@ -194,7 +202,7 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 For library problems (`ir_rx` missing), see Section 5.5.
 
-##### **7.7.2 Experiment: Infrared Remote Control Car**
+##### **7.8.2 Experiment: Infrared Remote Control Car**
 
 (1) The car does not respond to a key: the code value in `ir_callback` does not match your remote. Read the actual value with Experiment 1 and update the comparisons.
 

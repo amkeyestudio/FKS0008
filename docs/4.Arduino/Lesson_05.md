@@ -6,7 +6,15 @@
 
 The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a servo turns it into a scanning "neck". Three experiments build up: read a distance, follow a moving object, and dodge obstacles.
 
-#### **5.2 Parts List:**
+#### **5.2 Principle:**
+
+
+![HC-SR04 echo time-of-flight](./media/pr5_ultrasonic.svg)
+- **Echo time-of-flight**: pulling `Trig` HIGH for 10 µs makes the HC-SR04 emit an ultrasonic burst. The `Echo` pin then stays HIGH for the time the sound takes to travel out, reflect off an object, and return. `pulseIn()` measures that round-trip duration.
+- **Distance formula**: `distance = duration × 0.034 / 2` cm. The factor 0.034 cm/µs is the speed of sound (~340 m/s), and dividing by 2 removes the outbound-and-return round trip. Readings outside 2–300 cm are unreliable (echo too weak or timed out) and are discarded.
+- **Threshold control**: following and obstacle avoidance are simple feedback loops built on that one distance number. Following compares it against the 10 / 30 / 50 cm bands (forward / stop / reverse); avoidance watches the 15 cm danger distance and scans left and right with the pan servo before choosing a direction.
+
+#### **5.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
@@ -16,15 +24,15 @@ The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a 
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **5.3 Experiment 1: Ultrasonic Sensor**
+#### **5.4 Experiment 1: Ultrasonic Sensor**
 
-##### **5.3.1 Expected Behavior:**
+##### **5.4.1 Expected Behavior:**
 
 Open the Serial Monitor at **115200** and move your hand in front of the sensor: the printed distance changes with the hand's position, in centimetres. No object (or one beyond 3 m) reads `0 cm` or a large random number — the echo timed out. Values are only valid between 2 and 300 cm.
 
 ![Serial output of measured distance](./media/5-1.jpg)
 
-##### **5.3.2 Test Code:**
+##### **5.4.2 Test Code:**
 
 ```cpp
 // Define pins
@@ -78,19 +86,19 @@ void loop() {
 }
 ```
 
-##### **5.3.3 Flowchart:**
+##### **5.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l5_e1_flow.svg)
 
-##### **5.3.4 Code Explanation:**
+##### **5.4.4 Code Explanation:**
 
 - **Trigger pulse**: Trig is OUTPUT (send), Echo is INPUT (listen). The standard HC-SR04 sequence — pull low, hold high 10 µs, pull low — starts one measurement.
 - **Reading the echo**: `pulseIn()` times how long Echo stays high. Distance = `duration * 0.034 / 2`, where 0.034 cm/µs is the speed of sound and /2 removes the round trip.
 - **Valid range**: readings outside 2–300 cm are discarded as inaccurate. `Serial.println()` prints one value per line.
 
-#### **5.4 Experiment 2: Ultrasonic Following Car**
+#### **5.5 Experiment 2: Ultrasonic Following Car**
 
-##### **5.4.1 Expected Behavior:**
+##### **5.5.1 Expected Behavior:**
 
 Open the Serial Monitor at **115200**: scrolling numbers show the current distance, e.g. `Current distance: 45 cm`. Then test the follow behaviour:
 
@@ -102,7 +110,7 @@ If the car moves smoothly without shaking, the following car works.
 
 ![Ultrasonic following car demo](./media/5-2.gif)
 
-##### **5.4.2 Test Code:**
+##### **5.5.2 Test Code:**
 
 ```cpp
 // ================= Ultrasonic Pin Definitions =================
@@ -241,25 +249,25 @@ void stopMotor() {
 }
 ```
 
-##### **5.4.3 Flowchart:**
+##### **5.5.3 Flowchart:**
 
 ![Experiment 2 flowchart](./media/l5_e2_flow.svg)
 
-##### **5.4.4 Code Explanation:**
+##### **5.5.4 Code Explanation:**
 
 - **Thresholds**: `safeDistance` (30), `closeDistance` (10), `maxDistance` (50) set the follow bands. Change these to retune following; the ranging code from Experiment 1 is reused unchanged.
 - **Three bands**: 30–50 cm → forward; 10–30 cm (or beyond 50) → stop; under 10 cm → back. The `if/else if/else` chain covers each band exactly once.
 - **Motor output**: `forward()`/`back()` set the direction pins (AIN/BIN) and `ledcWrite()` sets PWM speed (−255…255). `delay(100)` at the loop end limits how often the car reacts.
 
-#### **5.5 Experiment 3: Ultrasonic Obstacle-Avoidance Car**
+#### **5.6 Experiment 3: Ultrasonic Obstacle-Avoidance Car**
 
-##### **5.5.1 Expected Behavior:**
+##### **5.6.1 Expected Behavior:**
 
 Place the car in an open area and power on. It drives forward until something is within about 15 cm, then stops and turns the ultrasonic "head" left and right to measure both sides. It steers toward the side with more room and resumes forward driving. Keep your hands clear while it runs — the car moves on its own.
 
 ![Ultrasonic obstacle-avoidance car demo](./media/5-3.gif)
 
-##### **5.5.2 Test Code:**
+##### **5.6.2 Test Code:**
 
 ```cpp
 #include <ESP32Servo.h>  // Include the ESP32 servo control library
@@ -448,17 +456,17 @@ void stopMotor() {
 }
 ```
 
-##### **5.5.3 Flowchart:**
+##### **5.6.3 Flowchart:**
 
 ![Experiment 3 flowchart](./media/l5_e3_flow.svg)
 
-##### **5.5.4 Code Explanation:**
+##### **5.6.4 Code Explanation:**
 
 - **Trigger**: `closeDistance` is 15 cm here — when something is within 15 cm the car brakes and scans. Unlike following, there is no upper band; beyond 15 cm it just drives forward.
 - **Scan and choose**: the servo sweeps to 180° (measure left), then 0° (measure right), then back to 90°. Each turn waits 300 ms so the servo settles before measuring. The car turns toward the side with the larger distance (more room).
 - **Safe start**: `setup()` calls `stopMotor()` and centres the servo at 90° so the car does not lurch on power-on. Ranging uses the same `getDistance()` as Experiment 1.
 
-#### **5.6 Parameters:**
+#### **5.7 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -467,7 +475,7 @@ void stopMotor() {
 | Avoid threshold | 15 cm |
 | Pan servo | IO42; scans 0°–180° |
 
-#### **5.7 Wiring:**
+#### **5.8 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -479,9 +487,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
-#### **5.8 Troubleshooting:**
+#### **5.9 Troubleshooting:**
 
-##### **5.8.1 Experiment: Ultrasonic Ranging**
+##### **5.9.1 Experiment: Ultrasonic Ranging**
 
 (1) The serial value is always 0 or a huge number: an invalid reading is filtered to 0, or the sensor is out of the 2–300 cm range. Check the wiring and point the sensor at a flat surface.
 
@@ -491,7 +499,7 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 For baud-rate or upload problems, see Section 4.5.
 
-##### **5.8.2 Experiment: Ultrasonic Following Car**
+##### **5.9.2 Experiment: Ultrasonic Following Car**
 
 (1) The car does not follow: check the three bands — 30–50 cm forward, 10–30 cm stop, under 10 cm back. The thresholds must match the ones in the code.
 
@@ -499,7 +507,7 @@ For baud-rate or upload problems, see Section 4.5.
 
 (3) The car spins or stands still: SDA/SCL are swapped or the PCF8574 address is wrong (I2C 0x20). See Section 1.6.
 
-##### **5.8.3 Experiment: Ultrasonic Avoidance Car**
+##### **5.9.3 Experiment: Ultrasonic Avoidance Car**
 
 (1) The car crashes instead of avoiding: the reading never drops below `closeDistance` (15 cm), or the servo does not sweep. Check the sensor and the servo on GPIO42.
 

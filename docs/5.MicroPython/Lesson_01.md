@@ -4,9 +4,17 @@
 
 ![LED control car](./media/lesson_01.jpg)
 
-The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expressions on the 8×16 dot matrix. These are the smallest building blocks behind every project in this book.
+Start with the smallest building blocks: light an LED and fade it smoothly with PWM. Digital output and pulse-width modulation are used again in almost every later lesson.
 
-#### **1.2 Parts List:**
+#### **1.2 Principle:**
+
+
+![PWM duty cycle and LED brightness](./media/pr1_pwm.svg)
+- **Digital output**: setting a GPIO HIGH (3.3 V) sources current through the current-limiting resistor and lights the LED; setting it LOW (0 V) turns the LED off. The resistor protects both the LED and the GPIO from excessive current.
+- **PWM (pulse-width modulation)**: instead of holding the pin steadily HIGH, the chip switches it between HIGH and LOW very quickly. The **duty cycle** is the fraction of each period spent HIGH — 0% is off, 100% is full brightness. The eye averages the rapid pulses into a perceived brightness.
+- **Bit depth and frequency**: Arduino's 8-bit `analogWrite()` gives 256 duty steps (0–255); MicroPython's `PWM(Pin(11), freq=1000)` uses `duty_u16()` from 0 to 65535 at 1000 Hz. A frequency high enough to be invisible (around 1 kHz) makes the fade look smooth instead of flickering.
+
+#### **1.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 |
 | :---: | :---: |
@@ -16,15 +24,15 @@ The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expres
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **1.3 Experiment 1: Lighting Up an LED**
+#### **1.4 Experiment 1: Lighting Up an LED**
 
-##### **1.3.1 Expected Behavior:**
+##### **1.4.1 Expected Behavior:**
 
 After running the program, the LED turns on and off repeatedly at a steady rate. Changing the sleep time changes how fast it blinks — a longer sleep gives a slower blink. If it stays off, check the LED orientation and the pin in the code.
 
 ![LED lighting demo](./media/1-1.gif)
 
-##### **1.3.2 Test Code:**
+##### **1.4.2 Test Code:**
 
 ```python
 # Import the Pin class from the machine module, used for controlling GPIO pin input and output
@@ -50,24 +58,24 @@ while True:
     time.sleep(1)
 ```
 
-##### **1.3.3 Flowchart:**
+##### **1.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l1_e1_flow.svg)
 
-##### **1.3.4 Code Explanation:**
+##### **1.4.4 Code Explanation:**
 
 - **Pin setup**: `LED_PIN` names the GPIO; `Pin(LED_PIN, Pin.OUT)` makes it an output.
 - **Blink**: `led.on()` / `led.off()` (or `value(1)` / `value(0)`) toggle the LED; `time.sleep()` holds each state. Longer sleep = slower blink.
 
-#### **1.4 Experiment 2: Breathing Light**
+#### **1.5 Experiment 2: Breathing Light**
 
-##### **1.4.1 Expected Behavior:**
+##### **1.5.1 Expected Behavior:**
 
 After running, the LED gradually brightens then fades, repeating — a breathing effect. Smaller duty steps with a short sleep make the fade smoother. If it stays fully on or off, check the PWM pin and the duty ramp.
 
 ![Breathing light demo](./media/1-2.gif)
 
-##### **1.4.2 Test Code:**
+##### **1.5.2 Test Code:**
 
 ```python
 # Import the Pin and PWM classes from the machine module; Pin is used to specify pins, and PWM is used to output adjustable-brightness pulses
@@ -107,41 +115,34 @@ while True:
     time.sleep_ms(200)
 ```
 
-##### **1.4.3 Flowchart:**
+##### **1.5.3 Flowchart:**
 
 ![Experiment 2 flowchart](./media/l1_e2_flow.svg)
 
-##### **1.4.4 Code Explanation:**
+##### **1.5.4 Code Explanation:**
 
 - **PWM**: `PWM(Pin(LED_PIN), freq=...)` sets a pulse channel on the LED pin; `duty_u16()` sets brightness (0–65535).
 - **Breathing**: a loop ramps the duty up then down with a short `time.sleep_ms()` per step. Smaller steps make the fade smoother.
 
-#### **1.5 Parameters:**
+#### **1.6 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
-| LED pin | set in code; HIGH lights the LED |
-| PWM | 0–255 duty cycle; larger is brighter |
-| Buzzer | IO10; tone frequency in Hz |
-| Dot matrix | CLK IO9, DIN IO8; 16 bytes, one per column |
+| LED pin | GPIO 11; `HIGH` lights the LED, `LOW` turns it off |
+| Blink interval | 1000 ms on / 1000 ms off |
+| PWM brightness | Arduino `analogWrite`: 0–255; MicroPython `PWM(Pin(11), freq=1000)` + `duty_u16`: 0–65535 |
 
-#### **1.6 Wiring:**
+#### **1.7 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
-| 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Shares pins with I2C |
-| Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
-| Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
-| Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
+| Red LED module | Signal | GPIO 11 | `HIGH` = on, `LOW` = off; PWM-capable |
 
-#### **1.7 Troubleshooting:**
-
+#### **1.8 Troubleshooting:**
 
 (1) The LED does not light: it is inserted backwards (long leg is +), or the pin does not match the code. Check the LED orientation and `LED_PIN`.
-
-
 
 (1) The LED stays fully on or off: the PWM pin is wrong, or the duty is not ramping. Confirm the PWM is on the LED pin and the loop changes `duty_u16()`.
 

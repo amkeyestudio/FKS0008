@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="100%" font-family="sans-serif">
+  <rect width="640" height="330" fill="#ffffff"/>
+  <text x="320" y="28" text-anchor="middle" font-size="16" fill="#222">Buzzer: Frequency Sets Pitch</text>
+
+  <!-- 低频行 -->
+  <path d="M50 92 L70 92 L70 56 L110 56 L110 92 L150 92 L150 56 L190 56 L190 92 L230 92 L230 56 L270 56 L270 92" fill="none" stroke="#3b82f6" stroke-width="2"/>
+  <line x1="286" y1="74" x2="316" y2="74" stroke="#6b7280" stroke-width="1.5"/>
+  <!-- 喇叭 -->
+  <path d="M326 66 L338 66 L352 54 L352 94 L338 82 L326 82 Z" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  <path d="M362 62 A16 16 0 0 1 362 86" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+  <path d="M370 54 A28 28 0 0 1 370 94" fill="none" stroke="#3b82f6" stroke-width="1.5"/>
+  <text x="430" y="80" font-size="26" fill="#1d4ed8">♩</text>
+  <text x="470" y="80" font-size="12" fill="#1d4ed8">low pitch (262 Hz)</text>
+
+  <!-- 高频行 -->
+  <path d="M50 168 L62 168 L62 132 L82 132 L82 168 L102 168 L102 132 L122 132 L122 168 L142 168 L142 132 L162 132 L162 168 L182 168 L182 132 L202 132 L202 168 L222 168 L222 132 L242 132 L242 168 L262 168 L262 132 L270 132 L270 168" fill="none" stroke="#f97316" stroke-width="2"/>
+  <line x1="286" y1="150" x2="316" y2="150" stroke="#6b7280" stroke-width="1.5"/>
+  <path d="M326 142 L338 142 L352 130 L352 170 L338 158 L326 158 Z" fill="#ffedd5" stroke="#f97316" stroke-width="1.5"/>
+  <path d="M362 138 A16 16 0 0 1 362 162" fill="none" stroke="#f97316" stroke-width="1.5"/>
+  <path d="M370 130 A28 28 0 0 1 370 170" fill="none" stroke="#f97316" stroke-width="1.5"/>
+  <text x="430" y="156" font-size="26" fill="#c2410c">♪</text>
+  <text x="470" y="156" font-size="12" fill="#c2410c">high pitch (988 Hz)</text>
+
+  <!-- 有源/无源对比 -->
+  <rect x="40" y="204" width="265" height="88" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <circle cx="88" cy="248" r="24" fill="#ffffff" stroke="#22c55e" stroke-width="1.5"/>
+  <circle cx="88" cy="248" r="10" fill="#dcfce7" stroke="#22c55e"/>
+  <path d="M124 248 L150 248" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="166" y="236" font-size="12" fill="#15803d">Passive</text>
+  <text x="166" y="256" font-size="11" fill="#15803d">tone() drives the coil</text>
+  <text x="166" y="274" font-size="11" fill="#15803d">♪ ♫ ♩  many notes</text>
+
+  <rect x="335" y="204" width="265" height="88" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+  <circle cx="383" cy="248" r="24" fill="#ffffff" stroke="#a855f7" stroke-width="1.5"/>
+  <circle cx="383" cy="248" r="10" fill="#f3e8ff" stroke="#a855f7"/>
+  <path d="M419 248 L445 248" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="461" y="236" font-size="12" fill="#7e22ce">Active</text>
+  <text x="461" y="256" font-size="11" fill="#7e22ce">built-in oscillator</text>
+  <text x="461" y="274" font-size="11" fill="#7e22ce">♩  one pitch only</text>
+
+  <text x="320" y="315" text-anchor="middle" font-size="11" fill="#6b7280">closer waves = higher frequency = higher pitch</text>
+</svg>

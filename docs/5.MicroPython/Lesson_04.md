@@ -6,7 +6,17 @@
 
 This is where the car learns to move. A servo holds an exact angle; two DC motors drive the wheels through an H-bridge. Master both and every later project becomes a variation of these two skills.
 
-#### **4.2 Parts List:**
+#### **4.2 Principle:**
+
+![Servo angle vs. pulse width](./media/pr4_servo.svg)
+
+A servo is a closed-loop positioning device rather than a plain motor: give it a pulse width and it turns to the matching angle and stays there. Closed loop means it senses and holds its own position — the controller never has to read the angle back.
+
+##### **4.2.1 PWM input**
+
+The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets the target angle: 0.5 ms for 0°, 1.5 ms for 90°, 2.5 ms for 180°, approximately linear across the travel. Equivalently, 1 ms gives 45° and 2 ms gives 135°.
+
+#### **4.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
@@ -16,15 +26,15 @@ This is where the car learns to move. A servo holds an exact angle; two DC motor
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **4.3 Experiment 1: Servo Control**
+#### **4.4 Experiment 1: Servo Control**
 
-##### **4.3.1 Expected Behavior:**
+##### **4.4.1 Expected Behavior:**
 
 After power-on, the servo first moves to the centred 90° position, then sweeps smoothly from 0° to 180° and back, repeating continuously. The motion is step-by-step rather than a single jump; changing the per-step delay makes the sweep faster or slower. Keep the servo's travel unobstructed.
 
 ![Servo control demo](./media/4-1.gif)
 
-##### **4.3.2 Test Code:**
+##### **4.4.2 Test Code:**
 
 ```python
 # Take out a "magic box" (control module) named Keyes_ESP32S3_4WD from the "Car/Robot" toolkit provided by the manufacturer
@@ -69,19 +79,19 @@ while True:
     time.sleep(1)
 ```
 
-##### **4.3.3 Flowchart:**
+##### **4.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l4_e1_flow.svg)
 
-##### **4.3.4 Code Explanation:**
+##### **4.4.4 Code Explanation:**
 
 - **PWM setup**: `PWM(Pin(SERVO_PIN), freq=50)` gives a 20 ms frame — the timing a servo expects. `Pin` selects the GPIO, `PWM` generates the pulse.
 - **Angle mapping**: `set_angle(angle)` clamps the input to 0–180°, converts it to a 500–2500 µs pulse (`500 + angle/180*2000`), then to a 16-bit duty (`pulse_us/20000*65535`) for `duty_u16()`.
 - **Sweep**: a loop steps the angle with a small `time.sleep_ms()` per step for smooth motion.
 
-#### **4.4 Experiment 2: Motor Driving and Speed Control**
+#### **4.5 Experiment 2: Motor Driving and Speed Control**
 
-##### **4.4.1 Expected Behavior:**
+##### **4.5.1 Expected Behavior:**
 
 After power-on, watch the motors:
 
@@ -94,7 +104,7 @@ The REPL prints the current step (e.g. "Forward", "Turn Left").
 
 ![Motor driving demo](./media/4-2.gif)
 
-##### **4.4.2 Test Code:**
+##### **4.5.2 Test Code:**
 
 ```python
 # From the file (library) named ESP32S3_4WD_Car, import the Keyes_ESP32S3_4WD toolkit, which encapsulates the complex code for controlling the robot car for us
@@ -186,16 +196,16 @@ while True:
     time.sleep(2)
 ```
 
-##### **4.4.3 Flowchart:**
+##### **4.5.3 Flowchart:**
 
 ![Experiment 2 flowchart](./media/l4_e2_flow.svg)
 
-##### **4.4.4 Code Explanation:**
+##### **4.5.4 Code Explanation:**
 
 - **Setup**: `car = Keyes_ESP32S3_4WD()` creates the control object; `Motor_init()` binds the four motor pins (two direction, two PWM). `car.stop_motor()` brakes on startup so the car cannot lurch.
 - **Motion**: `car.forward(...)`, `car.back(...)`, `car.left(...)`, `car.right(...)`, `car.stop_motor()` cover the five states. Speed is a 0–255 value; `left()`/`right()` differ the two wheels to pivot in place.
 
-#### **4.5 Parameters:**
+#### **4.6 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -203,7 +213,7 @@ while True:
 | Motor channels | A (left) IO40 / IO41, B (right) IO38 / IO21 |
 | Speed range | −255 to +255 (negative reverses, 0 stops) |
 
-#### **4.6 Wiring:**
+#### **4.7 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -214,9 +224,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
-#### **4.7 Troubleshooting:**
+#### **4.8 Troubleshooting:**
 
-##### **4.7.1 Experiment: Servo Control**
+##### **4.8.1 Experiment: Servo Control**
 
 (1) The servo jitters or does not move: it is stalled at a limit, or the pin is not a PWM-capable output. Keep the angle within 0–180°.
 
@@ -224,7 +234,7 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 For library problems (`machine.PWM` missing), see Section 5.5.
 
-##### **4.7.2 Experiment: Motor Driving and Speed Control**
+##### **4.8.2 Experiment: Motor Driving and Speed Control**
 
 (1) A wheel spins backwards: the motor direction pins are swapped. Check the wiring in Section 1.6.
 

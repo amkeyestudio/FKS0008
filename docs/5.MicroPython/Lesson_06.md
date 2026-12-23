@@ -6,7 +6,15 @@
 
 A black line on a white floor becomes a road the car can follow on its own. The 5-channel sensor reads the line through an I2C expander; the first experiment reads the probes, the second drives the car along the track.
 
-#### **6.2 Parts List:**
+#### **6.2 Principle:**
+
+
+![Infrared reflection and line tracking](./media/pr6_line_tracking.svg)
+- **Infrared reflectivity**: each probe pairs an IR emitter with a receiver. A white surface reflects the infrared light back (logic HIGH); a black line absorbs it (logic LOW). Five probes therefore report a 5-bit pattern describing where the line sits under the sensor.
+- **I2C I/O expansion**: the PCF8574 is an 8-bit I/O expander at I2C address `0x20`. It turns two wires (`SDA`/`SCL`) into eight digital inputs, so all five probe states can be read in one I2C transaction (`Wire.setClock(400000)` selects fast mode).
+- **Pattern-to-action mapping**: the code packs the five inverted probe readings into a 5-bit `state` and switches on it — centre probe on the line means straight, an off-centre pattern slows or reverses the inner wheel to steer, and `00000` (line lost) keeps turning toward the side where the line was last seen.
+
+#### **6.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
@@ -16,15 +24,15 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **6.3 Experiment 1: 5-Channel Line Tracking Sensor**
+#### **6.4 Experiment 1: 5-Channel Line Tracking Sensor**
 
-##### **6.3.1 Expected Behavior:**
+##### **6.4.1 Expected Behavior:**
 
 Open the Serial Monitor at **115200** and hold the sensor over a black line: the corresponding probe reads as detected (LOW on black, inverted to 1 in the code), while probes over white read the opposite. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20.
 
 ![Serial output of the five line-tracking probes](./media/P6-1.jpg)
 
-##### **6.3.2 Test Code:**
+##### **6.4.2 Test Code:**
 
 ```python
 # From the car toolkit prepared in advance (ESP32S3_4WD_Car), fetch the "magic book" specifically used to control this car (module Keyes_ESP32S3_4WD)
@@ -58,24 +66,24 @@ while True:
     time.sleep_ms(500)
 ```
 
-##### **6.3.3 Flowchart:**
+##### **6.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l6_e1_flow.svg)
 
-##### **6.3.4 Code Explanation:**
+##### **6.4.4 Code Explanation:**
 
 - **Library and pins**: `Keyes_ESP32S3_4WD` provides `Line_init()` and `Line_get_data()`. SDA = GPIO8, SCL = GPIO9; `time` supplies delays.
 - **Reading**: `Line_get_data()` returns the five probe values in one call over I2C. The sensor reads LOW on black, so the code inverts them before use.
 
-#### **6.4 Experiment 2: Line-Tracking Car**
+#### **6.5 Experiment 2: Line-Tracking Car**
 
-##### **6.4.1 Expected Behavior:**
+##### **6.5.1 Expected Behavior:**
 
 Place the car on a black line on white paper. It drives forward along the line; if the line curves under the left probes the car steers left, and under the right probes it steers right. With no line detected it stops. The car should follow a gentle curve without leaving the track.
 
 ![Line-tracking car demo](./media/6-2.gif)
 
-##### **6.4.2 Test Code:**
+##### **6.5.2 Test Code:**
 
 ```python
 # ==================== Import Modules ====================
@@ -172,16 +180,16 @@ while True:
     time.sleep_ms(2)
 ```
 
-##### **6.4.3 Flowchart:**
+##### **6.5.3 Flowchart:**
 
 ![Experiment 2 flowchart](./media/l6_e2_flow.svg)
 
-##### **6.4.4 Code Explanation:**
+##### **6.5.4 Code Explanation:**
 
 - **State code**: the five probe values combine into a 5-bit number with `<<` (left shift) and `|` (bitwise OR), e.g. `01110` means the three centre probes see black.
 - **Actions**: `if/elif` matches the pattern to `car.forward`, `car.left`, `car.right` or `car.stop_motor`. `BASE_SPEED` (220) sets the straight speed; `time.sleep_ms(20)` paces the loop.
 
-#### **6.5 Parameters:**
+#### **6.6 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -189,7 +197,7 @@ while True:
 | Base speed | set in code; lower it if the car overshoots curves |
 | Probes | 5 channels; center probe = straight ahead |
 
-#### **6.6 Wiring:**
+#### **6.7 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -200,9 +208,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
-#### **6.7 Troubleshooting:**
+#### **6.8 Troubleshooting:**
 
-##### **6.7.1 Experiment: 5-Channel Line Tracking Sensor**
+##### **6.8.1 Experiment: 5-Channel Line Tracking Sensor**
 
 (1) All probes read the same value, or nothing changes: SDA/SCL are swapped or the I2C address is wrong. SDA = GPIO8, SCL = GPIO9, address 0x20.
 
@@ -210,7 +218,7 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 For library problems (`ImportError`), see Section 5.5.
 
-##### **6.7.2 Experiment: Line-Tracking Car**
+##### **6.8.2 Experiment: Line-Tracking Car**
 
 (1) The car does not follow the line: place the probes over the black line at power-on and check the sensor readings from Experiment 1.
 

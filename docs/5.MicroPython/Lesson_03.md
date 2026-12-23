@@ -4,9 +4,17 @@
 
 ![8×16 LED matrix car](./media/lesson_03.jpg)
 
-The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expressions on the 8×16 dot matrix. These are the smallest building blocks behind every project in this book.
+Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time over a two-wire clock/data link, turning 16 bytes into a smile, a heart, or a scrolling message.
 
-#### **3.2 Parts List:**
+#### **3.2 Principle:**
+
+
+![8×16 matrix column bitmaps and two-wire link](./media/pr3_matrix.svg)
+- **Column bitmaps**: the 8×16 matrix has 8 rows and 16 columns of LEDs. Each column is encoded by one byte (8 bits, one bit per row), so a complete picture is a 16-byte array. Changing the bytes changes the displayed shape.
+- **Two-wire clock/data transfer**: `CLK` and `DIN` form a simple synchronous serial link. The sender changes the data bit while `CLK` is LOW, then pulses `CLK` HIGH to latch that bit. Sending all 16 bytes refreshes one full frame; a short `delayMicroseconds()` between transitions sets the transfer speed.
+- **Shared pins**: `CLK`/`DIN` use GPIO 9/8 — the same pins as the line-tracking sensor's I2C bus. Only one peripheral can be driven at a time, so do not run the matrix and line-sensor examples simultaneously.
+
+#### **3.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 |
 | :---: | :---: |
@@ -16,15 +24,15 @@ The foundations: light an LED, fade it with PWM, sound a buzzer, and draw expres
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **3.3 Experiment 1: 8×16 LED Matrix**
+#### **3.4 Experiment 1: 8×16 LED Matrix**
 
-##### **3.3.1 Expected Behavior:**
+##### **3.4.1 Expected Behavior:**
 
 After power-on, the 8×16 matrix displays a steady smiling face. The pattern is held by repeatedly sending the same 16-byte bitmap over the clock/data pins. If the display is blank or garbled, check CLK (GPIO9) and DIN (GPIO8).
 
 ![8x16 LED matrix demo](./media/3-1.gif)
 
-##### **3.3.2 Test Code:**
+##### **3.4.2 Test Code:**
 
 ```python
 # From the pre-prepared "toolbox" (ESP32S3_4WD_Car library), grab the "magic book" specifically designed to control this development board (Keyes_ESP32S3_4WD class)
@@ -73,39 +81,35 @@ while True:
     matrix.Matrix_Scroll_display(smile)
 ```
 
-##### **3.3.3 Flowchart:**
+##### **3.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l3_e1_flow.svg)
 
-##### **3.3.4 Code Explanation:**
+##### **3.4.4 Code Explanation:**
 
 - **Interface**: the dot matrix uses a clock/data interface; `CLK` (GPIO9) and `DIN` (GPIO8) are toggled to shift bytes in.
 - **Bitmap**: the smile is 16 bytes, one per column; a helper sends each byte. Change the bytes to change the picture.
 - **Timing**: a short delay between clock transitions sets the shift speed.
 - **Shared pins**: GPIO8/9 are also the line sensor's I2C. Only one is active at a time — do not run both examples together.
 
-#### **3.4 Parameters:**
+#### **3.5 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
-| LED pin | set in code; HIGH lights the LED |
-| PWM | 0–255 duty cycle; larger is brighter |
-| Buzzer | IO10; tone frequency in Hz |
-| Dot matrix | CLK IO9, DIN IO8; 16 bytes, one per column |
+| Clock pin | GPIO 9 (`CLK_Pin` / `CLK_PIN`) |
+| Data pin | GPIO 8 (`DIN_Pin` / `DIN_PIN`) |
+| Display data | 16 bytes, one byte per column (8 bits = 8 rows) |
+| Protocol | Two-wire simulated I2C-like serial transfer (CLK high latches data) |
 
-#### **3.5 Wiring:**
+#### **3.6 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
-| 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Shares pins with I2C |
-| Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
-| Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
-| Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
+| 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Two-wire simulated I2C-like interface |
 
-#### **3.6 Troubleshooting:**
-
+#### **3.7 Troubleshooting:**
 
 (1) The display is blank or garbled: CLK/DIN are swapped or the matrix is not powered. CLK = GPIO9, DIN = GPIO8.
 

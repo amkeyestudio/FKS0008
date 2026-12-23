@@ -6,7 +6,15 @@
 
 A 17-key infrared remote gives the car a classic remote-control link — no app, no WiFi. First read the decoded key codes, then use them to drive the car from the handset.
 
-#### **7.2 Parts List:**
+#### **7.2 Principle:**
+
+
+![NEC infrared remote protocol frame](./media/pr7_nec.svg)
+- **Infrared carrier and NEC frames**: the remote sends infrared light modulated onto a 38 kHz carrier. The NEC protocol packs each key press into a frame with an address code, an 8-bit command code, and an inverted copy of the command for error checking.
+- **Decoded command bytes**: the receiver module demodulates the carrier and the `IRremote` library decodes the frame, so the program reads a single number (`decodedIRData.command`) rather than raw pulses — for example 70 for Up and 64 for Stop on this 17-key remote.
+- **Mapping to actions**: Experiment 1 prints the raw key codes; Experiment 2 assigns five of them (`KEY_UP`, `KEY_DOWN`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_STOP`) to motor actions. With a different remote, re-read the codes and edit only those five definitions.
+
+#### **7.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
@@ -16,15 +24,15 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **7.3 Experiment 1: Infrared Remote Control Receiving Sensor**
+#### **7.4 Experiment 1: Infrared Remote Control Receiving Sensor**
 
-##### **7.3.1 Expected Behavior:**
+##### **7.4.1 Expected Behavior:**
 
 Open the Serial Monitor at **115200** and press keys on the remote. Each press prints an 8-bit key code (e.g. `70` for Up, `64` for Stop) with a header line. Note the codes — Experiment 2 uses them to drive the car. Nothing prints until a key is pressed.
 
 ![Serial output of decoded infrared key codes](./media/7-1.jpg)
 
-##### **7.3.2 Test Code:**
+##### **7.4.2 Test Code:**
 
 ```cpp
 #include <IRremote.hpp> // Include the IRremote infrared remote control library
@@ -61,19 +69,19 @@ void loop()
 }
 ```
 
-##### **7.3.3 Flowchart:**
+##### **7.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l7_e1_flow.svg)
 
-##### **7.3.4 Code Explanation:**
+##### **7.4.4 Code Explanation:**
 
 - **Receiver pin**: `IR_RECEIVE_PIN` is GPIO48 — the receiver module's output pin. `IrReceiver.begin()` starts decoding the NEC protocol.
 - **Reading a key**: `IrReceiver.decode()` returns true when a complete code arrives; `decodedIRData.command` is the 8-bit key value. The loop prints it so you can map each button on the 17-key remote.
 - **Use**: press keys and note the printed values. Experiment 2 uses these values to drive the car.
 
-#### **7.4 Experiment 2: Infrared Remote Control Car**
+#### **7.5 Experiment 2: Infrared Remote Control Car**
 
-##### **7.4.1 Expected Behavior:**
+##### **7.5.1 Expected Behavior:**
 
 Upload the code, open the Serial Monitor at **115200**, and point the remote at the receiver on the car. Each press prints an `------ Infrared Data ------` block with `IR Value:` and the decoded key code (e.g. `70`), followed by a `Status:` line:
 
@@ -87,7 +95,7 @@ Hold a direction key and the car keeps moving; release it and the car stops by i
 
 ![Infrared remote control car demo](./media/7-2.gif)
 
-##### **7.4.2 Test Code:**
+##### **7.5.2 Test Code:**
 
 ```cpp
 #include <IRremote.hpp>  // Include the IRremote infrared remote control library
@@ -254,17 +262,17 @@ void stopMotor() {
 }
 ```
 
-##### **7.4.3 Flowchart:**
+##### **7.5.3 Flowchart:**
 
 ![Experiment 2 flowchart](./media/l7_e2_flow.svg)
 
-##### **7.4.4 Code Explanation:**
+##### **7.5.4 Code Explanation:**
 
 - **Libraries and pins**: `IRremote.hpp` decodes the remote; `IR_RECEIVE_PIN` is GPIO48. The four motor pins and five key codes are `#define`d at the top — the only values tied to this specific remote.
 - **Key codes**: `KEY_UP` (70), `KEY_DOWN`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_STOP` (64) are the 17-key remote's codes. `handleKey()` uses a `switch` on `decodedIRData.command` to pick the action. If you change remotes, re-read the codes with Experiment 1 and edit only these five lines.
 - **Loop**: `IrReceiver.decode()` waits for a code, then `handleKey()` drives the motors for as long as the button is interpreted; no code runs while idle.
 
-#### **7.5 Parameters:**
+#### **7.6 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -272,7 +280,7 @@ void stopMotor() {
 | Remote range | about 5–8 m, line of sight |
 | Key codes | NEC protocol; one code per button |
 
-#### **7.6 Wiring:**
+#### **7.7 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -283,9 +291,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
-#### **7.7 Troubleshooting:**
+#### **7.8 Troubleshooting:**
 
-##### **7.7.1 Experiment: Infrared Remote Receiving Sensor**
+##### **7.8.1 Experiment: Infrared Remote Receiving Sensor**
 
 (1) No codes print when pressing keys: the receiver is not on GPIO48, or the remote has no batteries. Check the pin and the remote.
 
@@ -293,7 +301,7 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 For library installation (`IRremote.hpp` missing), see Section 4.5.
 
-##### **7.7.2 Experiment: Infrared Remote Control Car**
+##### **7.8.2 Experiment: Infrared Remote Control Car**
 
 (1) The car does not respond to a key: the key code in the code does not match your remote. Read the actual value with Experiment 1 and update the five `KEY_*` defines.
 

@@ -6,7 +6,15 @@
 
 The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a servo turns it into a scanning "neck". Three experiments build up: read a distance, follow a moving object, and dodge obstacles.
 
-#### **5.2 Parts List:**
+#### **5.2 Principle:**
+
+
+![HC-SR04 echo time-of-flight](./media/pr5_ultrasonic.svg)
+- **Echo time-of-flight**: pulling `Trig` HIGH for 10 µs makes the HC-SR04 emit an ultrasonic burst. The `Echo` pin then stays HIGH for the time the sound takes to travel out, reflect off an object, and return. `pulseIn()` measures that round-trip duration.
+- **Distance formula**: `distance = duration × 0.034 / 2` cm. The factor 0.034 cm/µs is the speed of sound (~340 m/s), and dividing by 2 removes the outbound-and-return round trip. Readings outside 2–300 cm are unreliable (echo too weak or timed out) and are discarded.
+- **Threshold control**: following and obstacle avoidance are simple feedback loops built on that one distance number. Following compares it against the 10 / 30 / 50 cm bands (forward / stop / reverse); avoidance watches the 15 cm danger distance and scans left and right with the pan servo before choosing a direction.
+
+#### **5.3 Parts List:**
 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
 | :---: | :---: | :---: |
@@ -16,9 +24,9 @@ The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a 
 
 **⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
-#### **5.3 Experiment 1: Ultrasonic Sensor**
+#### **5.4 Experiment 1: Ultrasonic Sensor**
 
-##### **5.3.1 Expected Behavior:**
+##### **5.4.1 Expected Behavior:**
 
 Open Thonny's REPL and move your hand in front of the sensor:
 
@@ -30,7 +38,7 @@ The numbers should track your hand smoothly.
 
 ![Serial output of measured distance](./media/P5-1.jpg)
 
-##### **5.3.2 Test Code:**
+##### **5.4.2 Test Code:**
 
 ```python
 # Import the Keyes_ESP32S3_4WD toolkit from the ESP32S3_4WD_Car file, which contains various functions to control the car
@@ -60,18 +68,18 @@ while True:
     time.sleep(1)
 ```
 
-##### **5.3.3 Flowchart:**
+##### **5.4.3 Flowchart:**
 
 ![Experiment 1 flowchart](./media/l5_e1_flow.svg)
 
-##### **5.3.4 Code Explanation:**
+##### **5.4.4 Code Explanation:**
 
 - **Setup**: `TRIG_PIN` (13) and `ECHO_PIN` (12) name the pins; `Ultrasonic_init()` binds them to the car library. `while True` keeps measuring.
 - **Reading**: `Ultrasonic_measure_distance()` returns the distance in cm; `print()` shows it in the REPL and `time.sleep(1)` slows the readout so it is readable.
 
-#### **5.4 Experiment 2: Ultrasonic Following Car**
+#### **5.5 Experiment 2: Ultrasonic Following Car**
 
-##### **5.4.1 Expected Behavior:**
+##### **5.5.1 Expected Behavior:**
 
 Open Thonny's REPL: scrolling numbers show the current distance, e.g. `Current distance: 45 cm`. Then test the follow behaviour:
 
@@ -83,7 +91,7 @@ If the car moves smoothly without shaking, the following car works.
 
 ![Ultrasonic following car demo](./media/5-2.gif)
 
-##### **5.4.2 Test Code:**
+##### **5.5.2 Test Code:**
 
 ```python
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD  # Import the car-controlling "expert" (class) from the dedicated library file to get ready for work
@@ -130,24 +138,24 @@ while True:  # Start an infinite loop; as long as power is on, the car will keep
     time.sleep(0.1)  # Pause the program for 0.1 seconds (i.e., 100 milliseconds) to give the sensor a short break and make movements smoother, avoiding twitching caused by being overly sensitive
 ```
 
-##### **5.4.3 Flowchart:**
+##### **5.5.3 Flowchart:**
 
 ![Experiment 2 flowchart](./media/l5_e2_flow.svg)
 
-##### **5.4.4 Code Explanation:**
+##### **5.5.4 Code Explanation:**
 
 - **Thresholds**: `safeDistance` (30), `closeDistanceFollow` (10), `maxDistance` (50) set the follow bands. The ranging code from Experiment 1 is reused.
 - **Three bands**: 30–50 cm → `car.forward`; 10–30 cm (or beyond 50) → `car.stop_motor`; under 10 cm → `car.back`. The `if/elif/elif` chain runs exactly one action per loop.
 
-#### **5.5 Experiment 3: Ultrasonic Obstacle-Avoidance Car**
+#### **5.6 Experiment 3: Ultrasonic Obstacle-Avoidance Car**
 
-##### **5.5.1 Expected Behavior:**
+##### **5.6.1 Expected Behavior:**
 
 Place the car in an open area and power on. It drives forward until something is within about 15 cm, then stops and turns the ultrasonic "head" left and right to measure both sides. It steers toward the side with more room and resumes forward driving. Keep your hands clear while it runs — the car moves on its own.
 
 ![Ultrasonic obstacle-avoidance car demo](./media/5-3.gif)
 
-##### **5.5.2 Test Code:**
+##### **5.6.2 Test Code:**
 
 ```python
 # Import the car control class from the ESP32S3_4WD_Car library, equivalent to hiring an "assistant" who understands car control
@@ -242,17 +250,17 @@ while True:
     time.sleep(0.1)
 ```
 
-##### **5.5.3 Flowchart:**
+##### **5.6.3 Flowchart:**
 
 ![Experiment 3 flowchart](./media/l5_e3_flow.svg)
 
-##### **5.5.4 Code Explanation:**
+##### **5.6.4 Code Explanation:**
 
 - **Trigger**: `closeDistanceAvoid` is 15 cm here — within 15 cm the car brakes and scans; beyond it, it drives forward.
 - **Scan and choose**: the servo sweeps 180° (left), 0° (right), back to 90°. Each turn waits 300 ms so the servo settles before measuring; the car turns toward the side with more room.
 - **Safe start**: `car.stop_motor()` and a centred servo on startup prevent a lurch. Ranging reuses Experiment 1's function.
 
-#### **5.6 Parameters:**
+#### **5.7 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
@@ -261,7 +269,7 @@ while True:
 | Avoid threshold | 15 cm |
 | Pan servo | IO42; scans 0°–180° |
 
-#### **5.7 Wiring:**
+#### **5.8 Wiring:**
 
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
@@ -273,9 +281,9 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
-#### **5.8 Troubleshooting:**
+#### **5.9 Troubleshooting:**
 
-##### **5.8.1 Experiment: Ultrasonic Ranging**
+##### **5.9.1 Experiment: Ultrasonic Ranging**
 
 (1) The REPL value is always 0 or a huge number: an invalid reading is filtered to 0, or the sensor is out of the 2–300 cm range. Check the wiring and face a flat surface.
 
@@ -285,7 +293,7 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 For library or REPL problems, see Section 5.5.
 
-##### **5.8.2 Experiment: Ultrasonic Following Car**
+##### **5.9.2 Experiment: Ultrasonic Following Car**
 
 (1) The car does not follow: check the three bands — 30–50 cm forward, 10–30 cm stop, under 10 cm back. Thresholds must match the code.
 
@@ -293,7 +301,7 @@ For library or REPL problems, see Section 5.5.
 
 (3) The car spins or stands still: SDA/SCL are swapped or the I2C address is wrong (0x20). See Section 1.6.
 
-##### **5.8.3 Experiment: Ultrasonic Avoidance Car**
+##### **5.9.3 Experiment: Ultrasonic Avoidance Car**
 
 (1) The car crashes instead of avoiding: the reading never drops below `closeDistanceAvoid` (15 cm), or the servo does not sweep. Check the sensor and servo.
 

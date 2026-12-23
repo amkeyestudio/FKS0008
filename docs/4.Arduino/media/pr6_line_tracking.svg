@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" width="100%" font-family="sans-serif">
+  <rect width="640" height="340" fill="#ffffff"/>
+  <text x="320" y="28" text-anchor="middle" font-size="16" fill="#222">Line Tracking: Infrared Reflection</text>
+
+  <!-- 左上：俯视地面与 5 探头 -->
+  <rect x="30" y="48" width="230" height="136" rx="8" fill="#f9fafb" stroke="#e5e7eb" stroke-width="1.5"/>
+  <path d="M125 48 C115 100 145 145 130 184" fill="none" stroke="#1f2937" stroke-width="20"/>
+  <g>
+    <circle cx="70" cy="116" r="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+    <circle cx="100" cy="116" r="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+    <circle cx="130" cy="116" r="10" fill="#fde68a" stroke="#f59e0b" stroke-width="2"/>
+    <circle cx="160" cy="116" r="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+    <circle cx="190" cy="116" r="10" fill="#dbeafe" stroke="#3b82f6" stroke-width="1.5"/>
+  </g>
+  <g font-size="11" font-weight="bold" text-anchor="middle">
+    <text x="70" y="148" fill="#1d4ed8">1</text><text x="100" y="148" fill="#1d4ed8">1</text>
+    <text x="130" y="148" fill="#b45309">0</text><text x="160" y="148" fill="#1d4ed8">1</text>
+    <text x="190" y="148" fill="#1d4ed8">1</text>
+  </g>
+  <text x="145" y="174" text-anchor="middle" font-size="10" fill="#6b7280">white = 1, black = 0</text>
+
+  <!-- 左下：单探头剖面（发射 + 反射 / 吸收） -->
+  <rect x="30" y="200" width="230" height="112" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+  <!-- 白色表面 -->
+  <rect x="46" y="286" width="90" height="12" rx="2" fill="#f3f4f6" stroke="#9ca3af"/>
+  <rect x="78" y="216" width="26" height="18" rx="3" fill="#1f2937"/>
+  <circle cx="86" cy="225" r="3" fill="#fbbf24"/><circle cx="96" cy="225" r="3" fill="#93c5fd"/>
+  <line x1="86" y1="234" x2="70" y2="284" stroke="#fbbf24" stroke-width="1.8"/>
+  <line x1="70" y1="284" x2="96" y2="234" stroke="#3b82f6" stroke-width="1.8"/>
+  <text x="91" y="308" text-anchor="middle" font-size="10" fill="#1d4ed8">white: reflected → 1</text>
+  <!-- 黑色表面 -->
+  <rect x="156" y="286" width="90" height="12" rx="2" fill="#1f2937"/>
+  <rect x="188" y="216" width="26" height="18" rx="3" fill="#1f2937"/>
+  <circle cx="196" cy="225" r="3" fill="#fbbf24"/><circle cx="206" cy="225" r="3" fill="#93c5fd"/>
+  <line x1="196" y1="234" x2="180" y2="284" stroke="#fbbf24" stroke-width="1.8"/>
+  <text x="206" y="272" font-size="16" fill="#c2410c">✕</text>
+  <text x="201" y="308" text-anchor="middle" font-size="10" fill="#c2410c">black: absorbed → 0</text>
+
+  <!-- 右侧：取反与动作 -->
+  <rect x="290" y="48" width="320" height="112" rx="10" fill="#faf5ff" stroke="#a855f7" stroke-width="1.5"/>
+  <text x="450" y="72" text-anchor="middle" font-size="12" fill="#7e22ce">Code inverts the reading (A–E)</text>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <text x="340" y="110" fill="#6b7280">1 1 0 1 1</text>
+  </g>
+  <line x1="395" y1="106" x2="435" y2="106" stroke="#a855f7" stroke-width="1.8"/>
+  <path d="M435 106 L427 101 L427 111 Z" fill="#a855f7"/>
+  <text x="415" y="96" text-anchor="middle" font-size="10" fill="#7e22ce">invert</text>
+  <g font-size="13" font-weight="bold" text-anchor="middle">
+    <text x="490" y="110" fill="#7e22ce">0 0 1 0 0</text>
+  </g>
+  <line x1="540" y1="106" x2="568" y2="106" stroke="#22c55e" stroke-width="1.8"/>
+  <path d="M568 106 L560 101 L560 111 Z" fill="#22c55e"/>
+  <text x="585" y="114" text-anchor="middle" font-size="22" fill="#15803d">↑</text>
+
+  <rect x="290" y="178" width="320" height="134" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="450" y="202" text-anchor="middle" font-size="12" fill="#15803d">Pattern → steering</text>
+  <g font-size="12" font-weight="bold" text-anchor="middle">
+    <text x="335" y="238" fill="#15803d">0 0 1 0 0</text><text x="430" y="238" font-size="18" fill="#15803d">↑</text>
+    <text x="505" y="238" fill="#6b7280">straight</text>
+    <text x="335" y="272" fill="#c2410c">0 1 1 0 0</text><text x="430" y="272" font-size="18" fill="#c2410c">↖</text>
+    <text x="505" y="272" fill="#6b7280">turn left</text>
+    <text x="335" y="302" fill="#c2410c">0 0 0 0 0</text><text x="430" y="302" font-size="18" fill="#c2410c">↺</text>
+    <text x="505" y="302" fill="#6b7280">line lost</text>
+  </g>
+</svg>
