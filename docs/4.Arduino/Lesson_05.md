@@ -4,6 +4,8 @@
 
 ![Ultrasonic sensing car](./media/lesson_05.jpg)
 
+
+*Note: the 8×16 LED matrix shown lit in the photo is fitted on the car, but this lesson's code does not drive it — the image is illustrative only.*
 The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a servo turns it into a scanning "neck". Three experiments build up: read a distance, follow a moving object, and dodge obstacles.
 
 #### **5.2 Principle:**
@@ -501,16 +503,15 @@ For baud-rate or upload problems, see Section 4.5.
 
 ##### **5.9.2 Experiment: Ultrasonic Following Car**
 
-(1) The car does not follow: check the three bands — 30–50 cm forward, 10–30 cm stop, under 10 cm back. The thresholds must match the ones in the code.
+(4) The car does not follow: check the three bands — 30–50 cm forward, 10–30 cm stop, under 10 cm back. The thresholds must match the ones in the code.
 
-(2) The car drives forward with no obstacle: an invalid reading returns 0, which the code treats as "clear". Prop the car up while testing.
+(5) The car stops or turns when there is no obstacle: an invalid reading returns 0, and this lesson's avoidance code treats `0 <= 15 cm` as an obstacle, so it scans left and right. Check the wiring and aim the sensor at a flat surface; prop the car up while testing.
 
-(3) The car spins or stands still: SDA/SCL are swapped or the PCF8574 address is wrong (I2C 0x20). See Section 1.6.
 
 ##### **5.9.3 Experiment: Ultrasonic Avoidance Car**
 
-(1) The car crashes instead of avoiding: the reading never drops below `closeDistance` (15 cm), or the servo does not sweep. Check the sensor and the servo on GPIO42.
+(6) The car crashes instead of avoiding: the reading never drops below `closeDistance` (15 cm), or the servo does not sweep. Check the sensor and the servo on GPIO42.
 
-(2) It turns the wrong way: the code turns toward the side with the *larger* distance (more room). Swap the left/right comparison if your layout differs.
+(7) It turns the wrong way: the code turns toward the side with the *larger* distance (more room). Swap the left/right comparison if your layout differs.
 
-(3) The servo jitters: it is stalled at a limit or the measure happens before it settles. Keep the 300 ms waits after each turn.
+(8) The servo jitters: it is stalled at a limit or the measure happens before it settles. Keep the 300 ms waits after each turn.

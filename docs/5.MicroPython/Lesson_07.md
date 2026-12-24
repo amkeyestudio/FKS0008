@@ -28,7 +28,7 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 ##### **7.4.1 Expected Behavior:**
 
-Open the Serial Monitor at **115200** and press keys on the remote. Each press prints an 8-bit key code (e.g. `70` for Up, `64` for Stop) with a header line. Note the codes — Experiment 2 uses them to drive the car. Nothing prints until a key is pressed.
+Open Thonny's REPL and press keys on the remote. Each press prints an 8-bit key code (e.g. `70` for Up, `64` for Stop) with a header line. Note the codes — Experiment 2 uses them to drive the car. Nothing prints until a key is pressed.
 
 ![Serial output of decoded infrared key codes](./media/P7-1.jpg)
 
@@ -200,14 +200,14 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 (2) Garbled or repeated values: strong light near the receiver, or key-repeat. Shield the sensor from direct sunlight and ignore repeats.
 
-For library problems (`ir_rx` missing), see Section 5.5.
+For library problems (`ir_rx` missing), see Section 5.4.
 
 ##### **7.8.2 Experiment: Infrared Remote Control Car**
 
-(1) The car does not respond to a key: the code value in `ir_callback` does not match your remote. Read the actual value with Experiment 1 and update the comparisons.
+(3) The car does not respond to a key: the code value in `ir_callback` does not match your remote. Read the actual value with Experiment 1 and update the comparisons.
 
-(2) The car moves the wrong way: the motor pins are reversed. See Section 1.6.
+(4) The car moves the wrong way: the motor pins are reversed. See Section 2.6.
 
-(3) The car will not stop: the stop key value is not handled in the callback. Check the `if/elif` chain.
+(5) The car will not stop: the stop key value is not handled in the callback. Check the `if/elif` chain.
 
-(4) It responds only at very short range: the remote battery is weak or the receiver is obstructed. Replace the battery and clear the line of sight.
+(6) It responds only at very short range: the remote battery is weak or the receiver is obstructed. Replace the battery and clear the line of sight.

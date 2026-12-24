@@ -4,6 +4,8 @@
 
 ![Line tracking car](./media/lesson_06.jpg)
 
+
+*Note: the 8×16 LED matrix shown lit in the photo is fitted on the car, but this lesson's code does not drive it — the image is illustrative only.*
 A black line on a white floor becomes a road the car can follow on its own. The 5-channel sensor reads the line through an I2C expander; the first experiment reads the probes, the second drives the car along the track.
 
 #### **6.2 Principle:**
@@ -296,14 +298,14 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 (2) The readings are inverted (black reads 0): expected — the sensor outputs LOW on black, and the code inverts it.
 
-For library installation (`PCF8574.h` missing), see Section 4.5.
+For library installation (`PCF8574.h` missing), see Section 4.4.
 
 ##### **6.8.2 Experiment: Line-Tracking Car**
 
-(1) The car does not follow the line: place the probes over the black line at power-on and check the sensor readings from Experiment 1.
+(3) The car does not follow the line: place the probes over the black line at power-on and check the sensor readings from Experiment 1.
 
-(2) It overshoots or wobbles on curves: `BASE_SPEED` is too high or `SPIN_SPEED` too low. Lower the base speed first.
+(4) It overshoots or wobbles on curves: `BASE_SPEED` is too high or `SPIN_SPEED` too low. Lower the base speed first.
 
-(3) It stops when the line disappears: `lastDir` should keep it turning toward the last seen side. Check that the `00000` case is present in `switch`.
+(5) It stops when the line disappears: `lastDir` should keep it turning toward the last seen side. Check that the `00000` case is present in `switch`.
 
-(4) The car jerks or drives backwards: motor AIN/BIN wires are reversed. See Section 1.6.
+(6) The car jerks or drives backwards: motor AIN/BIN wires are reversed. See Section 2.6.

@@ -22,7 +22,7 @@ Parts used in this project:
 
 ## 2.3 Expected Behavior
 
-After power-on the gripper opens to 160° and the car waits. Place a red object in front of the camera: the gripper closes to 70° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
+After power-on the gripper opens to 110° and the car waits. Place a red object in front of the camera: the gripper closes to 60° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
 
 ![Color sorting car demo](./media/01.gif)
 
@@ -65,8 +65,8 @@ SERVO_PIN = 11
 # Tell the magic box: "Please initialize (prepare) pin 11, we are going to start controlling the servo!"
 car.Servo_init(SERVO_PIN)
 
-# Issue the first command: make the servo turn to 160 degrees first (gripper open)
-car.Servo_set_angle(160)
+# Issue the first command: make the servo turn to 110 degrees first (gripper open)
+car.Servo_set_angle(110)
 
 while True:
     # Continuously read and parse serial data
@@ -76,7 +76,7 @@ while True:
     cam.readData()
     colorVal = cam.color()
     if colorVal == "RED" or colorVal == "YELLOW" :
-        car.Servo_set_angle(70)
+        car.Servo_set_angle(60)
         time.sleep(0.3)
         print(colorVal)
         if colorVal == "RED":
@@ -88,7 +88,7 @@ while True:
         time.sleep(0.3)
         car.stop_motor()
         time.sleep(0.3)
-        car.Servo_set_angle(160)
+        car.Servo_set_angle(110)
         time.sleep(0.2)
         car.back(BASE_SPEED, BASE_SPEED)
         time.sleep(0.3)
@@ -117,7 +117,7 @@ while True:
 | Item | Parameter |
 | --- | --- |
 | Vision mode | `color` — returns RED / YELLOW |
-| Gripper | closed 70°, open 160° |
+| Gripper | closed 60°, open 110° |
 | Motor speed | set in code (0–255) |
 | Vision serial | IO18 RX / IO17 TX, 9600 8N1 |
 
@@ -133,7 +133,7 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 ## 2.9 Troubleshooting
 
-(1) The car does not react to the color/line: confirm the vision mode and crossed serial wires (TX↔RX). Check the printed result in the Serial Monitor.
+(1) The car does not react to a red or yellow object: confirm the TinyVision module is in color-recognition mode and the TX/RX wires are crossed. Check the printed result in the Thonny's REPL.
 
 (2) The gripper does not move: check the servo signal on GPIO11 and 5 V supply with a common ground.
 

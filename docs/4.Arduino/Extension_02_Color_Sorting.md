@@ -22,7 +22,7 @@ Parts used in this project:
 
 ## 2.3 Expected Behavior
 
-After power-on the gripper opens to 160° and the car waits. Place a red object in front of the camera: the gripper closes to 70° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
+After power-on the gripper opens to 110° and the car waits. Place a red object in front of the camera: the gripper closes to 60° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
 
 ![Color sorting car demo](./media/01.gif)
 
@@ -47,7 +47,7 @@ AiCam aiCam(18, 17);
 
 // ================= Servo Pin and Status =================
 const int SERVO_PIN = 11;  // Servo signal pin, connected to GPIO 11 of the ESP32
-int servoAngle = 160;      // Initial servo angle, at 160 degrees the football gripper is open
+int servoAngle = 110;      // Initial servo angle, at 110 degrees the football gripper is open
 
 // ================= Motor Control Functions =================
 
@@ -114,7 +114,7 @@ void setup() {
 
   // Initialize servo, bind signal pin
   myServo.attach(SERVO_PIN);
-  // Set the initial angle of the servo to 160 degrees to keep the football gripper open and ready for gripping
+  // Set the initial angle of the servo to 110 degrees to keep the football gripper open and ready for gripping
   myServo.write(servoAngle);  
 }
 
@@ -128,8 +128,8 @@ void loop() {
 
   // Check if a red or yellow target is recognized
   if (strColor == "RED" || strColor == "YELLOW") {
-    // 1. Close the football gripper to grip the item (70 degrees is the clamped state)
-    myServo.write(70);
+    // 1. Close the football gripper to grip the item (60 degrees is the clamped state)
+    myServo.write(60);
     delay(300); // Wait for the servo action to complete
     
     // 2. Turn according to the color, preparing to head towards the target area
@@ -149,7 +149,7 @@ void loop() {
     delay(300); 
     
     // 5. Open the football gripper to release the item
-    myServo.write(160); // Restore to 160 degrees open state
+    myServo.write(110); // Restore to 110 degrees open state
     delay(200); 
     
     // 6. Move backward to leave the target area
@@ -188,7 +188,7 @@ void loop() {
 | Item | Parameter |
 | --- | --- |
 | Vision mode | `color` — returns RED / YELLOW |
-| Gripper | closed 70°, open 160° |
+| Gripper | closed 60°, open 110° |
 | Turn speed | 220 (0–255) |
 | Vision serial | IO18 RX / IO17 TX, 9600 8N1 |
 
@@ -204,7 +204,7 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 ## 2.9 Troubleshooting
 
-(1) The car does not react to the color/line: confirm the vision mode and crossed serial wires (TX↔RX). Check the printed result in the Serial Monitor.
+(1) The car does not react to a red or yellow object: confirm the TinyVision module is in color-recognition mode and the TX/RX wires are crossed. Check the printed result in the Serial Monitor.
 
 (2) The gripper does not move: check the servo signal on GPIO11 and 5 V supply with a common ground.
 

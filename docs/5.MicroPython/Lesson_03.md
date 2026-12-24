@@ -11,7 +11,7 @@ Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time o
 
 ![8×16 matrix column bitmaps and two-wire link](./media/pr3_matrix.svg)
 - **Column bitmaps**: the 8×16 matrix has 8 rows and 16 columns of LEDs. Each column is encoded by one byte (8 bits, one bit per row), so a complete picture is a 16-byte array. Changing the bytes changes the displayed shape.
-- **Two-wire clock/data transfer**: `CLK` and `DIN` form a simple synchronous serial link. The sender changes the data bit while `CLK` is LOW, then pulses `CLK` HIGH to latch that bit. Sending all 16 bytes refreshes one full frame; a short `delayMicroseconds()` between transitions sets the transfer speed.
+- **Two-wire clock/data transfer**: `CLK` and `DIN` form a simple synchronous serial link. The sender changes the data bit while `CLK` is LOW, then pulses `CLK` HIGH to latch that bit. Sending all 16 bytes refreshes one full frame; a short `time.sleep()` between steps sets the transfer speed.
 - **Shared pins**: `CLK`/`DIN` use GPIO 9/8 — the same pins as the line-tracking sensor's I2C bus. Only one peripheral can be driven at a time, so do not run the matrix and line-sensor examples simultaneously.
 
 #### **3.3 Parts List:**
@@ -30,7 +30,7 @@ Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time o
 
 After power-on, the 8×16 matrix displays a steady smiling face. The pattern is held by repeatedly sending the same 16-byte bitmap over the clock/data pins. If the display is blank or garbled, check CLK (GPIO9) and DIN (GPIO8).
 
-![8x16 LED matrix demo](./media/3-1.gif)
+![8×16 LED matrix demo](./media/3-1.gif)
 
 ##### **3.4.2 Test Code:**
 

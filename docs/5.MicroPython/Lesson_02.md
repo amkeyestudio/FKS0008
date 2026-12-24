@@ -10,9 +10,9 @@ Sound is the second output channel. A passive buzzer turns an electrical frequen
 
 
 ![Buzzer square-wave frequency and pitch](./media/pr2_buzzer.svg)
-- **Sound from a square wave**: a passive buzzer has a diaphragm driven by an electrical oscillation. The **frequency** (Hz) determines the pitch — higher frequency means a higher note — and the time the signal stays on determines the note's duration. `tone()` produces this square wave; `noTone()` stops it.
+- **Sound from a square wave**: a passive buzzer has a diaphragm driven by an electrical oscillation. The **frequency** (Hz) determines the pitch — higher frequency means a higher note — and the time the signal stays on determines the note's duration. `car.Buzzer_play(frequency, duration)` produces this square wave for the given time.
 - **Encoding a melody**: a tune is a sequence of (frequency, duration) pairs. `doremi[]` maps numbered musical notation (Do–Si in three octaves) to frequencies, `happybirthday[]` stores the note indices, and `meter[]` × 200 ms sets each beat length.
-- **Active vs passive buzzers**: a passive buzzer needs an external oscillating signal such as `tone()`, so it can play different notes. An active buzzer contains its own oscillator and only sounds at one fixed pitch — if you hear a steady buzz instead of a melody, the buzzer is an active type.
+- **Active vs passive buzzers**: a passive buzzer needs an external oscillating signal such as `car.Buzzer_play()`, so it can play different notes. An active buzzer contains its own oscillator and only sounds at one fixed pitch — if you hear a steady buzz instead of a melody, the buzzer is an active type.
 
 #### **2.3 Parts List:**
 
@@ -203,6 +203,6 @@ The buzzer is soldered on the development board — no external wiring is needed
 
 (2) The pitch is wrong: the PWM frequency sets the pitch; adjust it.
 
-(1) The tune plays as one continuous beep: a passive buzzer needs PWM to change pitch — if yours is an active buzzer it cannot play notes. Check `BUZZER_PIN` is GPIO10.
+(3) The tune plays as one continuous beep: a passive buzzer needs PWM to change pitch — if yours is an active buzzer it cannot play notes. Check `BUZZER_PIN` is GPIO10.
 
-(2) The melody is too fast or slow: increase or decrease the `0.2` s base in the playback delay.
+(4) The melody is too fast or slow: increase or decrease the `0.2` s base in the playback delay.

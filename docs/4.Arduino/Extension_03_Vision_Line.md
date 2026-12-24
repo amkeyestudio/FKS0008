@@ -318,6 +318,6 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 ## 3.9 Troubleshooting
 
-(1) The car does not react to the color/line: confirm the vision mode and crossed serial wires (TX↔RX). Check the printed result in the Serial Monitor.
+(1) The car does not follow the black line: confirm the TinyVision module is in line-tracking mode and the TX/RX wires are crossed. Check the printed result in the Serial Monitor.
 
 (2) The car turns the wrong way: swap the motor plugs or flip the left/right mapping in code.

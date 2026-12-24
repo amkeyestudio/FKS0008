@@ -4,14 +4,16 @@
 
 ![Ultrasonic sensing car](./media/lesson_05.jpg)
 
+
+*Note: the 8×16 LED matrix shown lit in the photo is fitted on the car, but this lesson's code does not drive it — the image is illustrative only.*
 The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a servo turns it into a scanning "neck". Three experiments build up: read a distance, follow a moving object, and dodge obstacles.
 
 #### **5.2 Principle:**
 
 
 ![HC-SR04 echo time-of-flight](./media/pr5_ultrasonic.svg)
-- **Echo time-of-flight**: pulling `Trig` HIGH for 10 µs makes the HC-SR04 emit an ultrasonic burst. The `Echo` pin then stays HIGH for the time the sound takes to travel out, reflect off an object, and return. `pulseIn()` measures that round-trip duration.
-- **Distance formula**: `distance = duration × 0.034 / 2` cm. The factor 0.034 cm/µs is the speed of sound (~340 m/s), and dividing by 2 removes the outbound-and-return round trip. Readings outside 2–300 cm are unreliable (echo too weak or timed out) and are discarded.
+- **Echo time-of-flight**: pulling `Trig` HIGH for 10 µs makes the HC-SR04 emit an ultrasonic burst. The `Echo` pin then stays HIGH for the time the sound takes to travel out, reflect off an object, and return. `ultrasonic.Ultrasonic_measure_distance()` returns the distance in centimetres from that round-trip time.
+- **Distance formula**: distance = speed of sound (~340 m/s) × round-trip time ÷ 2. The library returns centimetres; readings outside 2–300 cm are unreliable (echo too weak or timed out) and are discarded.
 - **Threshold control**: following and obstacle avoidance are simple feedback loops built on that one distance number. Following compares it against the 10 / 30 / 50 cm bands (forward / stop / reverse); avoidance watches the 15 cm danger distance and scans left and right with the pan servo before choosing a direction.
 
 #### **5.3 Parts List:**
@@ -295,16 +297,15 @@ For library or REPL problems, see Section 5.5.
 
 ##### **5.9.2 Experiment: Ultrasonic Following Car**
 
-(1) The car does not follow: check the three bands — 30–50 cm forward, 10–30 cm stop, under 10 cm back. Thresholds must match the code.
+(4) The car does not follow: check the three bands — 30–50 cm forward, 10–30 cm stop, under 10 cm back. Thresholds must match the code.
 
-(2) The car drives forward with no obstacle: an invalid reading returns 0, which the code treats as "clear". Prop the car up while testing.
+(5) The car stops or turns when there is no obstacle: an invalid reading returns 0, and this lesson's avoidance code treats `0 <= 15 cm` as an obstacle, so it scans left and right. Check the wiring and aim the sensor at a flat surface; prop the car up while testing.
 
-(3) The car spins or stands still: SDA/SCL are swapped or the I2C address is wrong (0x20). See Section 1.6.
 
 ##### **5.9.3 Experiment: Ultrasonic Avoidance Car**
 
-(1) The car crashes instead of avoiding: the reading never drops below `closeDistanceAvoid` (15 cm), or the servo does not sweep. Check the sensor and servo.
+(6) The car crashes instead of avoiding: the reading never drops below `closeDistanceAvoid` (15 cm), or the servo does not sweep. Check the sensor and servo.
 
-(2) It turns the wrong way: the code turns toward the side with the *larger* distance (more room). Swap the comparison if your layout differs.
+(7) It turns the wrong way: the code turns toward the side with the *larger* distance (more room). Swap the comparison if your layout differs.
 
-(3) The servo jitters: it is stalled at a limit, or measuring happens before it settles. Keep the 300 ms waits after each turn.
+(8) The servo jitters: it is stalled at a limit, or measuring happens before it settles. Keep the 300 ms waits after each turn.

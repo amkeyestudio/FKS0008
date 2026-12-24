@@ -198,7 +198,7 @@ Use the chart above to identify the pitch, then use the number with its pitch to
 | --- | --- |
 | Buzzer pin | GPIO 10 (onboard buzzer) |
 | Note frequency | `doremi[]`: 262–494 Hz (low), 523–988 Hz (medium), 1047–1967 Hz (high) |
-| Tone control | Arduino `tone(pin, frequency)` / `noTone(pin)`; MicroPython `car.Buzzer_init(10)` + `car.Buzzer_play(...)` |
+| Tone control | `tone(pin, frequency)` / `noTone(pin)` |
 | Beat / pause | Base beat 200 ms (`meter[i] * 200`), 20 ms gap between notes, 2000 ms pause before looping |
 
 #### **2.7 Wiring:**
@@ -215,6 +215,6 @@ The buzzer is soldered on the development board — no external wiring is needed
 
 (2) The pitch is wrong: the frequency argument in `tone()` controls pitch; adjust it.
 
-(1) The tune plays as one continuous beep: a passive buzzer needs `tone()` to change pitch — if yours is an active buzzer it cannot play notes. Check `buzzerPin` is GPIO10.
+(3) The tune plays as one continuous beep: a passive buzzer needs `tone()` to change pitch — if yours is an active buzzer it cannot play notes. Check `buzzerPin` is GPIO10.
 
-(2) The melody is too fast or slow: increase or decrease the `200` ms base in `delay(meter[i] * 200)`.
+(4) The melody is too fast or slow: increase or decrease the `200` ms base in `delay(meter[i] * 200)`.

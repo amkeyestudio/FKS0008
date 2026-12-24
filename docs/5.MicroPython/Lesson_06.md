@@ -4,6 +4,8 @@
 
 ![Line tracking car](./media/lesson_06.jpg)
 
+
+*Note: the 8×16 LED matrix shown lit in the photo is fitted on the car, but this lesson's code does not drive it — the image is illustrative only.*
 A black line on a white floor becomes a road the car can follow on its own. The 5-channel sensor reads the line through an I2C expander; the first experiment reads the probes, the second drives the car along the track.
 
 #### **6.2 Principle:**
@@ -28,7 +30,7 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 
 ##### **6.4.1 Expected Behavior:**
 
-Open the Serial Monitor at **115200** and hold the sensor over a black line: the corresponding probe reads as detected (LOW on black, inverted to 1 in the code), while probes over white read the opposite. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20.
+Open Thonny's REPL and hold the sensor over a black line: the corresponding probe reads as detected (LOW on black, inverted to 1 in the code), while probes over white read the opposite. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20.
 
 ![Serial output of the five line-tracking probes](./media/P6-1.jpg)
 
@@ -216,14 +218,14 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 (2) The readings are inverted (black reads 0): expected — the sensor outputs LOW on black, and the code inverts it.
 
-For library problems (`ImportError`), see Section 5.5.
+For library problems (`ImportError`), see Section 5.4.
 
 ##### **6.8.2 Experiment: Line-Tracking Car**
 
-(1) The car does not follow the line: place the probes over the black line at power-on and check the sensor readings from Experiment 1.
+(3) The car does not follow the line: place the probes over the black line at power-on and check the sensor readings from Experiment 1.
 
-(2) It overshoots or wobbles on curves: `BASE_SPEED` (220) is too high. Lower it first.
+(4) It overshoots or wobbles on curves: `BASE_SPEED` (220) is too high. Lower it first.
 
-(3) It stops when the line disappears: `00000` should keep the last turning direction. Check the pattern branches in the loop.
+(5) It stops when the line disappears: `00000` should keep the last turning direction. Check the pattern branches in the loop.
 
-(4) The car jerks or drives backwards: motor pins are reversed. See Section 1.6.
+(6) The car jerks or drives backwards: motor pins are reversed. See Section 2.6.

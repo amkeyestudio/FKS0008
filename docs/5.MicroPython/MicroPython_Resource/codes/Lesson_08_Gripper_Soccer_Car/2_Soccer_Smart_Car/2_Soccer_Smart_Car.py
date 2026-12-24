@@ -66,12 +66,12 @@ def handle_cmd(move):
         car.stop_motor()                                       
     # If the received command is "claw_open"
     elif move == "claw_open":
-        # Rotate the servo to 160 degrees to open the mechanical claw
-        car.Servo_set_angle(160)                       
+        # Rotate the servo to 110 degrees to open the mechanical claw
+        car.Servo_set_angle(110)                       
     # If the received command is "claw_close"
     elif move == "claw_close":
-        # Rotate the servo to 70 degrees to close the mechanical claw
-        car.Servo_set_angle(70)                     
+        # Rotate the servo to 60 degrees to close the mechanical claw
+        car.Servo_set_angle(60)                     
 
 # ==================== Connect to WiFi ====================
 # Create a Wi-Fi Station (STA) interface, meaning the development board acts as a device to connect to a router

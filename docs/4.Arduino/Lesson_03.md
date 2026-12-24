@@ -30,7 +30,7 @@ Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time o
 
 After power-on, the 8×16 matrix displays a steady smiling face. The pattern is held by repeatedly sending the same 16-byte bitmap over the clock/data pins. If the display is blank or garbled, check CLK (GPIO9) and DIN (GPIO8).
 
-![8x16 LED matrix demo](./media/3-1.gif)
+![8×16 LED matrix demo](./media/3-1.gif)
 
 ##### **3.4.2 Test Code:**
 

@@ -22,7 +22,7 @@ Start with the smallest building blocks: light an LED and fade it smoothly with 
 | Battery case ×1 | Red LED Module ×1 |
 | ![](../media/wps30.jpg) | ![](../media/wps8.jpg) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️Everything above is already fitted after assembly. The table is for reference only. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **1.4 Experiment 1: Lighting Up an LED**
 
@@ -140,10 +140,12 @@ All modules are pre-wired during assembly. This table is the reference for check
 | :-- | :-- | :-- | :-- |
 | Red LED module | Signal | GPIO 11 | `HIGH` = on, `LOW` = off; PWM-capable |
 
+- **GPIO 11 is shared**: the gripper servo uses GPIO 11 after assembly. For this lesson, disconnect the gripper servo from GPIO 11 and connect the Red LED module there instead; reconnect the gripper from Lesson 8 onward.
+
 #### **1.8 Troubleshooting:**
 
 (1) The LED does not light: it is inserted backwards (long leg is +), or the pin does not match the code. Check the LED orientation and `LED_PIN`.
 
-(1) The LED stays fully on or off: the PWM pin is wrong, or the duty is not ramping. Confirm the PWM is on the LED pin and the loop changes `duty_u16()`.
+(2) The LED stays fully on or off: the PWM pin is wrong, or the duty is not ramping. Confirm the PWM is on the LED pin and the loop changes `duty_u16()`.
 
-(2) The fade is jerky: use smaller duty steps and a shorter sleep.
+(3) The fade is jerky: use smaller duty steps and a shorter sleep.

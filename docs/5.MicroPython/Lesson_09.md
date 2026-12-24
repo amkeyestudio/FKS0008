@@ -2,6 +2,8 @@
 
 ![WiFi remote control car](./media/lesson_09.jpg)
 
+
+*Note: the 8×16 LED matrix shown lit in the photo is fitted on the car, but this lesson's code does not drive it — the image is illustrative only.*
 #### **9.1 Introduction:**
 
 Turn your phone into a remote control and drive the car from a web browser — no app, no pairing. In this lesson the ESP32S3 Pro becomes a tiny web server: open its IP address, and a control page lets you drive forward/backward/left/right, pan the ultrasonic sensor, open the mechanical gripper, and switch into three self-driving modes (Line Track, Avoidance, Follow). This is the moment the car becomes genuinely fun.
@@ -34,11 +36,10 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 ##### **9.4.1 Expected Behavior:**
 
-1. Power the car — the 8×16 matrix shows a smiling face.
-2. Open Thonny's REPL: dots appear, then `WiFi Connected Successfully!` and `IP Address: 192.168.x.x`. Note the IP.
-3. On a phone on the **same WiFi**, open a browser and enter the IP — the **ESP32 Smart Car** control page appears.
-4. Press and hold `↑` — both wheels run; release — the car stops. `Open`/`Close` moves the mechanical gripper.
-5. Put the car on a black line and press `Line Track` — it drives itself. No USB cable is attached.
+1. Open Thonny's REPL: dots appear, then `WiFi Connected Successfully!` and `IP Address: 192.168.x.x`. Note the IP.
+2. On a phone on the **same WiFi**, open a browser and enter the IP — the **ESP32 Smart Car** control page appears.
+3. Press and hold `↑` — both wheels run; release — the car stops. `Open`/`Close` moves the mechanical gripper.
+4. Put the car on a black line and press `Line Track` — it drives itself. No USB cable is attached.
 
 ![WiFi controlled smart car demo](./media/9-1.gif)
 
@@ -113,8 +114,8 @@ def set_claw_angle(angle):
     duty = int(pulse_us / 20000 * 65535)
     claw_pwm.duty_u16(duty)
 
-CLAW_OPEN_ANGLE = 160
-CLAW_CLOSE_ANGLE = 70
+CLAW_OPEN_ANGLE = 110
+CLAW_CLOSE_ANGLE = 60
 servoAngle = CLAW_CLOSE_ANGLE
 set_claw_angle(servoAngle)
 
@@ -525,7 +526,7 @@ while True:
 | Item | Parameter |
 | --- | --- |
 | Speed range | −255 to +255 (negative reverses, 0 stops) |
-| Gripper Servo | opens 160°, closes 70° |
+| Gripper Servo | opens 110°, closes 60° |
 | Pan servo | centered at 90°, 10° per tap |
 | Ultrasonic thresholds | follow 10/30/50 cm, avoid 15 cm |
 | WiFi | 2.4 GHz only; set the network name and password in the code |

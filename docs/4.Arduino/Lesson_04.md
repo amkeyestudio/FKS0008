@@ -210,6 +210,8 @@ void loop() {
 
 #### **4.7 Wiring:**
 
+
+**⚠️Do not force a servo past its mechanical limit: stalling overheats the gears and drains the battery. Power off immediately if you hear buzzing.**
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
 | Module | Module pin | ESP32S3 Pro pin | Note |
@@ -227,12 +229,12 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 (2) The servo jerks on power-on: it started at 0° and swept too fast. Park at 90° first, as in the code.
 
-For library installation (`ESP32Servo.h` missing), see Section 4.5.
+For library installation (`ESP32Servo.h` missing), see Section 4.4.
 
 ##### **4.8.2 Experiment: Motor Driving and Speed Control**
 
-(1) A wheel spins backwards: the AIN/BIN direction pins are swapped. Check the wiring in Section 1.6.
+(3) A wheel spins backwards: the AIN/BIN direction pins are swapped. Check the wiring in Section 2.6.
 
-(2) The car does not move: the battery is flat, the motor-driver GND is not tied to the board GND, or the PWM pins are wrong. Check the common ground first.
+(4) The car does not move: the battery is flat, the motor-driver GND is not tied to the board GND, or the PWM pins are wrong. Check the common ground first.
 
-(3) The speed is too low or uneven: raise the PWM duty (0–255) or charge the battery. Both motors should receive the same duty for straight driving.
+(5) The speed is too low or uneven: raise the PWM duty (0–255) or charge the battery. Both motors should receive the same duty for straight driving.

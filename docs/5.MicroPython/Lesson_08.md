@@ -4,7 +4,9 @@
 
 ![Gripper and soccer car](./media/lesson_08.jpg)
 
-The car has a second servo on the front: the mechanical gripper. Lesson 9 used it from a web page; here you drive it directly — open, close, grab, and shoot. The second experiment mounts a 3D-printed soccer ball and turns the car into a simple soccer robot that pushes the ball into a goal.
+
+*Note: the 8×16 LED matrix shown lit in the photo is fitted on the car, but this lesson's code does not drive it — the image is illustrative only.*
+The car has a second servo on the front: the mechanical gripper. Lesson 9 will show it from a web page; here you drive it directly — open, close, grab, and shoot. The second experiment mounts a 3D-printed soccer ball and turns the car into a simple soccer robot that pushes the ball into a goal.
 
 #### **8.2 Parts List:**
 
@@ -18,15 +20,17 @@ The car has a second servo on the front: the mechanical gripper. Lesson 9 used i
 
 **⚠️Everything above except the soccer ball is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
+**⚠️Keep fingers clear of the gripper while it moves — the jaws can pinch. Power off before adjusting the linkage by hand.**
+
 #### **8.3 Experiment 1: Gripper Control and Grabbing**
 
 ##### **8.3.1 Expected Behavior:**
 
 Watch the gripper run one full cycle after power-on:
 
-1. The fingers close to 70° and hold for one second.
-2. They open to 160° over about 1.37 s, one degree at a time.
-3. They pause at full open, then close back to 70° over the same interval.
+1. The fingers close to 60° and hold for one second.
+2. They open to 110° over about 0.75 s, one degree at a time.
+3. They pause at full open, then close back to 60° over the same interval.
 4. After a half-second pause at full close, the cycle repeats.
 
 ![A9](./media/A-17.gif)
@@ -42,8 +46,8 @@ from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 import time
 
 STEP_MS = 15               # Delay per degree (ms), smaller is faster
-CLAW_OPEN = 160            # Claw fully open
-CLAW_CLOSE = 70            # Claw closed
+CLAW_OPEN = 110            # Claw fully open
+CLAW_CLOSE = 60            # Claw closed
 
 # Create the car object
 car = Keyes_ESP32S3_4WD()
@@ -62,12 +66,12 @@ time.sleep(1)
 
 # Repeatedly open and close the claw, one degree at a time
 while True:
-    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):       # 70 -> 160: open
+    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):       # 60 -> 110: open
         car.Claw_Servo_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)
 
-    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1):   # 160 -> 70: close
+    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1):   # 110 -> 60: close
         car.Claw_Servo_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)
@@ -80,8 +84,8 @@ while True:
 ##### **8.3.4 Code Explanation:**
 
 - **Setup**: the car library and `time` provide hardware control and delays. `Motor_init()` holds the wheels still; `Servo_init(42)` parks the pan servo at centre; `Claw_Servo_init(11)` attaches the gripper servo.
-- **Power-on park**: `Claw_Servo_set_angle(CLAW_CLOSE)` closes the fingers at 70°, clear of the 0° dead point. A one-second pause lets the servo settle.
-- **One-degree sweep**: `range(70, 161)` walks 70→160 a degree at a time with `STEP_MS` (15 ms) between writes — about 1.37 s per sweep. The slow return lets the object settle; gripping force comes from stall torque, not a smaller angle.
+- **Power-on park**: `Claw_Servo_set_angle(CLAW_CLOSE)` closes the fingers at 60°, clear of the 0° dead point. A one-second pause lets the servo settle.
+- **One-degree sweep**: `range(60, 111)` walks 60→110 a degree at a time with `STEP_MS` (15 ms) between writes — about 0.75 s per sweep. The slow return lets the object settle; gripping force comes from stall torque, not a smaller angle.
 
 The gripper mechanism is reused in Lesson 9 (WiFi Car) and Lesson 8 (Soccer Car) to grab or shoot, not just swing back and forth.
 
@@ -168,12 +172,12 @@ def handle_cmd(move):
         car.stop_motor()                                       
     # If the received command is "claw_open"
     elif move == "claw_open":
-        # Rotate the servo to 160 degrees to open the mechanical claw
-        car.Servo_set_angle(160)                       
+        # Rotate the servo to 110 degrees to open the mechanical claw
+        car.Servo_set_angle(110)                       
     # If the received command is "claw_close"
     elif move == "claw_close":
-        # Rotate the servo to 70 degrees to close the mechanical claw
-        car.Servo_set_angle(70)                     
+        # Rotate the servo to 60 degrees to close the mechanical claw
+        car.Servo_set_angle(60)                     
 
 # ==================== Connect to WiFi ====================
 # Create a WiFi Station (STA) interface, meaning the development board acts as a device to connect to a router
@@ -295,26 +299,30 @@ while True:
 ##### **8.4.4 Code Explanation:**
 
 - **Libraries**: `network` joins WiFi, `socket` builds the web server, and the soccer-specific car library supplies both the control class and the page HTML (`INDEX_HTML`) — the difference from Lesson 9's standard library.
-- **Command handling**: `handle_cmd()` reads the `move` string from `/cmd?move=...` and calls the matching helper — four directions, `stop`, and `Servo_set_angle(160)` / `(70)` for `Open` / `Close`.
-- **Web server**: a TCP socket binds port 80 and handles one request per loop; `/` serves the page, `/cmd` runs a command, `/distance` returns `0` (no ultrasonic on this car). Each request closes in `finally`.
-- **Shooting**: the clamp parks at 160° on power-on; `Close` writes 70° to launch the ball.
+- **Command handling**: `handle_cmd()` reads the `move` string from `/cmd?move=...` and calls the matching helper — four directions, `stop`, and `Servo_set_angle(110)` / `(60)` for `Open` / `Close`.
+- **Web server**: a TCP socket binds port 80 and handles one request per loop; `/` serves the page, `/cmd` runs a command, `/distance` returns `0` (this sketch does not read the ultrasonic sensor). Each request closes in `finally`.
+- **Shooting**: the clamp parks at 110° on power-on; `Close` writes 60° to launch the ball.
 
 #### **8.5 Parameters:**
 
 | Item | Parameter |
 | --- | --- |
-| Gripper servo | GPIO11; closed 70°, open 160° |
+| Gripper servo | GPIO11; closed 60°, open 110° |
 | Servo signal | 50 Hz, pulse 500–2500 µs |
 | Sweep step | 1° per write, 15 ms delay |
 | Motor channels | A (left) IO40 / IO41, B (right) IO38 / IO21 |
 
 #### **8.6 Wiring:**
 
+
+**⚠️Do not force a servo past its mechanical limit: stalling overheats the gears and drains the battery. Power off immediately if you hear buzzing.**
 All modules are pre-wired during assembly. This table is the reference for checking a fault. **Power off before touching any wire.**
 
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
 | Gripper servo | Signal | GPIO 11 | 5 V supply, common ground |
+
+- **GPIO 11 is shared**: reconnect the gripper servo to GPIO 11 for this lesson after removing the Red LED module used in Lesson 1.
 | Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
@@ -325,18 +333,18 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 (1) The fingers do not move, or only buzz: the signal is not on GPIO11, or a timer conflict. Check the wire on GPIO11; the library's `Claw_Servo_init(11)` must run before the loop.
 
-(2) The jaws snap shut and flick the ball away: `STEP_MS` was set to 0. Keep the 15 ms delay — the 1.37 s sweep gives the ball time to roll in.
+(2) The jaws snap shut and flick the ball away: `STEP_MS` was set to 0. Keep the 15 ms delay — the 0.75 s sweep gives the ball time to roll in.
 
-(3) The fingers buzz at one angle: the servo is stalled against a mechanical limit. Power off, find the free travel by hand, and pull 70° or 160° back a few degrees.
+(3) The fingers buzz at one angle: the servo is stalled against a mechanical limit. Power off, find the free travel by hand, and pull 60° or 110° back a few degrees.
 
-For `ImportError` on the car library, see Section 5.5.
+For `ImportError` on the car library, see Section 5.4.
 
 ##### **8.7.2 Experiment: Soccer Smart Car**
 
-(1) The REPL prints dots forever: wrong `SSID`/`PASSWORD`, or a 5 GHz network. Check spelling and case; ESP32 only supports **2.4 GHz** (same as Lesson 9, see Section 5.5).
+(4) The REPL prints dots forever: wrong `SSID`/`PASSWORD`, or a 5 GHz network. Check spelling and case; ESP32 only supports **2.4 GHz** (same as Lesson 9, see Section 5.5).
 
-(2) The browser says "Cannot reach this site": phone and car are on different networks, mobile data is on, or the router has AP isolation enabled. Join the same SSID, turn off mobile data, and disable AP isolation.
+(5) The browser says "Cannot reach this site": phone and car are on different networks, mobile data is on, or the router has AP isolation enabled. Join the same SSID, turn off mobile data, and disable AP isolation.
 
-(3) Pressing `Close` does not launch the ball: the clamp does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn.
+(6) Pressing `Close` does not launch the ball: the clamp does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn.
 
-(4) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — this car has no pan servo or ultrasonic sensor. Use `Open`/`Close` and the four arrows.
+(7) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — this car has no pan servo or ultrasonic sensor. Use `Open`/`Close` and the four arrows.

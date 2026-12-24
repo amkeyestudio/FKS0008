@@ -163,7 +163,7 @@ After that, click ![a42](./media/a42.png) to show serial monitor and set baud ra
 6. **Baud Rate** - Sets the baud rate you need
 7. **Printing Window**
 
-**About the baud rate (9600 → 115200)**: This first test program uses `Serial.begin(9600)`, so set the Serial Monitor to **9600** to see `Hello Keyestudio!`. Later lessons switch to `Serial.begin(115200)` — a faster rate that suits the ESP32S3's WiFi debugging output. Whenever you open the Serial Monitor, match its bottom-right baud rate to the `Serial.begin(...)` value in that lesson's code: **9600 here, 115200 from the WiFi lessons onward**. A mismatch shows garbled text.
+**About the baud rate (9600 → 115200)**: This first test program uses `Serial.begin(9600)`, so set the Serial Monitor to **9600** to see `Hello Keyestudio!`. Lesson 2 and all later lessons use `Serial.begin(115200)` — a faster rate that suits WiFi debugging output. Whenever you open the Serial Monitor, match its bottom-right baud rate to the `Serial.begin(...)` value in that lesson's code: **9600 in this first test, 115200 from Lesson 2 onward**. A mismatch shows garbled text.
 
 Now that you’re familiar with the steps of uploading code, please continue to learn how to import libraries to Arduino IDE. They are indispensable, as the IDE will report an error if library files are not added.
 

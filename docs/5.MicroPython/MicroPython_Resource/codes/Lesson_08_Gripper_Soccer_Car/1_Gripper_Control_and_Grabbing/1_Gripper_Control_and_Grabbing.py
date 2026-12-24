@@ -4,8 +4,8 @@ from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 import time
 
 STEP_MS = 15               # Delay per degree (ms), smaller is faster
-CLAW_OPEN = 160            # Claw fully open
-CLAW_CLOSE = 70            # Claw closed
+CLAW_OPEN = 110            # Claw fully open
+CLAW_CLOSE = 60            # Claw closed
 
 # Create the car object
 car = Keyes_ESP32S3_4WD()
@@ -24,12 +24,12 @@ time.sleep(1)
 
 # Repeatedly open and close the claw, one degree at a time
 while True:
-    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):       # 70 -> 160: open
+    for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):       # 60 -> 110: open
         car.Claw_Servo_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)
 
-    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1):   # 160 -> 70: close
+    for angle in range(CLAW_OPEN, CLAW_CLOSE - 1, -1):   # 110 -> 60: close
         car.Claw_Servo_set_angle(angle)
         time.sleep_ms(STEP_MS)
     time.sleep_ms(500)

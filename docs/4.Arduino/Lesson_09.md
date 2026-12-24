@@ -88,8 +88,8 @@ const int echoPin = 12;  // Ultrasonic echo pin (IO12)
 
 // ================= Claw Servo Configuration =================
 const int SERVO_PIN = 11;          // Claw servo signal pin
-const int CLAW_OPEN_ANGLE = 160;   // Claw open angle
-const int CLAW_CLOSE_ANGLE = 70;   // Claw close angle
+const int CLAW_OPEN_ANGLE = 110;   // Claw open angle
+const int CLAW_CLOSE_ANGLE = 60;   // Claw close angle
 const int SERVO_STEP = 10;         // Servo adjustment step
 int servoAngle = CLAW_CLOSE_ANGLE;  // Current claw angle, default closed
 int panAngle = 90;                  // Current pan servo angle, default centered
@@ -673,7 +673,7 @@ void loop() {
 | Item | Parameter |
 | --- | --- |
 | Speed range | −255 to +255 (negative reverses, 0 stops) |
-| Gripper Servo | opens 160°, closes 70° |
+| Gripper Servo | opens 110°, closes 60° |
 | Pan servo | centered at 90°, 10° per tap |
 | Ultrasonic thresholds | follow 10/30/50 cm, avoid 15 cm |
 | WiFi | 2.4 GHz only; set the network name and password in the code |
@@ -690,10 +690,10 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Pan servo | Signal | GPIO 42 | `myPan`, carries the ultrasonic |
 | Ultrasonic | TRIG / ECHO | GPIO 13 / 12 | Range finding |
 | Line tracking (PCF8574) | SDA / SCL | GPIO 8 / 9 | I2C address 0x20 |
-| 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Shares pins with I2C; not initialised here |
+| 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Initialised in `setup()` to show a smile; shares pins with I2C |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
-- GPIO8/GPIO9 are shared by the line sensor (I2C) and the matrix (CLK/DIN). The program never starts the matrix, so driving does not conflict; do not run the matrix example at the same time.
+- GPIO8/GPIO9 are shared by the line sensor (I2C) and the matrix (CLK/DIN). `setup()` calls `matrix_display(smile)` once and `loop()` does not refresh the matrix, so driving does not conflict; do not run the matrix example at the same time.
 
 #### **9.9 Troubleshooting:**
 

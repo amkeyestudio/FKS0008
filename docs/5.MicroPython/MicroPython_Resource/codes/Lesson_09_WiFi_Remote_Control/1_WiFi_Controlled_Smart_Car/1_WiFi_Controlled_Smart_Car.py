@@ -26,7 +26,7 @@ TRIG_PIN = 13
 ECHO_PIN = 12
 car.Ultrasonic_init(TRIG_PIN, ECHO_PIN)
 
-# Line-tracking sensor pins (same pins as Lesson 9: SCL=9, SDA=8)
+# Line-tracking sensor pins (same pins as Lesson 6: SCL=9, SDA=8)
 I2C_SCL = 9
 I2C_SDA = 8
 car.Line_init(I2C_SCL, I2C_SDA)
@@ -49,15 +49,15 @@ def set_claw_angle(angle):
     duty = int(pulse_us / 20000 * 65535)
     claw_pwm.duty_u16(duty)
 
-CLAW_OPEN_ANGLE = 160
-CLAW_CLOSE_ANGLE = 70
+CLAW_OPEN_ANGLE = 110
+CLAW_CLOSE_ANGLE = 60
 servoAngle = CLAW_CLOSE_ANGLE
 set_claw_angle(servoAngle)
 
 # ==================== 4. Working Mode and Motion Parameters ====================
 carMode = "manual"  # Current mode: manual / line / avoid / follow
 
-# Base speed for line tracking (as in Lesson 9)
+# Base speed for line tracking (as in Lesson 6)
 LINE_BASE_SPEED = 220
 
 # Distance thresholds for avoidance and following
@@ -78,7 +78,7 @@ def set_mode(m):
 
 # ==================== 5. Autonomous Mode Algorithms ====================
 def run_line():
-    """Five-channel infrared line tracking (Lesson 9 logic)"""
+    """Five-channel infrared line tracking (Lesson 6 logic)"""
     A, B, C, D, E = car.Line_get_data()
     state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E
 

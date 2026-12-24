@@ -299,14 +299,14 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 (2) Garbled or repeated values: the receiver is too close to a strong light source or the code is re-printed on key repeat. Ignore repeats and shield the sensor from direct sunlight.
 
-For library installation (`IRremote.hpp` missing), see Section 4.5.
+For library installation (`IRremote.hpp` missing), see Section 4.4.
 
 ##### **7.8.2 Experiment: Infrared Remote Control Car**
 
-(1) The car does not respond to a key: the key code in the code does not match your remote. Read the actual value with Experiment 1 and update the five `KEY_*` defines.
+(3) The car does not respond to a key: the key code in the code does not match your remote. Read the actual value with Experiment 1 and update the five `KEY_*` defines.
 
-(2) The car moves the wrong way: the motor AIN/BIN pins are reversed. See Section 1.6.
+(4) The car moves the wrong way: the motor AIN/BIN pins are reversed. See Section 2.6.
 
-(3) The car will not stop: `KEY_STOP` (64) is not mapped, or `stop` is not reached in `handleKey()`. Check the `switch` branches.
+(5) The car will not stop: `KEY_STOP` (64) is not mapped, or `stop` is not reached in `handleKey()`. Check the `switch` branches.
 
-(4) It responds only at very short range: the remote battery is weak or the receiver is obstructed. Replace the battery and clear the line of sight.
+(6) It responds only at very short range: the remote battery is weak or the receiver is obstructed. Replace the battery and clear the line of sight.
