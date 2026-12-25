@@ -87,15 +87,15 @@ while True:
 - **Power-on park**: `Claw_Servo_set_angle(CLAW_CLOSE)` closes the fingers at 60°, clear of the 0° dead point. A one-second pause lets the servo settle.
 - **One-degree sweep**: `range(60, 111)` walks 60→110 a degree at a time with `STEP_MS` (15 ms) between writes — about 0.75 s per sweep. The slow return lets the object settle; gripping force comes from stall torque, not a smaller angle.
 
-The gripper mechanism is reused in Lesson 9 (WiFi Car) and Lesson 8 (Soccer Car) to grab or shoot, not just swing back and forth.
+The gripper mechanism is reused in the soccer car experiment of this lesson and in Lesson 9 (WiFi Car) to grab or shoot, not just swing back and forth.
 
 #### **8.4 Experiment 2: Soccer Smart Car**
 
 ##### **8.4.1 Expected Behavior:**
 
-Set `SSID` and `PASSWORD` at the top, upload the soccer-specific library (it contains `INDEX_HTML`), then run the program. Open Thonny's REPL: dots print while it connects, then `WiFi Connected Successfully!` and an `IP address:` — write the IP down (connection steps are the same as Lesson 9).
+Set `SSID` and `PASSWORD` at the top to your own **2.4 GHz** WiFi credentials, upload the soccer-specific library (it contains `INDEX_HTML`), then run the program. Open Thonny's REPL: dots print while it connects, then `WiFi Connected Successfully!` and an `IP address:` — write the IP down.
 
-On a phone on the **same WiFi**, open a browser and enter that IP. Test the movement buttons as in Lesson 9. Then place a ball in the clamp: press `Open`, then `Close` to squeeze and launch it, and `Open` again to reload.
+On a phone on the **same WiFi**, open a browser and enter that IP. The movement buttons (`↑`/`↓`/`←`/`→`/`■`) drive forward, backward, left, right and stop. Then place a ball in the clamp: press `Open`, then `Close` to squeeze and launch it, and `Open` again to reload.
 
 ![Soccer smart car demo](./media/8-2.gif)
 
@@ -300,7 +300,7 @@ while True:
 
 - **Libraries**: `network` joins WiFi, `socket` builds the web server, and the soccer-specific car library supplies both the control class and the page HTML (`INDEX_HTML`) — the difference from Lesson 9's standard library.
 - **Command handling**: `handle_cmd()` reads the `move` string from `/cmd?move=...` and calls the matching helper — four directions, `stop`, and `Servo_set_angle(110)` / `(60)` for `Open` / `Close`.
-- **Web server**: a TCP socket binds port 80 and handles one request per loop; `/` serves the page, `/cmd` runs a command, `/distance` returns `0` (this sketch does not read the ultrasonic sensor). Each request closes in `finally`.
+- **Web server**: a TCP socket binds port 80 and handles one request per loop; `/` serves the page, `/cmd` runs a command, `/distance` returns `0` (this sketch does not read the ultrasonic sensor fitted on the car). Each request closes in `finally`.
 - **Shooting**: the clamp parks at 110° on power-on; `Close` writes 60° to launch the ball.
 
 #### **8.5 Parameters:**
@@ -321,11 +321,11 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
 | Gripper servo | Signal | GPIO 11 | 5 V supply, common ground |
-
-- **GPIO 11 is shared**: reconnect the gripper servo to GPIO 11 for this lesson after removing the Red LED module used in Lesson 1.
 | Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
+
+- **GPIO 11 is shared**: reconnect the gripper servo to GPIO 11 for this lesson after removing the Red LED module used in Lesson 1.
 
 #### **8.7 Troubleshooting:**
 
@@ -341,10 +341,10 @@ For `ImportError` on the car library, see Section 5.4.
 
 ##### **8.7.2 Experiment: Soccer Smart Car**
 
-(4) The REPL prints dots forever: wrong `SSID`/`PASSWORD`, or a 5 GHz network. Check spelling and case; ESP32 only supports **2.4 GHz** (same as Lesson 9, see Section 5.5).
+(4) The REPL prints dots forever: wrong `SSID`/`PASSWORD`, or a 5 GHz network. Check spelling and case; ESP32 only supports **2.4 GHz**. If the browser still cannot open the IP, check that the phone is on the same network and AP isolation is off (see Section 5.5).
 
 (5) The browser says "Cannot reach this site": phone and car are on different networks, mobile data is on, or the router has AP isolation enabled. Join the same SSID, turn off mobile data, and disable AP isolation.
 
 (6) Pressing `Close` does not launch the ball: the clamp does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn.
 
-(7) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — this car has no pan servo or ultrasonic sensor. Use `Open`/`Close` and the four arrows.
+(7) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — the car has the ultrasonic sensor fitted, but this program does not read it and `/distance` returns a fixed `0`. Use `Open`/`Close` and the four arrows.

@@ -13,7 +13,7 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 
 ![Infrared reflection and line tracking](./media/pr6_line_tracking.svg)
 - **Infrared reflectivity**: each probe pairs an IR emitter with a receiver. A white surface reflects the infrared light back (logic HIGH); a black line absorbs it (logic LOW). Five probes therefore report a 5-bit pattern describing where the line sits under the sensor.
-- **I2C I/O expansion**: the PCF8574 is an 8-bit I/O expander at I2C address `0x20`. It turns two wires (`SDA`/`SCL`) into eight digital inputs, so all five probe states can be read in one I2C transaction (`Wire.setClock(400000)` selects fast mode).
+- **I2C I/O expansion**: the PCF8574 is an 8-bit I/O expander at I2C address `0x20`. It turns two wires (`SDA`/`SCL`) into eight digital inputs, so all five probe states can be read over I2C.
 - **Pattern-to-action mapping**: the code packs the five inverted probe readings into a 5-bit `state` and switches on it — centre probe on the line means straight, an off-centre pattern slows or reverses the inner wheel to steer, and `00000` (line lost) keeps turning toward the side where the line was last seen.
 
 #### **6.3 Parts List:**
@@ -92,7 +92,7 @@ void loop()
 ##### **6.4.4 Code Explanation:**
 
 - **I2C expander**: the 5-channel sensor uses a PCF8574 at address `0x20`, so `Wire.h` + `PCF8574.h` read five probes over two pins (SDA GPIO8 / SCL GPIO9). `#define OUTA P4` … maps chip pins to readable names.
-- **One read per loop**: `digitalReadAll()` reads all five probes in a single I2C transaction instead of five separate reads. `Wire.setClock(400000)` uses fast mode.
+- **One read per loop**: `pcf8574.digitalRead()` is called once for each of the five probes (`OUTA`–`OUTE`) every 500 ms, and the five values are printed to the Serial Monitor.
 - **Inverted logic**: the probes read LOW when they see the black line, so the code inverts each value into `A`–`E`.
 
 #### **6.5 Experiment 2: Line-Tracking Car**
@@ -268,7 +268,7 @@ void loop() {
 ##### **6.5.4 Code Explanation:**
 
 - **Tunable speeds**: `BASE_SPEED` (190) drives straight; `SPIN_SPEED` (210) pivots. `lastDir` remembers the last side the line was on, used only when the line vanishes; `START_DELAY_MS` pauses before the first move so you can place the car.
-- **State code**: the five probes combine into a 5-bit value (`state = (A<<4)|(B<<3)|...`). A `switch` maps each pattern to an action — centre/straight, gentle or sharp correction, full spin. The ranging and I2C setup repeat Experiment 1, so they are not re-explained here.
+- **State code**: the five probes combine into a 5-bit value (`state = (A<<4)|(B<<3)|...`). A `switch` maps each pattern to an action — centre/straight, gentle or sharp correction, full spin. The I2C setup repeats Experiment 1, so it is not re-explained here.
 - **Off-line recovery**: pattern `00000` uses `lastDir` to keep turning toward where the line was last seen instead of stopping dead.
 
 #### **6.6 Parameters:**

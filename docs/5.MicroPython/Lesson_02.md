@@ -186,7 +186,7 @@ Use the chart above to identify the pitch, then find the corresponding frequency
 | --- | --- |
 | Buzzer pin | GPIO 10 (onboard buzzer) |
 | Note frequency | `doremi[]`: 262–494 Hz (low), 523–988 Hz (medium), 1047–1967 Hz (high) |
-| Tone control | Arduino `tone(pin, frequency)` / `noTone(pin)`; MicroPython `car.Buzzer_init(10)` + `car.Buzzer_play(...)` |
+| Tone control | `car.Buzzer_init(10)` + `car.Buzzer_play(...)` |
 | Beat / pause | Base beat 200 ms (`meter[i] * 200`), 20 ms gap between notes, 2000 ms pause before looping |
 
 #### **2.7 Wiring:**

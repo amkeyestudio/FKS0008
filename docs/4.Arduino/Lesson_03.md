@@ -28,7 +28,7 @@ Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time o
 
 ##### **3.4.1 Expected Behavior:**
 
-After power-on, the 8×16 matrix displays a steady smiling face. The pattern is held by repeatedly sending the same 16-byte bitmap over the clock/data pins. If the display is blank or garbled, check CLK (GPIO9) and DIN (GPIO8).
+After power-on, the 8×16 matrix clears once, then cycles through three stages: a heart for 3 seconds, a smiling face for 2 seconds, and a left-scrolling smile that shifts one column every 150 ms. The cycle repeats continuously. If the display is blank or garbled, check CLK (GPIO9) and DIN (GPIO8).
 
 ![8×16 LED matrix demo](./media/3-1.gif)
 
@@ -159,8 +159,8 @@ void IIC_end() {
 
 ##### **3.4.4 Code Explanation:**
 
-- **Libraries**: `Wire.h` handles I2C; the dot matrix is driven through a simple clock/data (`CLK`/`DIN`) interface.
-- **Bitmap**: the smile is stored as 16 bytes, one per column. `matrix_display()` sends each byte over the interface; changing the bytes changes the picture.
+- **Pins and idle state**: `CLK_Pin` (GPIO9) and `DIN_Pin` (GPIO8) are set as outputs and driven HIGH at idle; `setup()` clears the display by sending 16 zero bytes.
+- **Bitmaps**: `heart[]` and `smile[]` each store 16 bytes, one per column. `matrix_display()` sends either array over the clock/data interface; changing the bytes changes the picture.
 - **Timing**: `IIC_start()` / `IIC_send()` / `IIC_end()` implement the clock/data handshake — a small `delayMicroseconds()` between transitions sets the speed.
 - **Shared pins**: CLK/DIN are GPIO9/8, the same pins as the line sensor's I2C. Only one is active at a time; do not run both examples together.
 

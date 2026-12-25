@@ -12,7 +12,7 @@ Start with the smallest building blocks: light an LED and fade it smoothly with 
 ![PWM duty cycle and LED brightness](./media/pr1_pwm.svg)
 - **Digital output**: setting a GPIO HIGH (3.3 V) sources current through the current-limiting resistor and lights the LED; setting it LOW (0 V) turns the LED off. The resistor protects both the LED and the GPIO from excessive current.
 - **PWM (pulse-width modulation)**: instead of holding the pin steadily HIGH, the chip switches it between HIGH and LOW very quickly. The **duty cycle** is the fraction of each period spent HIGH — 0% is off, 100% is full brightness. The eye averages the rapid pulses into a perceived brightness.
-- **Bit depth and frequency**: Arduino's 8-bit `analogWrite()` gives 256 duty steps (0–255); MicroPython's `PWM(Pin(11), freq=1000)` uses `duty_u16()` from 0 to 65535 at 1000 Hz. A frequency high enough to be invisible (around 1 kHz) makes the fade look smooth instead of flickering.
+- **Bit depth and frequency**: `PWM(Pin(11), freq=1000)` uses `duty_u16()` from 0 to 65535 at 1000 Hz. A frequency high enough to be invisible (around 1 kHz) makes the fade look smooth instead of flickering.
 
 #### **1.3 Parts List:**
 
@@ -130,7 +130,7 @@ while True:
 | --- | --- |
 | LED pin | GPIO 11; `HIGH` lights the LED, `LOW` turns it off |
 | Blink interval | 1000 ms on / 1000 ms off |
-| PWM brightness | Arduino `analogWrite`: 0–255; MicroPython `PWM(Pin(11), freq=1000)` + `duty_u16`: 0–65535 |
+| PWM brightness | `PWM(Pin(11), freq=1000)` + `duty_u16`: 0–65535 |
 
 #### **1.7 Wiring:**
 

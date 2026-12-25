@@ -93,15 +93,15 @@ void loop() {
 - **Power-on park**: `write(60)` closes the fingers at startup, clear of the 0° dead point where the gears would stall. One second later `loop()` takes over.
 - **One-degree sweep**: `pos` walks 60→110 a degree at a time with `STEP_DELAY` (15 ms) between writes — about 0.75 s per sweep. The slow return (110→60) lets the object settle; gripping force comes from stall torque, not a smaller angle.
 
-The gripper mechanism is reused in Lesson 9 (WiFi Car) and Lesson 8 (Soccer Car) to grab or shoot, not just swing back and forth.
+The gripper mechanism is reused in the soccer car experiment of this lesson and in Lesson 9 (WiFi Car) to grab or shoot, not just swing back and forth.
 
 #### **8.4 Experiment 2: Soccer Smart Car**
 
 ##### **8.4.1 Expected Behavior:**
 
-Set your WiFi name and password, keep `webpage.h` beside `2_Soccer_Smart_Car.ino`, and upload. Power on and open the Serial Monitor at **115200**: dots print while it connects, then an `IP address:` — write it down (connection steps are the same as Lesson 9).
+Set `ssid` and `password` at the top of the sketch to your own **2.4 GHz** WiFi credentials, keep `webpage.h` beside `2_Soccer_Smart_Car.ino`, and upload. Power on and open the Serial Monitor at **115200**: dots print while it connects, then an `IP address:` — write it down.
 
-On a phone on the **same WiFi**, open a browser and enter the IP. The movement buttons (`↑`/`↓`/`←`/`→`/`■`) work as in Lesson 9. To shoot, place a ball in the clamp, press `Open` then `Close` to squeeze and launch it, and `Open` again to reload.
+On a phone on the **same WiFi**, open a browser and enter that IP. The movement buttons (`↑`/`↓`/`←`/`→`/`■`) drive forward, backward, left, right and stop. To shoot, place a ball in the clamp, press `Open` then `Close` to squeeze and launch it, and `Open` again to reload.
 
 ![Soccer smart car demo](./media/8-2.gif)
 
@@ -278,7 +278,7 @@ void loop() {
 
 - **Libraries**: `WiFi.h` + `WebServer.h` join the router and serve HTTP; `ESP32Servo.h` drives the clamp servo on GPIO11; `webpage.h` holds the page HTML as `index_html`.
 - **Web server**: `server(80)` opens port 80. `handleCmd()` reads the `move` parameter from `/cmd?move=...` and runs the matching action — four directions, `stop`, and `myServo.write(110)` / `write(60)` for `Open` / `Close`. Every branch ends with `server.send(200, ..., "OK")` to acknowledge the click.
-- **Shooting**: the servo parks at 110° (open) on power-on; `Close` writes 60° to squeeze and launch the ball. `/distance` returns a fixed `0` because this sketch does not read the ultrasonic sensor, so the `+`/`-` buttons and distance readout on the page are inactive.
+- **Shooting**: the servo parks at 110° (open) on power-on; `Close` writes 60° to squeeze and launch the ball. `/distance` returns a fixed `0` because this sketch does not read the ultrasonic sensor fitted on the car, so the `+`/`-` buttons and distance readout on the page are inactive.
 - **Loop**: `loop()` only calls `server.handleClient()` to keep answering requests.
 
 #### **8.5 Parameters:**
@@ -299,11 +299,11 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
 | Gripper servo | Signal | GPIO 11 | 5 V supply, common ground |
-
-- **GPIO 11 is shared**: reconnect the gripper servo to GPIO 11 for this lesson after removing the Red LED module used in Lesson 1.
 | Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
+
+- **GPIO 11 is shared**: reconnect the gripper servo to GPIO 11 for this lesson after removing the Red LED module used in Lesson 1.
 
 #### **8.7 Troubleshooting:**
 
@@ -321,10 +321,10 @@ For library installation (`ESP32Servo.h` missing), see Section 4.4.
 
 (4) `webpage.h: No such file or directory` when compiling: put `webpage.h` beside `2_Soccer_Smart_Car.ino` before compiling — do not upload the `.ino` alone.
 
-(5) The Serial Monitor prints dots forever: wrong WiFi credentials, or a 5 GHz network. Check spelling and case; ESP32 only supports **2.4 GHz** (connection troubleshooting is the same as Lesson 9, see Section 4.5).
+(5) The Serial Monitor prints dots forever: wrong WiFi credentials, or a 5 GHz network. Check spelling and case; ESP32 only supports **2.4 GHz**. If the browser still cannot open the IP, check that the phone is on the same network and AP isolation is off (see Section 4.5).
 
 (6) The browser says "Cannot reach this site": phone and car are on different networks, mobile data is on, or the router has AP isolation enabled. Join the same SSID, turn off mobile data, and disable AP isolation.
 
 (7) Pressing `Close` does not launch the ball: the clamp does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn is not slipping.
 
-(8) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — this car has no pan servo or ultrasonic sensor. Use `Open`/`Close` and the four arrows.
+(8) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — the car has the ultrasonic sensor fitted, but this sketch does not read it and `/distance` returns a fixed `0`. Use `Open`/`Close` and the four arrows.

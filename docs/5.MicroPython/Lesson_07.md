@@ -11,7 +11,7 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 ![NEC infrared remote protocol frame](./media/pr7_nec.svg)
 - **Infrared carrier and NEC frames**: the remote sends infrared light modulated onto a 38 kHz carrier. The NEC protocol packs each key press into a frame with an address code, an 8-bit command code, and an inverted copy of the command for error checking.
-- **Decoded command bytes**: the receiver module demodulates the carrier and the `IRremote` library decodes the frame, so the program reads a single number (`decodedIRData.command`) rather than raw pulses — for example 70 for Up and 64 for Stop on this 17-key remote.
+- **Decoded command bytes**: the receiver module demodulates the carrier and `NEC_8` from `ir_rx.nec` decodes the frame, calling `ir_callback(data, addr, ctrl)` with a single command byte — for example 70 for Up and 64 for Stop on this 17-key remote.
 - **Mapping to actions**: Experiment 1 prints the raw key codes; Experiment 2 assigns five of them (`KEY_UP`, `KEY_DOWN`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_STOP`) to motor actions. With a different remote, re-read the codes and edit only those five definitions.
 
 #### **7.3 Parts List:**

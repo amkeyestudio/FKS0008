@@ -258,7 +258,7 @@ while True:
 
 ##### **5.6.4 Code Explanation:**
 
-- **Trigger**: `closeDistanceAvoid` is 15 cm here — within 15 cm the car brakes and scans; beyond it, it drives forward.
+- **Trigger**: `closeDistanceAvoid` is 15 cm here — within 15 cm the car brakes and scans; beyond it, it drives forward. Note that `distance <= 15` does not exclude `0`, so an invalid (timed-out) reading of 0 also triggers the brake-and-scan branch.
 - **Scan and choose**: the servo sweeps 180° (left), 0° (right), back to 90°. Each turn waits 300 ms so the servo settles before measuring; the car turns toward the side with more room.
 - **Safe start**: `car.stop_motor()` and a centred servo on startup prevent a lurch. Ranging reuses Experiment 1's function.
 
@@ -297,12 +297,11 @@ For library or REPL problems, see Section 5.5.
 
 ##### **5.9.2 Experiment: Ultrasonic Following Car**
 
-(4) The car does not follow: check the three bands — 30–50 cm forward, 10–30 cm stop, under 10 cm back. Thresholds must match the code.
-
-(5) The car stops or turns when there is no obstacle: an invalid reading returns 0, and this lesson's avoidance code treats `0 <= 15 cm` as an obstacle, so it scans left and right. Check the wiring and aim the sensor at a flat surface; prop the car up while testing.
-
+(4) The car does not follow: check the three bands — 30–50 cm forward, 10–30 cm stop, under 10 cm back. Thresholds must match the code. The back-up branch uses `distance > 0`, so a timed-out reading of 0 is excluded and does not make the car reverse.
 
 ##### **5.9.3 Experiment: Ultrasonic Avoidance Car**
+
+(5) The car stops or turns when there is no obstacle: an invalid reading returns 0, and this experiment's condition `distance <= 15` does not exclude 0, so a timed-out reading is treated as a near obstacle and makes the car brake and scan left and right. Check the wiring and aim the sensor at a flat surface; prop the car up while testing.
 
 (6) The car crashes instead of avoiding: the reading never drops below `closeDistanceAvoid` (15 cm), or the servo does not sweep. Check the sensor and servo.
 

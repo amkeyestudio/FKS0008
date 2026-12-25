@@ -84,14 +84,15 @@ void loop() {
 
 ##### **4.5.1 Expected Behavior:**
 
-After power-on, watch the motors:
+After power-on, the motors run a fixed-speed, five-step loop at full PWM duty (255), two seconds per step:
 
-1. They accelerate smoothly from rest into forward rotation.
-2. They hold full speed for about two seconds, then decelerate to a stop.
-3. After a one-second pause they accelerate in reverse, then demonstrate left and right in-place turns.
-4. The sequence stops for two seconds and repeats.
+1. Forward for 2 seconds.
+2. Backward for 2 seconds.
+3. Turn left in place for 2 seconds (left wheel reverses, right wheel goes forward).
+4. Turn right in place for 2 seconds (left wheel goes forward, right wheel reverses).
+5. Stop for 2 seconds, then repeat.
 
-The Serial Monitor at **115200** prints the current step (e.g. "Forward", "Turn Left").
+The Serial Monitor at **115200** prints two startup lines only ("Motor driver system initializing..." and "Initialization complete, starting execution!"); it does not print each step.
 
 ![Motor driving demo](./media/4-2.gif)
 
@@ -198,7 +199,7 @@ void loop() {
 ##### **4.5.4 Code Explanation:**
 
 - **Pins and PWM**: pin macros keep wiring in one place. `ledcAttach(MOTOR_AEN, 1000, 8)` sets a 1000 Hz, 8-bit PWM channel (duty 0–255); direction pins use `pinMode(OUTPUT)`. In ESP32 Arduino Core 3.x the pin itself is the channel — no separate channel number.
-- **Motion logic**: `forward()` sets AIN/BIN HIGH and writes PWM to AEN/BEN. `left()`/`right()` differ the two wheel speeds to pivot in place. `back()` reverses the direction pins.
+- **Motion logic**: `forward()` sets AIN/BIN HIGH and writes PWM to AEN/BEN. `left()`/`right()` set the two direction pins oppositely so the wheels counter-rotate and the car pivots in place. `back()` reverses both direction pins.
 
 #### **4.6 Parameters:**
 

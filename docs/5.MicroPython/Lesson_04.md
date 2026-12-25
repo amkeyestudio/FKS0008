@@ -93,14 +93,15 @@ while True:
 
 ##### **4.5.1 Expected Behavior:**
 
-After power-on, watch the motors:
+After power-on, the motors run a fixed-speed, five-step loop at full speed (255), two seconds per step:
 
-1. They accelerate smoothly into forward rotation, hold full speed for about one second, then decelerate to a stop.
-2. They accelerate smoothly in reverse for about 0.6 s.
-3. The car turns left in place (left wheel reverse, right wheel forward) for two seconds, then right in place for two seconds.
-4. It stops for two seconds and repeats.
+1. Forward for 2 seconds.
+2. Backward for 2 seconds.
+3. Turn left in place for 2 seconds (left wheel reverses, right wheel goes forward).
+4. Turn right in place for 2 seconds (left wheel goes forward, right wheel reverses).
+5. Stop for 2 seconds, then repeat.
 
-The REPL prints the current step (e.g. "Forward", "Turn Left").
+The REPL prints the current step name ("Forward", "Backward", "Turn Left", "Turn Right", "Stop") before each action.
 
 ![Motor driving demo](./media/4-2.gif)
 
@@ -203,7 +204,7 @@ while True:
 ##### **4.5.4 Code Explanation:**
 
 - **Setup**: `car = Keyes_ESP32S3_4WD()` creates the control object; `Motor_init()` binds the four motor pins (two direction, two PWM). `car.stop_motor()` brakes on startup so the car cannot lurch.
-- **Motion**: `car.forward(...)`, `car.back(...)`, `car.left(...)`, `car.right(...)`, `car.stop_motor()` cover the five states. Speed is a 0–255 value; `left()`/`right()` differ the two wheels to pivot in place.
+- **Motion**: `car.forward(...)`, `car.back(...)`, `car.left(...)`, `car.right(...)`, `car.stop_motor()` cover the five states. Speed is a 0–255 value; `left()`/`right()` counter-rotate the two wheels to pivot in place.
 
 #### **4.6 Parameters:**
 

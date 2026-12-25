@@ -15,8 +15,8 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 ![WiFi STA and HTTP request/response](./media/pr9_http.svg)
 - **WiFi STA mode**: in station mode the ESP32S3 joins an existing 2.4 GHz router as a client and receives an IP address on the same local network as your phone. ESP32 does not support 5 GHz networks, so the router must be 2.4 GHz.
-- **HTTP request/response on port 80**: the board runs an HTTP server on the default port 80. Opening its IP sends a `GET /` request, and the server replies with the control page stored in `webpage.h`. Pressing a button sends `GET /cmd?move=...`, which the server maps to a handler that drives the motors or servos and returns "OK".
-- **State between requests**: HTTP is request-driven, so the page does not continuously stream commands. `loop()` keeps applying the current `carMode` (`manual`, `line`, `avoid`, `follow`) and motor state between requests; each button press or mode switch updates that state.
+- **HTTP request/response on port 80**: the board runs an HTTP server on the default port 80. Opening its IP sends a `GET /` request, and the server replies with the control page stored in `INDEX_HTML`. Pressing a button sends `GET /cmd?move=...`, which the server maps to a handler that drives the motors or servos and returns "OK".
+- **State between requests**: HTTP is request-driven, so the page does not continuously stream commands. The `while True` loop keeps applying the current `carMode` (`manual`, `line`, `avoid`, `follow`) and motor state between requests; each button press or mode switch updates that state.
 
 #### **9.3 Parts List:**
 
@@ -47,7 +47,7 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 ##### **9.4.2 Test Code:**
 
-- **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 1.7.
+- **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 2.6.
 
 :::{admonition} Note
 :class: note
@@ -364,7 +364,7 @@ Four points matter here:
 - **Two servos, two methods**: the pan servo uses the library (`car.Servo_init(42)` / `Servo_set_angle()`); the gripper uses a small local PWM helper `set_claw_angle()` with the same 50 Hz / 500–2500 µs timing.
 - **Reusing one distance number**: `Ultrasonic_measure_distance()` returns 0 on an invalid reading. `run_avoidance()` treats non-positive as "clear" and drives forward — keep the car propped up while testing. `run_follow()` uses 10/30/50 cm thresholds.
 
-The Arduino version uses a 14-case `switch` with a `lastDir` memory; this MicroPython version is deliberately simpler (five state groups, fixed `left()`/`right()` calls). Both follow the same black-line logic but behave differently on a sharp corner.
+This MicroPython version uses five state groups with fixed `left()`/`right()` calls, keeping the line-tracking logic compact.
 
 #### **9.5 Experiment 2: ESP32S3 WiFi Basics (reference):**
 
@@ -376,7 +376,7 @@ A small program connects to your router and prints `Connecting to WiFi...`, then
 
 ##### **9.5.2 Test Code:**
 
-- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
+- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 2.6.
 
 Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
 
@@ -423,7 +423,7 @@ After running, Thonny's REPL prints dots while connecting, then `WiFi connected`
 
 ##### **9.6.2 Test Code:**
 
-- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
+- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 2.6.
 
 Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
 

@@ -46,7 +46,7 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 
 ##### **9.4.2 Test Code:**
 
-- **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 1.7.
+- **Wiring check first**: this experiment uses the whole car — motors, two servos, ultrasonic and line sensor are all pre-wired during assembly. Confirm the battery is connected and the motor-driver GND shares the board GND before powering on; see the wiring table in Section 2.6.
 
 :::{admonition} Note
 :class: note
@@ -523,7 +523,7 @@ A small program connects to your router and prints `Connected to WiFi` plus the 
 
 ##### **9.5.2 Test Code:**
 
-- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
+- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 2.6.
 
 Replace `ssid`/`password` with your own 2.4 GHz credentials.
 
@@ -570,7 +570,7 @@ After uploading, the Serial Monitor at **115200** prints dots while connecting, 
 
 ##### **9.6.2 Test Code:**
 
-- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 1.7.
+- **Wiring check first**: this experiment needs no extra wiring — just the WiFi antenna snapped on and a USB cable to the computer. See the wiring table in Section 2.6.
 
 Replace `ssid`/`password` with your own 2.4 GHz credentials.
 
