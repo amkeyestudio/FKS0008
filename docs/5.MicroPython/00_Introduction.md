@@ -52,7 +52,7 @@ Please download the corresponding version according to your requirements.
 
 ### 5.2.1 Installer
 
-Download the app according to your operation system. Here we demonstrate under <span style="background:#ff0;color:#000">64bit Windows 10</span> to download `Installer with 64-bit Python 3.10`.
+Download the app according to your operating system. Here we demonstrate under <span style="background:#ff0;color:#000">64bit Windows 10</span> to download `Installer with 64-bit Python 3.10`.
 
 (1) Click ![1204](./media/thonny-8-1789957334189-8.png) and you will see “Select Setup Install Mode”. Choose **Install for me only**.
 
@@ -96,7 +96,7 @@ Download the app according to your operation system. Here we demonstrate under <
 
 ### 5.2.2 Portable Variant
 
-Download the app according to your operation system. Here we demonstrate under <span style="background:#ff0;color:#000">64bit Windows 10</span> to download `Installer with 64-bit Python 3.10`.
+Download the portable version of Thonny according to your operating system. Here we demonstrate under <span style="background:#ff0;color:#000">64bit Windows 10</span> to download the portable package (no installation required).
 
 (1) Click ![1105](./media/thonny-19-1789957334189-19.png) to start Thonny and choose a language.
 

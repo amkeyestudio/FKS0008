@@ -146,8 +146,8 @@ while True:  # Start an infinite loop; as long as power is on, the car will keep
 
 ##### **5.5.4 Code Explanation:**
 
-- **Thresholds**: `safeDistance` (30), `closeDistanceFollow` (10), `maxDistance` (50) set the follow bands. The ranging code from Experiment 1 is reused.
-- **Three bands**: 30–50 cm → `car.forward`; 10–30 cm (or beyond 50) → `car.stop_motor`; under 10 cm → `car.back`. The `if/elif/elif` chain runs exactly one action per loop.
+- **Thresholds**: the follow bands use literal values 30 cm (forward start), 10 cm (reverse limit), and 50 cm (upper follow limit) directly in the comparison chain. The ranging code from Experiment 1 is reused.
+- **Three bands**: 30–50 cm → `car.forward`; 10–30 cm (or beyond 50) → `car.stop_motor`; 1–9 cm (`distance > 0`) → `car.back`. The `if/elif/elif` chain runs exactly one action per loop. A reading of 0 (time-out / no echo) matches none of the three branches, so the motors keep their previous state.
 
 #### **5.6 Experiment 3: Ultrasonic Obstacle-Avoidance Car**
 
@@ -258,7 +258,7 @@ while True:
 
 ##### **5.6.4 Code Explanation:**
 
-- **Trigger**: `closeDistanceAvoid` is 15 cm here — within 15 cm the car brakes and scans; beyond it, it drives forward. Note that `distance <= 15` does not exclude `0`, so an invalid (timed-out) reading of 0 also triggers the brake-and-scan branch.
+- **Trigger**: the avoidance threshold is 15 cm here — within 15 cm the car brakes and scans; beyond it, it drives forward. Note that `distance <= 15` does not exclude `0`, so an invalid (timed-out) reading of 0 also triggers the brake-and-scan branch.
 - **Scan and choose**: the servo sweeps 180° (left), 0° (right), back to 90°. Each turn waits 300 ms so the servo settles before measuring; the car turns toward the side with more room.
 - **Safe start**: `car.stop_motor()` and a centred servo on startup prevent a lurch. Ranging reuses Experiment 1's function.
 
@@ -303,7 +303,7 @@ For library or REPL problems, see Section 5.5.
 
 (5) The car stops or turns when there is no obstacle: an invalid reading returns 0, and this experiment's condition `distance <= 15` does not exclude 0, so a timed-out reading is treated as a near obstacle and makes the car brake and scan left and right. Check the wiring and aim the sensor at a flat surface; prop the car up while testing.
 
-(6) The car crashes instead of avoiding: the reading never drops below `closeDistanceAvoid` (15 cm), or the servo does not sweep. Check the sensor and servo.
+(6) The car crashes instead of avoiding: the reading never drops below 15 cm, or the servo does not sweep. Check the sensor and servo.
 
 (7) It turns the wrong way: the code turns toward the side with the *larger* distance (more room). Swap the comparison if your layout differs.
 

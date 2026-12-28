@@ -259,7 +259,7 @@ void stopMotor() {
 
 - **Thresholds**: `safeDistance` (30), `closeDistance` (10), `maxDistance` (50) set the follow bands. Change these to retune following; the ranging code from Experiment 1 is reused unchanged.
 - **Three bands**: 30–50 cm → forward; 10–30 cm (or beyond 50) → stop; under 10 cm → back. The `if/else if/else` chain covers each band exactly once.
-- **Motor output**: `forward()`/`back()` set the direction pins (AIN/BIN) and `ledcWrite()` sets PWM speed (−255…255). `delay(100)` at the loop end limits how often the car reacts.
+- **Motor output**: `forward()`/`back()` set the direction pins (AIN/BIN) and `ledcWrite()` sets PWM speed (0–255). `delay(100)` at the loop end limits how often the car reacts.
 
 #### **5.6 Experiment 3: Ultrasonic Obstacle-Avoidance Car**
 

@@ -18,7 +18,7 @@ Parts used in this project:
 | Car Track ×1 | Geared Motor with wheel ×4 |  |
 | ![](../media/wps31.jpg) | ![](../media/wps20.jpg) |  |
 
-**⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own LEGO pieces and color items before starting — they are not supplied in the kit.**
+**⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own color items before starting — they are not supplied in the kit.**
 
 **Mounting**: see [1. Module Installation](./Extension_01_Module_Installation.md) for the TinyVision module installation and wiring.
 
@@ -296,7 +296,7 @@ void loop() {
 
 - **Vision module**: `AiCam.h` drives TinyVision; `cam.setMode(LINE)` returns the line's offset from image centre. `OFFSET_SIGN` and `MOTOR_SWAP` at the top let you correct a mirrored image or reversed motor wiring.
 - **Steering**: the offset is fed to the motor drive functions — the further the line is from centre, the stronger the correction. `BASE_SPEED` sets the forward speed.
-- **Loop**: each cycle reads the offset and adjusts the two wheel speeds; the same I2C and motor pins as the line-tracking lesson are used.
+- **Loop**: each cycle reads the offset and adjusts the two wheel speeds; the motor pins are the same as in the line-tracking lesson, while the vision module uses a serial connection (IO18 RX / IO17 TX) instead of I2C.
 
 ## 3.7 Parameters
 

@@ -11,7 +11,7 @@ Sound is the second output channel. A passive buzzer turns an electrical frequen
 
 ![Buzzer square-wave frequency and pitch](./media/pr2_buzzer.svg)
 - **Sound from a square wave**: a passive buzzer has a diaphragm driven by an electrical oscillation. The **frequency** (Hz) determines the pitch — higher frequency means a higher note — and the time the signal stays on determines the note's duration. `car.Buzzer_play(frequency, duration)` produces this square wave for the given time.
-- **Encoding a melody**: a tune is a sequence of (frequency, duration) pairs. `doremi[]` maps numbered musical notation (Do–Si in three octaves) to frequencies, `happybirthday[]` stores the note indices, and `meter[]` × 200 ms sets each beat length.
+- **Encoding a melody**: a tune is a sequence of (frequency, duration) pairs. The library provides `car.Buzzer_play_*()` helpers for individual Do–Si notes and `car.Buzzer_play_Music()` to play a melody from its note and beat tables (`HAPPY_BIRTHDAY` and `METER`).
 - **Active vs passive buzzers**: a passive buzzer needs an external oscillating signal such as `car.Buzzer_play()`, so it can play different notes. An active buzzer contains its own oscillator and only sounds at one fixed pitch — if you hear a steady buzz instead of a melody, the buzzer is an active type.
 
 #### **2.3 Parts List:**
@@ -94,7 +94,7 @@ while True:
 ##### **2.4.4 Code Explanation:**
 
 - **Setup**: `BUZZER_PIN` names the GPIO; `car.Buzzer_init(BUZZER_PIN)` prepares it for output.
-- **Tone**: the PWM frequency sets the pitch (Hz); changing `freq` plays different notes. Setting duty to 0 stops the sound. Alternating frequencies with a delay produces a melody.
+- **Tone**: the PWM frequency sets the pitch (Hz); `car.Buzzer_play(frequency, duration)` plays one note at the given frequency and duration. Alternating frequencies with a delay produces a melody.
 
 #### **2.5 Experiment 2: Birthday Song:**
 
@@ -185,9 +185,9 @@ Use the chart above to identify the pitch, then find the corresponding frequency
 | Item | Parameter |
 | --- | --- |
 | Buzzer pin | GPIO 10 (onboard buzzer) |
-| Note frequency | `doremi[]`: 262–494 Hz (low), 523–988 Hz (medium), 1047–1967 Hz (high) |
+| Note frequency | set by the `car.Buzzer_play_*()` helpers or by the `frequency` argument of `car.Buzzer_play(frequency, duration)` |
 | Tone control | `car.Buzzer_init(10)` + `car.Buzzer_play(...)` |
-| Beat / pause | Base beat 200 ms (`meter[i] * 200`), 20 ms gap between notes, 2000 ms pause before looping |
+| Beat / pause | controlled by the `METER` beat list passed to `car.Buzzer_play_Music(HAPPY_BIRTHDAY, METER)`; timing details are handled inside the library |
 
 #### **2.7 Wiring:**
 

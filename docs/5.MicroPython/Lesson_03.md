@@ -96,8 +96,8 @@ while True:
 
 | Item | Parameter |
 | --- | --- |
-| Clock pin | GPIO 9 (`CLK_Pin` / `CLK_PIN`) |
-| Data pin | GPIO 8 (`DIN_Pin` / `DIN_PIN`) |
+| Clock pin | GPIO 9 (`CLK_PIN`) |
+| Data pin | GPIO 8 (`DIN_PIN`) |
 | Display data | 16 bytes, one byte per column (8 bits = 8 rows) |
 | Protocol | Two-wire simulated I2C-like serial transfer (CLK high latches data) |
 

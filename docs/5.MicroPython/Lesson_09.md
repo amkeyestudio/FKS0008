@@ -525,7 +525,7 @@ while True:
 
 | Item | Parameter |
 | --- | --- |
-| Speed range | −255 to +255 (negative reverses, 0 stops) |
+| Speed range | 0–255 (8-bit PWM duty; direction is set by the AIN/BIN pins) |
 | Gripper Servo | opens 110°, closes 60° |
 | Pan servo | centered at 90°, 10° per tap |
 | Ultrasonic thresholds | follow 10/30/50 cm, avoid 15 cm |

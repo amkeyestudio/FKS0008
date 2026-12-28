@@ -212,7 +212,7 @@ while True:
 | --- | --- |
 | Pan servo | IO42; 50 Hz, pulse 500–2500 µs |
 | Motor channels | A (left) IO40 / IO41, B (right) IO38 / IO21 |
-| Speed range | −255 to +255 (negative reverses, 0 stops) |
+| Speed range | 0–255 (8-bit PWM duty; direction is set by the AIN/BIN pins) |
 
 #### **4.7 Wiring:**
 

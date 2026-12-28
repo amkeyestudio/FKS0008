@@ -18,7 +18,7 @@ Parts used in this project:
 | Car Track ×1 | Geared Motor with wheel ×4 |  |
 | ![](../media/wps31.jpg) | ![](../media/wps20.jpg) |  |
 
-**⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own LEGO pieces and color items before starting — they are not supplied in the kit.**
+**⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own color items before starting — they are not supplied in the kit.**
 
 **Mounting**: see [1. Module Installation](./Extension_01_Module_Installation.md) for the TinyVision module installation and wiring.
 

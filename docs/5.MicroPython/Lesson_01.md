@@ -128,7 +128,7 @@ while True:
 
 | Item | Parameter |
 | --- | --- |
-| LED pin | GPIO 11; `HIGH` lights the LED, `LOW` turns it off |
+| LED pin | GPIO 11; `value(1)` lights the LED, `value(0)` turns it off |
 | Blink interval | 1000 ms on / 1000 ms off |
 | PWM brightness | `PWM(Pin(11), freq=1000)` + `duty_u16`: 0–65535 |
 
@@ -138,7 +138,7 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
-| Red LED module | Signal | GPIO 11 | `HIGH` = on, `LOW` = off; PWM-capable |
+| Red LED module | Signal | GPIO 11 | `value(1)` = on, `value(0)` = off; PWM-capable |
 
 - **GPIO 11 is shared**: the gripper servo uses GPIO 11 after assembly. For this lesson, disconnect the gripper servo from GPIO 11 and connect the Red LED module there instead; reconnect the gripper from Lesson 8 onward.
 
