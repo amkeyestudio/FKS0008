@@ -1,5 +1,3 @@
-This chapter prepares your computer and the board. It is not a lesson — once Thonny connects and you can run the test in Section 5.3, go straight to Lesson 1.
-
 ## 5.1 Downloading the resources
 
 The MicroPython resource pack contains the sample programs and the board-level library used in this course. Download it first.

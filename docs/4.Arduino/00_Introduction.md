@@ -1,5 +1,3 @@
-This chapter prepares your computer and the board. It is not a lesson — once you can upload the test program in Section 4.3, go straight to Lesson 1.
-
 ## 4.1 Downloading the resources
 
 The Arduino resource pack contains all the example code and libraries used in this course. Download it first — every lesson depends on it.
