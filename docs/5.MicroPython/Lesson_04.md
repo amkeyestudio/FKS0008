@@ -4,7 +4,7 @@
 
 ![Servo and motor car](./media/lesson_04.jpg)
 
-This is where the car learns to move. A servo holds an exact angle; two DC motors drive the wheels through an H-bridge. Master both and every later project becomes a variation of these two skills.
+This is where the car learns to move. A servo holds an exact angle; four DC motors (two per side, driven as left/right pairs through an H-bridge) drive the wheels. Master both and every later project becomes a variation of these two skills.
 
 #### **4.2 Principle:**
 
@@ -14,17 +14,17 @@ A servo is a closed-loop positioning device rather than a plain motor: give it a
 
 ##### **4.2.1 PWM input**
 
-The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets the target angle: 0.5 ms for 0°, 1.5 ms for 90°, 2.5 ms for 180°, approximately linear across the travel. Equivalently, 1 ms gives 45° and 2 ms gives 135°.
+The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets the target angle: 0.5 ms for 0°, 1.5 ms for 90°, 2.5 ms for 180°, approximately linear across the travel. Equivalently, 1 ms gives 45° and 2 ms gives 135°. This lesson converts angles to a 500–2500 µs pulse; the Arduino sketches use 500–2400 µs for the pan servo (Lessons 5 and 9) and 500–2500 µs for the gripper servo (Lesson 8).
 
 #### **4.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | Servo ×1 | Geared Motor with wheel ×4 |  |
 | ![](../media/wps10.jpg) | ![](../media/wps20.jpg) |  |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **4.4 Experiment 1: Servo Control**
 
@@ -226,6 +226,18 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
+
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/7201.png)
+
+![](./media/19e2b0fb-87c2-4747-a2e0-70aecfac057e-1789865026866-16.png)
+
+![](./media/f0fa2181-9ec7-44bb-9a3a-2e99c1deae40.png)
 
 #### **4.8 Troubleshooting:**
 

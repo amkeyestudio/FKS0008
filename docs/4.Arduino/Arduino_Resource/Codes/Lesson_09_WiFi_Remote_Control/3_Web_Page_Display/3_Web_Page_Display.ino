@@ -1,15 +1,15 @@
 /*
   Project Name: Web Page Display
   Author: Keyestudio
-  Description: Introduces how to use ESP32S3 to connect to Wi-Fi and set up a web page displaying "Hello World"
+  Description: Introduces how to use ESP32S3 to connect to WiFi and set up a web page displaying "Hello World"
 */
 
 #include <WiFi.h>
 #include <esp_http_server.h> // Include the ESP32 HTTP server library
 
 // Please replace the following information with your network credentials
-const char *ssid = "your_SSID";          // Change to your Wi-Fi name
-const char *password = "your_PASSWORD";  // Change to your Wi-Fi password
+const char *ssid = "your_SSID";          // Change to your WiFi name
+const char *password = "your_PASSWORD";  // Change to your WiFi password
 
 httpd_handle_t web_httpd = NULL;  // HTTP server handle for starting and managing the server
 
@@ -58,15 +58,15 @@ void startWebServer() {
 void setup() {
   Serial.begin(115200);  // Start the serial monitor and set the baud rate to 115200
 
-  // Connect to the Wi-Fi network
-  WiFi.begin(ssid, password);  // Start Wi-Fi connection
-  // Wait continuously if Wi-Fi is not connected
+  // Connect to the WiFi network
+  WiFi.begin(ssid, password);  // Start WiFi connection
+  // Wait continuously if WiFi is not connected
   while (WiFi.status() != WL_CONNECTED) {  
     delay(500);  // Delay for 500ms each time
     Serial.print(".");  // Print a dot on the serial monitor to indicate connection attempt
   }
   Serial.println("");  // New line
-  Serial.println("WiFi connected");  // Print message when Wi-Fi is successfully connected
+  Serial.println("WiFi connected");  // Print message when WiFi is successfully connected
   Serial.print("IP Address: ");
   Serial.println(WiFi.localIP());   // Print the assigned IP address
   

@@ -16,13 +16,13 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 #### **7.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | 17-Key Infrared Remote ×1 | Geared Motor with wheel ×4 |  |
 | ![](../media/wps21.jpg) | ![](../media/wps20.jpg) |  |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **7.4 Experiment 1: Infrared Remote Control Receiving Sensor**
 
@@ -96,7 +96,7 @@ Run the code in Thonny. It prints `Infrared reception started, please press a re
 4. `→` — the car turns right (left wheel goes forward, right wheel reverses).
 5. `■` — the car stops immediately.
 
-If the printed values match the keys and the car makes the corresponding moves, the infrared control works.
+If the printed values match the keys and the car makes the corresponding moves, the infrared control works. Unlike the Arduino version, this program has no automatic stop timer: after a direction key the car keeps moving in that direction until you press `■` (64) or cut power.
 
 ![Infrared remote control car demo](./media/7-2.gif)
 
@@ -124,6 +124,7 @@ BASE_SPEED = 220  # Base driving speed, ranging from 0 to 255. 220 is a relative
 
 # Stop motors in initial state
 car.stop_motor() # When first started, make the car stop first to prevent it from running around randomly upon power-up
+
 
 # Define the infrared reception pin as IO48 (telling the brain that the wire receiving the infrared signal is plugged into interface 48)
 IR_RX_PIN = 48
@@ -158,6 +159,7 @@ ir = NEC_8(Pin(IR_RX_PIN, Pin.IN), ir_callback)
 
 print("Infrared reception started, please press a remote control button...") # Print a prompt on the computer telling you it's ready
 
+
 while True: # This is an "infinite loop", meaning the code below will repeat continuously until you disconnect the power
     # The main loop can handle other tasks, while infrared reception is done in the background by interrupts (a background auto-handling mechanism)
     time.sleep_ms(100) # Make the program rest for 100 milliseconds (0.1 seconds) per loop to prevent the brain from getting overworked, while also leaving processing time for infrared reception
@@ -191,6 +193,14 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
+
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/f0fa2181-9ec7-44bb-9a3a-2e99c1deae40.png)
 
 #### **7.8 Troubleshooting:**
 

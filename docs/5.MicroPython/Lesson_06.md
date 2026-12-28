@@ -14,23 +14,23 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 ![Infrared reflection and line tracking](./media/pr6_line_tracking.svg)
 - **Infrared reflectivity**: each probe pairs an IR emitter with a receiver. A white surface reflects the infrared light back (logic HIGH); a black line absorbs it (logic LOW). Five probes therefore report a 5-bit pattern describing where the line sits under the sensor.
 - **I2C I/O expansion**: the PCF8574 is an 8-bit I/O expander at I2C address `0x20`. It turns two wires (`SDA`/`SCL`) into eight digital inputs, so all five probe states can be read over I2C with `Line_init(SCL, SDA)` and `Line_get_data()`.
-- **Pattern-to-action mapping**: the code packs the five inverted probe readings into a 5-bit `state` and switches on it — centre probe on the line means straight, an off-centre pattern slows or reverses the inner wheel to steer, and `00000` (line lost) keeps turning toward the side where the line was last seen.
+- **Pattern-to-action mapping**: in Experiment 2 the code packs the five probe readings (1 = black line) into a 5-bit `state` and switches on it — centre probe on the line means straight, an off-centre pattern slows or reverses the inner wheel to steer, and `00000` (line lost) keeps turning toward the side where the line was last seen.
 
 #### **6.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | 5-Channel Line Tracking Sensor ×1 | Geared Motor with wheel ×4 | Car Track ×1 |
 | ![](../media/wps7.jpg) | ![](../media/wps20.jpg) | ![](../media/wps31.jpg) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **6.4 Experiment 1: 5-Channel Line Tracking Sensor**
 
 ##### **6.4.1 Expected Behavior:**
 
-Open Thonny's REPL and hold the sensor over a black line: the corresponding probe reads as detected (LOW on black, inverted to 1 in the code), while probes over white read the opposite. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20.
+Open Thonny's REPL and hold the sensor over a black line: the corresponding probe prints **1** (line detected), while probes over white print **0**. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20 and returned by `Line_get_data()` with inversion already applied.
 
 ![Serial output of the five line-tracking probes](./media/P6-1.jpg)
 
@@ -75,13 +75,13 @@ while True:
 ##### **6.4.4 Code Explanation:**
 
 - **Library and pins**: `Keyes_ESP32S3_4WD` provides `Line_init()` and `Line_get_data()`. SDA = GPIO8, SCL = GPIO9; `time` supplies delays.
-- **Reading**: `Line_get_data()` returns the five probe values in one call over I2C. The sensor reads LOW on black, so the code inverts them before use.
+- **Reading**: `Line_get_data()` returns the five probe values in one call over I2C, already inverted so `1` means a black line and `0` means white; this sketch prints them directly.
 
 #### **6.5 Experiment 2: Line-Tracking Car**
 
 ##### **6.5.1 Expected Behavior:**
 
-Place the car on a black line on white paper. It drives forward along the line; if the line curves under the left probes the car steers left, and under the right probes it steers right. With no line detected it stops. The car should follow a gentle curve without leaving the track.
+Place the car on a black line on white paper. It drives forward along the line; if the line curves under the left probes the car steers left, and under the right probes it steers right. With no line detected it keeps turning toward the side where the line was last seen (or stops if no side was recorded yet). The car should follow a gentle curve without leaving the track.
 
 ![Line-tracking car demo](./media/6-2.gif)
 
@@ -189,7 +189,7 @@ while True:
 ##### **6.5.4 Code Explanation:**
 
 - **State code**: the five probe values combine into a 5-bit number with `<<` (left shift) and `|` (bitwise OR), e.g. `01110` means the three centre probes see black.
-- **Actions**: `if/elif` matches the pattern to `car.forward`, `car.left`, `car.right` or `car.stop_motor`. `BASE_SPEED` (220) sets the straight speed; `time.sleep_ms(20)` paces the loop.
+- **Actions**: `if/elif` matches the pattern and calls `car.drive_motors()` with signed left/right speeds, or `car.stop_motor()` when the line is lost and `last_dir` is 0. `BASE_SPEED` (190) sets the straight speed, `SPIN_SPEED` (210) sets the sharpest turns, and `time.sleep_ms(2)` paces the loop.
 
 #### **6.6 Parameters:**
 
@@ -210,13 +210,23 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/19e2b0fb-87c2-4747-a2e0-70aecfac057e-1789865892220-22.png)
+
+![](./media/f0fa2181-9ec7-44bb-9a3a-2e99c1deae40.png)
+
 #### **6.8 Troubleshooting:**
 
 ##### **6.8.1 Experiment: 5-Channel Line Tracking Sensor**
 
 (1) All probes read the same value, or nothing changes: SDA/SCL are swapped or the I2C address is wrong. SDA = GPIO8, SCL = GPIO9, address 0x20.
 
-(2) The readings are inverted (black reads 0): expected — the sensor outputs LOW on black, and the code inverts it.
+(2) A black line reads 0: `Line_get_data()` returns 1 for black and 0 for white; check the probe wiring and the I2C address (0x20).
 
 For library problems (`ImportError`), see Section 5.4.
 
@@ -224,7 +234,7 @@ For library problems (`ImportError`), see Section 5.4.
 
 (3) The car does not follow the line: place the probes over the black line at power-on and check the sensor readings from Experiment 1.
 
-(4) It overshoots or wobbles on curves: `BASE_SPEED` (220) is too high. Lower it first.
+(4) It overshoots or wobbles on curves: `BASE_SPEED` (190) is too high. Lower it first.
 
 (5) It stops when the line disappears: `00000` should keep the last turning direction. Check the pattern branches in the loop.
 

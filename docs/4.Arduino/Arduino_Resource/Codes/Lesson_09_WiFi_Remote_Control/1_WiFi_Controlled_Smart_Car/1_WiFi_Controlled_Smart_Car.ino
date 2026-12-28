@@ -11,7 +11,7 @@ const char* password = "your WiFi Password";   // Modify to your WiFi Password
 
 // ================= Global Objects =================
 WebServer server(80); // Web server listening on port 80
-Servo myClaw;         // Claw servo (IO11)
+Servo myClaw;         // Gripper servo (IO11)
 Servo myPan;          // Ultrasonic pan servo (IO42)
 
 // ================= Motor Pin Definitions =================
@@ -24,15 +24,15 @@ Servo myPan;          // Ultrasonic pan servo (IO42)
 const int trigPin = 13;  // Ultrasonic trigger pin (IO13)
 const int echoPin = 12;  // Ultrasonic echo pin (IO12)
 
-// ================= Claw Servo Configuration =================
-const int SERVO_PIN = 11;          // Claw servo signal pin
-const int CLAW_OPEN_ANGLE = 110;   // Claw open angle
-const int CLAW_CLOSE_ANGLE = 60;   // Claw close angle
+// ================= Gripper Servo Configuration =================
+const int SERVO_PIN = 11;          // Gripper servo signal pin
+const int CLAW_OPEN_ANGLE = 110;   // Gripper open angle
+const int CLAW_CLOSE_ANGLE = 60;   // Gripper close angle
 const int SERVO_STEP = 10;         // Servo adjustment step
-int servoAngle = CLAW_CLOSE_ANGLE;  // Current claw angle, default closed
+int servoAngle = CLAW_CLOSE_ANGLE;  // Current gripper angle, default closed
 int panAngle = 90;                  // Current pan servo angle, default centered
 
-// ================= 16*8 Dot Matrix Parameters (AiP1640) =================
+// ================= 8×16 Dot Matrix Parameters (AiP1640) =================
 #define CLK_Pin 9   // Clock pin (IO9)
 #define DIN_Pin 8   // Data pin (IO8)
 
@@ -320,12 +320,12 @@ void handleCmd() {
     myPan.write(panAngle);
   }
   else if (moveCommand == "claw_open") {
-    // Open claw fully
+    // Open gripper fully
     servoAngle = CLAW_OPEN_ANGLE;
     myClaw.write(servoAngle);
   }
   else if (moveCommand == "claw_close") {
-    // Close claw fully
+    // Close gripper fully
     servoAngle = CLAW_CLOSE_ANGLE;
     myClaw.write(servoAngle);
   }
@@ -337,7 +337,7 @@ void handleCmd() {
 void setup() {
   Serial.begin(115200);
 
-  // 1. Initialize 16*8 dot matrix pins and display smiley face
+  // 1. Initialize 8×16 dot matrix pins and display smiley face
   pinMode(CLK_Pin, OUTPUT);
   pinMode(DIN_Pin, OUTPUT);
   digitalWrite(CLK_Pin, HIGH);

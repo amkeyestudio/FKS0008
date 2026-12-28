@@ -4,25 +4,25 @@ from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 import time
 
 STEP_MS = 15               # Delay per degree (ms), smaller is faster
-CLAW_OPEN = 110            # Claw fully open
-CLAW_CLOSE = 60            # Claw closed
+CLAW_OPEN = 110            # Gripper fully open
+CLAW_CLOSE = 60            # Gripper closed
 
 # Create the car object
 car = Keyes_ESP32S3_4WD()
 
 # Keep the motors still and the pan servo centred: a floating motor input makes
-# the wheels creep, and a floating pan signal picks up noise from the claw PWM
+# the wheels creep, and a floating pan signal picks up noise from the gripper PWM
 car.Motor_init(40, 41, 38, 21)
 car.stop_motor()
 car.Servo_init(42)
 car.Servo_set_angle(90)
 
-# Initialise the claw servo on GPIO11 and start closed
+# Initialise the gripper servo on GPIO11 and start closed
 car.Claw_Servo_init(11)
 car.Claw_Servo_set_angle(CLAW_CLOSE)
 time.sleep(1)
 
-# Repeatedly open and close the claw, one degree at a time
+# Repeatedly open and close the gripper, one degree at a time
 while True:
     for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):       # 60 -> 110: open
         car.Claw_Servo_set_angle(angle)

@@ -27,7 +27,7 @@
   <!-- 解码结果 -->
   <line x1="320" y1="120" x2="382" y2="120" stroke="#6b7280" stroke-width="1.6"/>
   <rect x="390" y="90" width="215" height="60" rx="10" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
-  <text x="497" y="116" text-anchor="middle" font-size="11" fill="#15803d">decodedIRData.command</text>
+  <text x="497" y="116" text-anchor="middle" font-size="11" fill="#15803d">8-bit command code</text>
   <text x="497" y="140" text-anchor="middle" font-size="16" font-weight="bold" fill="#15803d">70 = Up   ·   64 = Stop</text>
 
   <!-- NEC 帧：时间条 -->

@@ -19,10 +19,10 @@ Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time o
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 |
 | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) |
-| Battery case ×1 | 8×16 LED Matrix ×1 |
+| Battery box ×1 | 8×16 LED Matrix ×1 |
 | ![](../media/wps30.jpg) | ![](../media/wps9.jpg) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **3.4 Experiment 1: 8×16 LED Matrix**
 
@@ -180,6 +180,14 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
 | 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Two-wire simulated I2C-like interface |
+
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/J3.png)
 
 #### **3.7 Troubleshooting:**
 

@@ -16,11 +16,11 @@ Sound is the second output channel. A passive buzzer turns an electrical frequen
 
 #### **2.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **2.4 Experiment 1: Buzzer**
 
@@ -211,7 +211,7 @@ The buzzer is soldered on the development board — no external wiring is needed
 
 #### **2.8 Troubleshooting:**
 
-(1) No sound: the buzzer is an active type driven wrong, or `tone()` uses the wrong pin. Check `BUZZER_PIN` and the buzzer type.
+(1) No sound: the buzzer is an active type driven wrong, or `tone()` uses the wrong pin. Check `buzzerPin` and the buzzer type.
 
 (2) The pitch is wrong: the frequency argument in `tone()` controls pitch; adjust it.
 

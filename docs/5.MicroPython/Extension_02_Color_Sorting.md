@@ -22,7 +22,7 @@ Parts used in this project:
 
 ## 2.3 Expected Behavior
 
-After power-on the gripper opens to 110° and the car waits. Place a red object in front of the camera: the gripper closes to 60° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
+After power-on the gripper opens to 110° and the car waits. Place a red object in front of the camera: the gripper closes to 60° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong color, the car stays still and the gripper remains open.
 
 ![Color sorting car demo](./media/01.gif)
 
@@ -36,7 +36,7 @@ import time
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 from aicam import AiCam  # Assuming the AiCam class above is saved in aicam.py
 
-# Initialize AiCam, camera connected to GPIO17 (TX) and GPIO16 (RX), baud rate 9600
+# Initialize AiCam, ESP32S3 pins GPIO17 (TX) and GPIO18 (RX), baud rate 9600
 cam = AiCam()
 cam.begin(tx=17, rx=18, baud=9600)
 
@@ -108,7 +108,7 @@ while True:
 
 ## 2.6 Code Explanation
 
-- **Vision module**: `from aicam import AiCam` loads the driver; `cam.setMode(AiCam.COLOR)` selects colour recognition. The module returns the detected colour over serial.
+- **Vision module**: `from aicam import AiCam` loads the driver; `cam.setMode(AiCam.COLOR)` selects color recognition. The module returns the detected color over serial.
 - **Actuation**: `car.Motor_init()` binds the four motor pins; a red result steers one way, yellow the other, and the gripper servo holds the item.
 - **Loop**: the main loop reads the camera result and calls `car.forward()` / `car.left()` / `car.right()` accordingly.
 
@@ -127,7 +127,7 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 | Module | Pin | ESP32S3 Pro | Note |
 | :-- | :-- | :-- | :-- |
-| Vision module | TX / RX | IO18 / IO17 | crossed serial |
+| Vision serial (ESP32S3) | TX / RX | IO17 / IO18 | cross-connected to module RX / TX |
 | Gripper servo | Signal | GPIO 11 | library `set_angle()` |
 | Motors A/B | AIN/AEN, BIN/BEN | IO40/41, IO38/21 | motor library |
 

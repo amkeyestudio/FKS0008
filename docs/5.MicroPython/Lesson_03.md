@@ -19,10 +19,10 @@ Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time o
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 |
 | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) |
-| Battery case ×1 | 8×16 LED Matrix ×1 |
+| Battery box ×1 | 8×16 LED Matrix ×1 |
 | ![](../media/wps30.jpg) | ![](../media/wps9.jpg) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **3.4 Experiment 1: 8×16 LED Matrix**
 
@@ -51,6 +51,7 @@ DIN_PIN = 8   # Data pin, connects to the DIN pin on the module (megaphone)
 # Tell the "magic book" which two pins we want to use to communicate with the dot matrix module
 matrix.Matrix_init(CLK_PIN, DIN_PIN)
 
+
 # Define data for the "smile" pattern (16 bytes, corresponding to 16 columns, where each byte's 8 bits correspond to 8 rows)
 # These numbers starting with 0x are the "pattern passwords" we generated in the modulus tool
 smile = bytes([
@@ -63,6 +64,7 @@ heart = bytes([
     0x00, 0x00, 0x00, 0x00, 0x08, 0x1c, 0x3e, 0x7c,
     0x7c, 0x3e, 0x1c, 0x08, 0x00, 0x00, 0x00, 0x00
 ])
+
 
 # Initialize screen-clearing operation, sending 16 zero-bytes to turn off all lights and prevent garbled displays upon initial power-up
 matrix.Matrix_display(bytes(16))       
@@ -108,6 +110,14 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Module | Module pin | ESP32S3 Pro pin | Note |
 | :-- | :-- | :-- | :-- |
 | 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Two-wire simulated I2C-like interface |
+
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/J3.png)
 
 #### **3.7 Troubleshooting:**
 

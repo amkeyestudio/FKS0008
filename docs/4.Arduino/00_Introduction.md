@@ -70,7 +70,7 @@ Select the icon of board manager to open the board options.
 
 ![a32](./media/a32.png)
 
-Search for **ESP32** in the search box and install the latest version. You can check its process in the lower right corner. **During installation, keep the network stable. If the installation fails, repeat the above steps.**
+Search for **ESP32** in the search box and install version **3.2.0**. You can check its process in the lower right corner. **During installation, keep the network stable. If the installation fails, repeat the above steps.**
 
 <span style="color:red; font-size:20px;">Note: We adopt ESP32 version 3.2.0 in this tutorial. Please keep it consistent to avoid code incompatibilities.</span>
 

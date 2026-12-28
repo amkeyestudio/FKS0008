@@ -38,12 +38,12 @@ panAngle = 90
 SERVO_STEP = 10
 car.Servo_set_angle(panAngle)
 
-# 2) Claw servo (IO11): driven with plain PWM so no extra library method is needed
+# 2) Gripper servo (IO11): driven with plain PWM so no extra library method is needed
 CLAW_SERVO_PIN = 11
 claw_pwm = PWM(Pin(CLAW_SERVO_PIN), freq=50)
 
 def set_claw_angle(angle):
-    """Set the claw servo angle (0-180 degrees)"""
+    """Set the gripper servo angle (0-180 degrees)"""
     angle = max(0, min(180, angle))
     pulse_us = 500 + (angle / 180) * 2000
     duty = int(pulse_us / 20000 * 65535)

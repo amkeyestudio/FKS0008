@@ -4,9 +4,9 @@
 #include "webpage.h" // Include external webpage HTML code file
 
 // ================= WiFi Configuration =================
-// Please modify "your_SSID" to your Wi-Fi name (be sure to keep the English double quotes)
+// Please modify "your_SSID" to your WiFi name (be sure to keep the English double quotes)
 const char* ssid = "your_SSID";
-// Please modify "your_PASSWORD" to your Wi-Fi password (be sure to keep the English double quotes)
+// Please modify "your_PASSWORD" to your WiFi password (be sure to keep the English double quotes)
 const char* password = "your_PASSWORD";
 
 // ================= Global Objects =================
@@ -89,10 +89,10 @@ void handleCmd() {
     stop_Motor();
   } 
   else if (moveCommand == "claw_open") {
-    myServo.write(110);   // Mechanical claw opens (prepare to catch ball or reset)
+    myServo.write(110);   // Mechanical Gripper opens (prepare to catch ball or reset)
   } 
   else if (moveCommand == "claw_close") {
-    myServo.write(60);    // Mechanical claw closes (squeeze soccer ball, trigger shooting action)
+    myServo.write(60);    // Mechanical Gripper closes (squeeze soccer ball, trigger shooting action)
   }
 
   // Return success response to client
@@ -115,7 +115,7 @@ void setup() {
 
   // Initialize servo
   myServo.attach(SERVO_PIN);
-  myServo.write(servoAngle); // Set initial angle to ensure claw is open upon power-on
+  myServo.write(servoAngle); // Set initial angle to ensure gripper is open upon power-on
 
   // Start connecting to WiFi
   Serial.print("Connecting to WiFi: ");

@@ -36,7 +36,7 @@ button{height:70px;font-size:20px;border:none;border-radius:12px;color:#fff;curs
 <button class="s" onclick="cmd('stop')">■</button>
 <button class="r" onmousedown="cmd('right')" onmouseup="cmd('stop')" ontouchstart="cmd('right')" ontouchend="cmd('stop')">→</button>
 
-<!-- These two buttons fully open and close the claw -->
+<!-- These two buttons fully open and close the gripper -->
 <button class="x" onclick="cmd('claw_open')">Open</button>
 <button class="b" onmousedown="cmd('backward')" onmouseup="cmd('stop')" ontouchstart="cmd('backward')" ontouchend="cmd('stop')">↓</button>
 <button class="x" onclick="cmd('claw_close')">Close</button>

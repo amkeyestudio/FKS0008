@@ -22,7 +22,7 @@ Parts used in this project:
 
 ## 2.3 Expected Behavior
 
-After power-on the gripper opens to 110° and the car waits. Place a red object in front of the camera: the gripper closes to 60° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong colour, the car stays still and the gripper remains open.
+After power-on the gripper opens to 110° and the car waits. Place a red object in front of the camera: the gripper closes to 60° to grab it, the car turns left about 90°, drives forward to the target area, stops and releases the object, then reverses and turns back to centre. A yellow object triggers the same sequence with the directions reversed. With no target or a wrong color, the car stays still and the gripper remains open.
 
 ![Color sorting car demo](./media/01.gif)
 
@@ -179,7 +179,7 @@ void loop() {
 
 ## 2.6 Code Explanation
 
-- **Vision module**: `AiCam.h` drives the TinyVision camera; `cam.setMode(COLOR)` puts it in colour-recognition mode. The module reports the detected colour over serial.
+- **Vision module**: `AiCam.h` drives the TinyVision camera; `cam.setMode(COLOR)` puts it in color-recognition mode. The module reports the detected color over serial.
 - **Actuation**: on a red result the car turns one way, on yellow the other; `myServo` (GPIO11) opens and closes the gripper to hold the item while the motors (GPIO40/41/38/21) move it to the target area.
 - **Loop**: the main loop reads the camera result and maps it to a motor direction — the same drive functions used in the earlier lessons.
 
@@ -198,7 +198,7 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 | Module | Pin | ESP32S3 Pro | Note |
 | :-- | :-- | :-- | :-- |
-| Vision module | TX / RX | IO18 / IO17 | crossed serial |
+| Vision serial (ESP32S3) | TX / RX | IO17 / IO18 | cross-connected to module RX / TX |
 | Gripper servo | Signal | GPIO 11 | 5 V supply |
 | Motors A/B | AIN/AEN, BIN/BEN | IO40/41, IO38/21 | H-bridge |
 

@@ -13,12 +13,12 @@ The car has a second servo on the front: the mechanical gripper. Lesson 9 will s
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Mechanical Gripper ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps32.png) |
-| Gripper Servo ×1 | Geared Motor with wheel ×4 | Battery case ×1 |
+| Gripper Servo ×1 | Geared Motor with wheel ×4 | Battery box ×1 |
 | ![](../media/wps10.jpg) | ![](../media/wps20.jpg) | ![](../media/wps30.jpg) |
 | 3D-printed soccer ball ×1 | Car Track ×1 |  |
 | ![](../media/wps34.jpg) | ![](../media/wps31.jpg) |  |
 
-**⚠️Everything above except the soccer ball is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — everything except the soccer ball was already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 **⚠️Keep fingers clear of the gripper while it moves — the jaws can pinch. Power off before adjusting the linkage by hand.**
 
@@ -46,25 +46,25 @@ from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 import time
 
 STEP_MS = 15               # Delay per degree (ms), smaller is faster
-CLAW_OPEN = 110            # Claw fully open
-CLAW_CLOSE = 60            # Claw closed
+CLAW_OPEN = 110            # Gripper fully open
+CLAW_CLOSE = 60            # Gripper closed
 
 # Create the car object
 car = Keyes_ESP32S3_4WD()
 
 # Keep the motors still and the pan servo centred: a floating motor input makes
-# the wheels creep, and a floating pan signal picks up noise from the claw PWM
+# the wheels creep, and a floating pan signal picks up noise from the gripper PWM
 car.Motor_init(40, 41, 38, 21)
 car.stop_motor()
 car.Servo_init(42)
 car.Servo_set_angle(90)
 
-# Initialise the claw servo on GPIO11 and start closed
+# Initialise the gripper servo on GPIO11 and start closed
 car.Claw_Servo_init(11)
 car.Claw_Servo_set_angle(CLAW_CLOSE)
 time.sleep(1)
 
-# Repeatedly open and close the claw, one degree at a time
+# Repeatedly open and close the gripper, one degree at a time
 while True:
     for angle in range(CLAW_CLOSE, CLAW_OPEN + 1):       # 60 -> 110: open
         car.Claw_Servo_set_angle(angle)
@@ -95,7 +95,7 @@ The gripper mechanism is reused in the soccer car experiment of this lesson and 
 
 Set `SSID` and `PASSWORD` at the top to your own **2.4 GHz** WiFi credentials, upload the soccer-specific library (it contains `INDEX_HTML`), then run the program. Open Thonny's REPL: dots print while it connects, then `WiFi Connected Successfully!` and an `IP address:` — write the IP down.
 
-On a phone on the **same WiFi**, open a browser and enter that IP. The movement buttons (`↑`/`↓`/`←`/`→`/`■`) drive forward, backward, left, right and stop. Then place a ball in the clamp: press `Open`, then `Close` to squeeze and launch it, and `Open` again to reload.
+On a phone on the **same WiFi**, open a browser and enter that IP. The movement buttons (`↑`/`↓`/`←`/`→`/`■`) drive forward, backward, left, right and stop. Then place a ball in the gripper: press `Open`, then `Close` to squeeze and launch it, and `Open` again to reload.
 
 ![Soccer smart car demo](./media/8-2.gif)
 
@@ -172,11 +172,11 @@ def handle_cmd(move):
         car.stop_motor()                                       
     # If the received command is "claw_open"
     elif move == "claw_open":
-        # Rotate the servo to 110 degrees to open the mechanical claw
+        # Rotate the servo to 110 degrees to open the mechanical gripper
         car.Servo_set_angle(110)                       
     # If the received command is "claw_close"
     elif move == "claw_close":
-        # Rotate the servo to 60 degrees to close the mechanical claw
+        # Rotate the servo to 60 degrees to close the mechanical gripper
         car.Servo_set_angle(60)                     
 
 # ==================== Connect to WiFi ====================
@@ -301,7 +301,7 @@ while True:
 - **Libraries**: `network` joins WiFi, `socket` builds the web server, and the soccer-specific car library supplies both the control class and the page HTML (`INDEX_HTML`) — the difference from Lesson 9's standard library.
 - **Command handling**: `handle_cmd()` reads the `move` string from `/cmd?move=...` and calls the matching helper — four directions, `stop`, and `Servo_set_angle(110)` / `(60)` for `Open` / `Close`.
 - **Web server**: a TCP socket binds port 80 and handles one request per loop; `/` serves the page, `/cmd` runs a command, `/distance` returns `0` (this sketch does not read the ultrasonic sensor fitted on the car). Each request closes in `finally`.
-- **Shooting**: the clamp parks at 110° on power-on; `Close` writes 60° to launch the ball.
+- **Shooting**: the gripper parks at 110° on power-on; `Close` writes 60° to launch the ball.
 
 #### **8.5 Parameters:**
 
@@ -327,6 +327,18 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 - **GPIO 11 is shared**: reconnect the gripper servo to GPIO 11 for this lesson after removing the Red LED module used in Lesson 1.
 
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/7201.png)
+
+![](./media/PRO9.png)
+
+![](./media/f0fa2181-9ec7-44bb-9a3a-2e99c1deae40.png)
+
 #### **8.7 Troubleshooting:**
 
 ##### **8.7.1 Experiment: Gripper Control and Grabbing**
@@ -345,6 +357,6 @@ For `ImportError` on the car library, see Section 5.4.
 
 (5) The browser says "Cannot reach this site": phone and car are on different networks, mobile data is on, or the router has AP isolation enabled. Join the same SSID, turn off mobile data, and disable AP isolation.
 
-(6) Pressing `Close` does not launch the ball: the clamp does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn.
+(6) Pressing `Close` does not launch the ball: the gripper does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn.
 
 (7) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — the car has the ultrasonic sensor fitted, but this program does not read it and `/distance` returns a fixed `0`. Use `Open`/`Close` and the four arrows.

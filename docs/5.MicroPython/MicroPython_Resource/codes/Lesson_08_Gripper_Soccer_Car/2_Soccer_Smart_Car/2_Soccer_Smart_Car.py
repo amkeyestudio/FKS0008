@@ -1,5 +1,5 @@
 # ==================== Import Modules ====================
-# Import network module to connect to Wi-Fi
+# Import network module to connect to WiFi
 import network          
 # Import socket module to create an HTTP server (i.e., a micro-website)
 import socket           
@@ -12,9 +12,9 @@ from ESP32S3_4WD_Car_Football import Keyes_ESP32S3_4WD, INDEX_HTML
 car = Keyes_ESP32S3_4WD()
 
 # ==================== WiFi Configuration ====================
-# Please modify "your_SSID" to your Wi-Fi name (be sure to keep the English double quotes)
+# Please modify "your_SSID" to your WiFi name (be sure to keep the English double quotes)
 SSID = "your_SSID"
-# Please modify "your_PASSWORD" to your Wi-Fi password (be sure to keep the English double quotes)
+# Please modify "your_PASSWORD" to your WiFi password (be sure to keep the English double quotes)
 PASSWORD = "your_PASSWORD"
 
 # ==================== Motor Pin Definitions ====================
@@ -66,21 +66,21 @@ def handle_cmd(move):
         car.stop_motor()                                       
     # If the received command is "claw_open"
     elif move == "claw_open":
-        # Rotate the servo to 110 degrees to open the mechanical claw
+        # Rotate the servo to 110 degrees to open the mechanical gripper
         car.Servo_set_angle(110)                       
     # If the received command is "claw_close"
     elif move == "claw_close":
-        # Rotate the servo to 60 degrees to close the mechanical claw
+        # Rotate the servo to 60 degrees to close the mechanical gripper
         car.Servo_set_angle(60)                     
 
 # ==================== Connect to WiFi ====================
-# Create a Wi-Fi Station (STA) interface, meaning the development board acts as a device to connect to a router
+# Create a WiFi Station (STA) interface, meaning the development board acts as a device to connect to a router
 wlan = network.WLAN(network.STA_IF)              
-# Activate this Wi-Fi interface to make it work
+# Activate this WiFi interface to make it work
 wlan.active(True)                                
 # Print prompt text on the screen to tell the user which WiFi is being connected to
 print("Connecting to WiFi:", SSID)
-# Connect to Wi-Fi using the name and password defined earlier
+# Connect to WiFi using the name and password defined earlier
 wlan.connect(SSID, PASSWORD)                     
 # Loop and wait as long as it is not successfully connected
 while not wlan.isconnected():                    

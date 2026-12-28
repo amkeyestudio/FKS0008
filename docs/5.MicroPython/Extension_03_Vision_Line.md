@@ -6,7 +6,7 @@
 
 The vision line-following smart car is a classic application project combining artificial intelligence and robotics technology.
 
-In this project, the **TinyVision module** acts as the "eyes" of the car, responsible for capturing track images in real time and performing AI vision algorithm processing to extract the center offset and angle information of the line; the **ESP32S3 main control board** acts as the "brain" and "nervous center" of the car. After receiving data from the vision module, it calculates the target rotational speeds of the left and right wheels through motion control algorithms, thereby driving the **4WD smart car** to achieve smooth and precise automatic line-following.
+In this project, the **TinyVision module** acts as the "eyes" of the car, responsible for capturing track images in real time and performing AI vision algorithm processing to extract the center offset and angle information of the line; the **ESP32S3 development board** acts as the "brain" and "nervous center" of the car. After receiving data from the vision module, it calculates the target rotational speeds of the left and right wheels through motion control algorithms, thereby driving the **4WD smart car** to achieve smooth and precise automatic line-following.
 
 ## 3.2 Parts List
 
@@ -38,7 +38,7 @@ import time
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 from aicam import AiCam  # Assuming the AiCam class above is saved in aicam.py
 
-# Initialize AiCam, camera connected to GPIO17 (TX) and GPIO16 (RX), baud rate 9600
+# Initialize AiCam, ESP32S3 pins GPIO17 (TX) and GPIO18 (RX), baud rate 9600
 cam = AiCam()
 cam.begin(tx=17, rx=18, baud=9600)
 
@@ -87,7 +87,7 @@ while True:
 
 ## 3.6 Code Explanation
 
-- **Vision module**: `AiCam` in LINE mode returns the line's horizontal offset. `car.Line_init()` and `car.Motor_init()` prepare the hardware.
+- **Vision module**: `AiCam` in LINE mode returns the line's angle, offset and validity flag. `cam.begin()` opens the serial link and `car.Motor_init()` prepares the motor pins.
 - **Steering**: the offset drives `car.forward()`, `car.left()` and `car.right()`; a larger offset means a stronger turn. `car.stop_motor()` is called at startup so the car does not lurch.
 - **Loop**: read offset → adjust wheel speeds → repeat.
 
@@ -105,7 +105,7 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 | Module | Pin | ESP32S3 Pro | Note |
 | :-- | :-- | :-- | :-- |
-| Vision module | TX / RX | IO18 / IO17 | crossed serial |
+| Vision serial (ESP32S3) | TX / RX | IO17 / IO18 | cross-connected to module RX / TX |
 | Motors A/B | AIN/AEN, BIN/BEN | IO40/41, IO38/21 | motor library |
 
 ## 3.9 Troubleshooting

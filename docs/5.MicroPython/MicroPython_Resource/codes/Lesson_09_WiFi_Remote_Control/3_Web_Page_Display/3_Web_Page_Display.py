@@ -1,13 +1,13 @@
-# Import the network module to manage Wi-Fi connections
+# Import the network module to manage WiFi connections
 import network
 # Import the socket module to create a TCP server (equivalent to establishing a communication channel)
 import socket
 # Import the time module for delays
 import time
 
-# Please replace the following information with your network credentials (your Wi-Fi name and password)
-SSID = "your_SSID"          # Change to your Wi-Fi name
-PASSWORD = "your_PASSWORD"  # Change to your Wi-Fi password
+# Please replace the following information with your network credentials (your WiFi name and password)
+SSID = "your_SSID"          # Change to your WiFi name
+PASSWORD = "your_PASSWORD"  # Change to your WiFi password
 
 # Define the HTML page content to be displayed, using triple quotes to preserve multi-line formatting; this is akin to the "letter content" we want to send to the browser
 HTML = """<!DOCTYPE html>
@@ -23,12 +23,12 @@ HTML = """<!DOCTYPE html>
 </html>
 """
 
-# ==================== Connect to Wi-Fi ====================
+# ==================== Connect to WiFi ====================
 # Create a WLAN object with interface type STA (Station mode, i.e., connecting to a router)
 wlan = network.WLAN(network.STA_IF)
-# Activate the WLAN interface, turning on the Wi-Fi switch
+# Activate the WLAN interface, turning on the WiFi switch
 wlan.active(True)
-# Connect to the specified Wi-Fi network
+# Connect to the specified WiFi network
 wlan.connect(SSID, PASSWORD)
 
 # Print connection prompt

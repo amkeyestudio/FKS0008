@@ -18,7 +18,7 @@ Enter [Thonny IDE official](https://thonny.org) to download the Thonny for Windo
 
 ### 5.1.2 For macOS
 
-Please refer to Windows.
+Download the macOS installer from the [Thonny official site](https://thonny.org), open the `.pkg` file and follow the prompts to install Thonny. Then connect the ESP32S3 board with a USB cable, select its serial port in **Run → Select Interpreter**, and continue with Section 5.3 to flash the MicroPython firmware.
 
 ![1103](./media/thonny-3-1789957334189-6.png)
 

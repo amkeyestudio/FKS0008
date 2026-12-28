@@ -16,11 +16,11 @@ Sound is the second output channel. A passive buzzer turns an electrical frequen
 
 #### **2.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **2.4 Experiment 1: Buzzer**
 
@@ -93,7 +93,7 @@ while True:
 
 ##### **2.4.4 Code Explanation:**
 
-- **Setup**: `BUZZER_PIN` names the GPIO; `car.Buzzer_init(BUZZER_PIN)` prepares it for output.
+- **Setup**: `buzzer_pin` names the GPIO; `car.Buzzer_init(buzzer_pin)` prepares it for output.
 - **Tone**: the PWM frequency sets the pitch (Hz); `car.Buzzer_play(frequency, duration)` plays one note at the given frequency and duration. Alternating frequencies with a delay produces a melody.
 
 #### **2.5 Experiment 2: Birthday Song:**
@@ -122,6 +122,7 @@ BUZZER_PIN = 10
 
 # Initialize the onboard buzzer, preparing pin 10 to output control signals
 car.Buzzer_init(BUZZER_PIN)
+
 
 # Define a list (which can be thought of as a row of boxes) containing the note indices for "Happy Birthday"
 # Numbers represent Do=1, Re=2, Mi=3... These numbers correspond to the preset scale positions in the underlying library

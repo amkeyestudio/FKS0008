@@ -11,7 +11,7 @@
 
 // ================= Remote Control Key Codes =================
 // Key codes of the 17-key infrared remote control supplied with the kit (NEC protocol)
-// If the remote control is replaced, read the real values in the Serial Monitor of lesson 13 and edit these five lines
+// If the remote control is replaced, read the real values in the Serial Monitor of Experiment 1 and edit these five lines
 #define KEY_UP    70  // Up arrow on the direction pad
 #define KEY_DOWN  21  // Down arrow on the direction pad
 #define KEY_LEFT  68  // Left arrow on the direction pad

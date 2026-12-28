@@ -28,7 +28,7 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 | Geared Motor with wheel ×4 |  |  |
 | ![](../media/wps20.jpg) |  |  |
 
-**⚠️All parts are already fitted after assembly (see Chapter 2); this table is for reference only. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user.**
 
 - **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
 
@@ -40,6 +40,8 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 2. On a phone on the **same WiFi**, open a browser and enter the IP — the **ESP32 Smart Car** control page appears.
 3. Press and hold `↑` — both wheels run; release — the car stops. `Open`/`Close` moves the mechanical gripper.
 4. Put the car on a black line and press `Line Track` — it drives itself. No USB cable is attached.
+
+In `Line Track`, `Avoidance` or `Follow` mode, the direction buttons only act for the moment of the press and are immediately overridden by the active mode on the next loop; press `Manual Mode` (or `■`) before driving manually. In `Follow` mode, an invalid ultrasonic reading (`0 cm`) leaves the previous motor state unchanged, so a car that was moving forward keeps going — keep it propped up while testing.
 
 ![WiFi controlled smart car demo](./media/9-1.gif)
 
@@ -103,12 +105,12 @@ panAngle = 90
 SERVO_STEP = 10
 car.Servo_set_angle(panAngle)
 
-# 2) Claw servo (IO11): driven with plain PWM so no extra library method is needed
+# 2) Gripper servo (IO11): driven with plain PWM so no extra library method is needed
 CLAW_SERVO_PIN = 11
 claw_pwm = PWM(Pin(CLAW_SERVO_PIN), freq=50)
 
 def set_claw_angle(angle):
-    """Set the claw servo angle (0-180 degrees)"""
+    """Set the gripper servo angle (0-180 degrees)"""
     angle = max(0, min(180, angle))
     pulse_us = 500 + (angle / 180) * 2000
     duty = int(pulse_us / 20000 * 65535)
@@ -148,16 +150,21 @@ def run_line():
     state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E
 
     if state == 0b01110:
+        # Line under the middle probes: drive straight ahead
         car.forward(LINE_BASE_SPEED, LINE_BASE_SPEED)
     elif state in (0b11100, 0b11000, 0b10000):
+        # Line drifted left: steer left to correct
         car.left(LINE_BASE_SPEED, LINE_BASE_SPEED)
     elif state in (0b00111, 0b00011, 0b00001):
+        # Line drifted right: steer right to correct
         car.right(LINE_BASE_SPEED, LINE_BASE_SPEED)
     elif state == 0b00000:
+        # Line lost completely: stop at once
         car.stop_motor()
     else:
+        # Other slight offsets: creep forward slowly
         car.forward(150, 150)
-
+        
     time.sleep_ms(20)
 
 def run_follow():
@@ -177,16 +184,23 @@ def run_avoidance():
     dist = car.Ultrasonic_measure_distance()
     if 0 < dist <= closeDistanceAvoid:
         car.stop_motor()
+        # Scan left (180 degrees)
         car.Servo_set_angle(180)
         time.sleep_ms(300)
         left_dist = car.Ultrasonic_measure_distance()
         time.sleep_ms(50)
+
+        # Scan right (0 degrees)
         car.Servo_set_angle(0)
         time.sleep_ms(300)
         right_dist = car.Ultrasonic_measure_distance()
         time.sleep_ms(50)
+
+        # Return the sensor to centre (90 degrees)
         car.Servo_set_angle(90)
         panAngle = 90
+
+        # Turn towards the side with more clearance
         if left_dist > right_dist:
             car.left(255, 255)
         else:
@@ -280,7 +294,7 @@ while True:
         conn, addr = s.accept()
         conn.settimeout(0.1)
         request = conn.recv(1024).decode('utf-8')
-
+        
         first_line = request.split('\r\n')[0]
         parts = first_line.split(' ')
         path = parts[1] if len(parts) >= 2 else "/"
@@ -300,8 +314,10 @@ while True:
                         k, v = p.split("=", 1)
                         params[k] = v
 
+            # Mode switch
             if "mode" in params:
                 set_mode(params["mode"])
+            # Movement and servo commands
             elif "move" in params:
                 move = params["move"]
                 if move == "forward": car.forward(200, 200)
@@ -332,6 +348,7 @@ while True:
             conn.send(response.encode('utf-8'))
 
     except OSError:
+        # No client waiting: fall through and keep the main loop running
         pass
     except Exception as e:
         print("HTTP Error:", e)
@@ -360,9 +377,9 @@ while True:
 Four points matter here:
 
 - **Non-blocking server**: `s.setblocking(False)` makes `accept()` return immediately. Each loop serves at most one request (`except OSError: pass` means "nobody called"), then runs one step of the active mode. That is how the car can drive itself while the page stays responsive.
-- **One "gear" variable**: `carMode` (`manual`/`line`/`avoid`/`follow`) is the state machine. A `/cmd?mode=` request changes it; `set_mode()` stops the motors on every switch. `■` also calls `set_mode("manual")`, so stop always returns control to you.
+- **One "gear" variable**: `carMode` (`manual`/`line`/`avoid`/`follow`) is the state machine. A `/cmd?mode=` request changes it; `set_mode()` stops the motors on every switch. `■` also calls `set_mode("manual")`, so stop always returns control to you. A direction button does not change `carMode`, so in an automatic mode the next loop immediately overwrites that one-shot motor command.
 - **Two servos, two methods**: the pan servo uses the library (`car.Servo_init(42)` / `Servo_set_angle()`); the gripper uses a small local PWM helper `set_claw_angle()` with the same 50 Hz / 500–2500 µs timing.
-- **Reusing one distance number**: `Ultrasonic_measure_distance()` returns 0 on an invalid reading. `run_avoidance()` treats non-positive as "clear" and drives forward — keep the car propped up while testing. `run_follow()` uses 10/30/50 cm thresholds.
+- **Reusing one distance number**: `Ultrasonic_measure_distance()` returns 0 on an invalid reading. `run_avoidance()` treats non-positive as "clear" and drives forward — keep the car propped up while testing. `run_follow()` uses 10/30/50 cm thresholds; `dist == 0` matches none of its three branches, so it holds the previous motor state and a forward-moving car keeps going on a timeout.
 
 This MicroPython version uses five state groups with fixed `left()`/`right()` calls, keeping the line-tracking logic compact.
 
@@ -381,23 +398,44 @@ A small program connects to your router and prints `Connecting to WiFi...`, then
 Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
 
 ```python
+# Import the network module, akin to taking out the "WiFi settings" toolbox from a phone, used to manage WiFi connections
 import network
+# Import the time module, used to pause/wait (delay) execution, much like counting seconds
 import time
 
+# Please modify "your_SSID" to your WiFi name (be sure to keep the English double quotes)
 SSID = "your_SSID"
+# Please modify "your_PASSWORD" to your WiFi password (be sure to keep the English double quotes)
 PASSWORD = "your_PASSWORD"
 
+# Create a WLAN (Wireless Local Area Network) object with interface type STA (Station mode, which connects to a router)
 wlan = network.WLAN(network.STA_IF)
+
+# Activate the WLAN interface, equivalent to turning on the phone's WiFi switch
 wlan.active(True)
+
+# Print a connection prompt message, which will be displayed in the computer's serial monitor
 print("Connecting to WiFi...")
+
+# Connect to the specified WiFi network, providing the previously set name and password to the development board
 wlan.connect(SSID, PASSWORD)
 
+# Loop to check the WiFi connection status
+# If not connected successfully (isconnected() returns False), it will stay in this loop waiting
 while not wlan.isconnected():
+    # Delay for 1 second, giving the development board a moment to "handshake" with the router
     time.sleep(1)
+    # Print a connecting prompt message so you know it is still trying to connect
     print("Connecting to WiFi...")
 
+# Connection successful, exit the waiting loop above, and the program proceeds downwards
 print("Connected to WiFi")
+
+# Retrieve network configuration information; ifconfig() returns a tuple containing 4 items: (IP address, subnet mask, gateway, DNS server)
+# We only need the first element (index 0), which is the IP address, and store it in the ip_address variable
 ip_address = wlan.ifconfig()[0]
+
+# Print the obtained IP address so you can see the development board's "network house number" on your computer
 print("IP Address:", ip_address)
 ```
 
@@ -428,16 +466,16 @@ After running, Thonny's REPL prints dots while connecting, then `WiFi connected`
 Replace `SSID`/`PASSWORD` with your own 2.4 GHz credentials.
 
 ```python
-# Import the network module to manage Wi-Fi connections
+# Import the network module to manage WiFi connections
 import network
 # Import the socket module to create a TCP server (equivalent to establishing a communication channel)
 import socket
 # Import the time module for delays
 import time
 
-# Please replace the following information with your network credentials (your Wi-Fi name and password)
-SSID = "your_SSID"          # Change to your Wi-Fi name
-PASSWORD = "your_PASSWORD"  # Change to your Wi-Fi password
+# Please replace the following information with your network credentials (your WiFi name and password)
+SSID = "your_SSID"          # Change to your WiFi name
+PASSWORD = "your_PASSWORD"  # Change to your WiFi password
 
 # Define the HTML page content to be displayed, using triple quotes to preserve multi-line formatting; this is akin to the "letter content" we want to send to the browser
 HTML = """<!DOCTYPE html>
@@ -453,12 +491,12 @@ HTML = """<!DOCTYPE html>
 </html>
 """
 
-# ==================== Connect to Wi-Fi ====================
+# ==================== Connect to WiFi ====================
 # Create a WLAN object with interface type STA (Station mode, i.e., connecting to a router)
 wlan = network.WLAN(network.STA_IF)
-# Activate the WLAN interface, turning on the Wi-Fi switch
+# Activate the WLAN interface, turning on the WiFi switch
 wlan.active(True)
-# Connect to the specified Wi-Fi network
+# Connect to the specified WiFi network
 wlan.connect(SSID, PASSWORD)
 
 # Print connection prompt
@@ -546,6 +584,24 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
 - GPIO8/GPIO9 are shared by the line sensor (I2C) and the optional 8×16 matrix (CLK/DIN). This program does not start the matrix, so there is no conflict; do not run the matrix example at the same time.
+
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/J3.png)
+
+![](./media/7201.png)
+
+![](./media/19e2b0fb-87c2-4747-a2e0-70aecfac057e-1789865026866-16.png)
+
+![](./media/PRO9.png)
+
+![](./media/19e2b0fb-87c2-4747-a2e0-70aecfac057e-1789868448953-24.png)
+
+![](./media/f0fa2181-9ec7-44bb-9a3a-2e99c1deae40.png)
 
 #### **9.9 Troubleshooting:**
 

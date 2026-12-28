@@ -26,7 +26,7 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 | Geared Motor with wheel ×4 |  |  |
 | ![](../media/wps20.jpg) |  |  |
 
-**⚠️All parts are already fitted after assembly (see Chapter 2); this table is for reference only. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user.**
 
 - **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
 
@@ -39,6 +39,8 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 3. On a phone on the **same WiFi**, open a browser and enter the IP — the **ESP32 Smart Car** control page appears.
 4. Press and hold `↑` — both wheels run; release — the car stops. `Open`/`Close` moves the mechanical gripper.
 5. Put the car on a black line and press `Line Track` — it drives itself. No USB cable is attached.
+
+In `Line Track`, `Avoidance` or `Follow` mode, the direction buttons only act for the moment of the press and are immediately overridden by the active mode on the next `loop()`; press `Manual Mode` (or `■`) before driving manually. In `Follow` mode, an invalid ultrasonic reading (`0 cm`) leaves the previous motor state unchanged, so a car that was moving forward keeps going — keep it propped up while testing.
 
 ![WiFi controlled smart car demo](./media/9-1.gif)
 
@@ -73,7 +75,7 @@ const char* password = "your WiFi Password";   // Modify to your WiFi Password
 
 // ================= Global Objects =================
 WebServer server(80); // Web server listening on port 80
-Servo myClaw;         // Claw servo (IO11)
+Servo myClaw;         // Gripper servo (IO11)
 Servo myPan;          // Ultrasonic pan servo (IO42)
 
 // ================= Motor Pin Definitions =================
@@ -86,12 +88,12 @@ Servo myPan;          // Ultrasonic pan servo (IO42)
 const int trigPin = 13;  // Ultrasonic trigger pin (IO13)
 const int echoPin = 12;  // Ultrasonic echo pin (IO12)
 
-// ================= Claw Servo Configuration =================
-const int SERVO_PIN = 11;          // Claw servo signal pin
-const int CLAW_OPEN_ANGLE = 110;   // Claw open angle
-const int CLAW_CLOSE_ANGLE = 60;   // Claw close angle
+// ================= Gripper Servo Configuration =================
+const int SERVO_PIN = 11;          // Gripper servo signal pin
+const int CLAW_OPEN_ANGLE = 110;   // Gripper open angle
+const int CLAW_CLOSE_ANGLE = 60;   // Gripper close angle
 const int SERVO_STEP = 10;         // Servo adjustment step
-int servoAngle = CLAW_CLOSE_ANGLE;  // Current claw angle, default closed
+int servoAngle = CLAW_CLOSE_ANGLE;  // Current gripper angle, default closed
 int panAngle = 90;                  // Current pan servo angle, default centered
 
 // ================= 8×16 Dot Matrix Parameters (AiP1640) =================
@@ -136,11 +138,13 @@ void IIC_send(unsigned char send_data);
 void IIC_end();
 
 // ================= Motor Control Functions =================
+// Set motor PWM speeds
 void setMotor(int leftSpeed, int rightSpeed) {
   ledcWrite(MOTOR_AEN, leftSpeed);
   ledcWrite(MOTOR_BEN, rightSpeed);
 }
 
+// Drive motors with bidirectional differential speed control
 void driveMotors(int leftSpeed, int rightSpeed) {
   leftSpeed = constrain(leftSpeed, -255, 255);
   rightSpeed = constrain(rightSpeed, -255, 255);
@@ -162,41 +166,46 @@ void driveMotors(int leftSpeed, int rightSpeed) {
   }
 }
 
+// Move forward
 void forward(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, HIGH);
-  digitalWrite(MOTOR_BIN, HIGH);
+  digitalWrite(MOTOR_AIN, HIGH); 
+  digitalWrite(MOTOR_BIN, HIGH); 
   setMotor(leftSpeed, rightSpeed);
 }
 
+// Move backward
 void back(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, LOW);
-  digitalWrite(MOTOR_BIN, LOW);
+  digitalWrite(MOTOR_AIN, LOW);  
+  digitalWrite(MOTOR_BIN, LOW);  
   setMotor(leftSpeed, rightSpeed);
 }
 
+// Turn left
 void left(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, LOW);
-  digitalWrite(MOTOR_BIN, HIGH);
+  digitalWrite(MOTOR_AIN, LOW);  
+  digitalWrite(MOTOR_BIN, HIGH); 
   setMotor(leftSpeed, rightSpeed);
 }
 
+// Turn right
 void right(int leftSpeed, int rightSpeed) {
-  digitalWrite(MOTOR_AIN, HIGH);
-  digitalWrite(MOTOR_BIN, LOW);
+  digitalWrite(MOTOR_AIN, HIGH); 
+  digitalWrite(MOTOR_BIN, LOW);  
   setMotor(leftSpeed, rightSpeed);
 }
 
+// Stop motors
 void stopMotor() {
   setMotor(0, 0);
 }
 
 // ================= Ultrasonic Distance Measurement Function =================
 int getDistance() {
-  long duration;
-  int distance;
+  long duration;  
+  int distance;   
 
   digitalWrite(trigPin, LOW);
-  delayMicroseconds(2);
+  delayMicroseconds(2); 
   digitalWrite(trigPin, HIGH);
   delayMicroseconds(10);
   digitalWrite(trigPin, LOW);
@@ -204,60 +213,72 @@ int getDistance() {
   duration = pulseIn(echoPin, HIGH, 25000); // 25ms timeout
   distance = duration * 0.034 / 2;
 
+  // Filter out invalid readings beyond valid sensor range
   if (distance < 2 || distance > 300) {
-    distance = 0;
+    distance = 0; 
   }
   return distance;
 }
 
 // ================= 1. 5-Channel Line Tracking Mode Logic =================
 void runLine() {
+  // Read all sensor pins from PCF8574 simultaneously
   PCF8574::DigitalInput val = pcf8574.digitalReadAll();
+  
+  // Invert input logic: 1 indicates black line detected
+  int A = !val.p4; 
+  int B = !val.p0; 
+  int C = !val.p1; 
+  int D = !val.p2; 
+  int E = !val.p3; 
 
-  int A = !val.p4;
-  int B = !val.p0;
-  int C = !val.p1;
-  int D = !val.p2;
-  int E = !val.p3;
-
+  // Combine 5 sensor values into a 5-bit binary state
   uint8_t state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E;
 
   switch (state) {
-    case 0b00100:
-    case 0b01110:
-    case 0b11111:
+    case 0b00100: 
+    case 0b01110: 
+    case 0b11111: 
+      // Centered on track: move straight forward
       driveMotors(BASE_SPEED, BASE_SPEED);
       lastDir = 0;
       break;
-    case 0b01100:
+    case 0b01100: 
+      // Slight left deviation: veer left
       driveMotors(BASE_SPEED * 0.5, BASE_SPEED);
       lastDir = 1;
       break;
-    case 0b01000:
-    case 0b11100:
+    case 0b01000: 
+    case 0b11100: 
+      // Moderate left deviation: pivot left
       driveMotors(0, BASE_SPEED);
       lastDir = 1;
       break;
-    case 0b11000:
-    case 0b10000:
+    case 0b11000: 
+    case 0b10000: 
+      // Severe left deviation: spin left in place
       driveMotors(-SPIN_SPEED, SPIN_SPEED);
       lastDir = 1;
       break;
-    case 0b00110:
+    case 0b00110: 
+      // Slight right deviation: veer right
       driveMotors(BASE_SPEED, BASE_SPEED * 0.5);
       lastDir = 2;
       break;
-    case 0b00010:
-    case 0b00111:
+    case 0b00010: 
+    case 0b00111: 
+      // Moderate right deviation: pivot right
       driveMotors(BASE_SPEED, 0);
       lastDir = 2;
       break;
-    case 0b00011:
-    case 0b00001:
+    case 0b00011: 
+    case 0b00001: 
+      // Severe right deviation: spin right in place
       driveMotors(SPIN_SPEED, -SPIN_SPEED);
       lastDir = 2;
       break;
     case 0b00000:
+      // Off track: search for line based on last recorded direction
       if (lastDir == 1) {
         driveMotors(-SPIN_SPEED, SPIN_SPEED);
       } else if (lastDir == 2) {
@@ -276,11 +297,14 @@ void runLine() {
 void runFollow() {
   long distance = getDistance();
 
-  if (distance > safeDistance && distance <= maxDistance) {
+  if (distance > safeDistance && distance <= maxDistance) {  
+    // Target is moving away: drive forward to catch up
     forward(150, 150);
-  } else if ((distance >= closeDistanceFollow && distance <= safeDistance) || distance > maxDistance) {
+  } else if ((distance >= closeDistanceFollow && distance <= safeDistance) || distance > maxDistance) {  
+    // Target within safe zone or out of range: stop
     stopMotor();
-  } else if (distance < closeDistanceFollow && distance > 0) {
+  } else if (distance < closeDistanceFollow && distance > 0) {  
+    // Target too close: back away
     back(105, 150);
   }
   delay(100);
@@ -291,18 +315,22 @@ void runAvoidance() {
   long distance = getDistance();
 
   if (distance <= closeDistanceAvoid && distance > 0) {
+    // Obstacle detected ahead: stop and scan surroundings
     stopMotor();
-    myPan.write(180);
-    delay(300);
-    leftDistance = getDistance();
-    delay(100);
-    myPan.write(0);
-    delay(300);
-    rightDistance = getDistance();
-    delay(100);
-    myPan.write(90);
-    panAngle = 90;
+    myPan.write(180); // Rotate ultrasonic sensor to the left
+    delay(300);                    
+    leftDistance = getDistance(); // Measure left clearance distance
+    delay(100);                    
 
+    myPan.write(0);   // Rotate ultrasonic sensor to the right
+    delay(300);                     
+    rightDistance = getDistance(); // Measure right clearance distance
+    delay(100);                    
+
+    myPan.write(90);  // Center ultrasonic sensor back to forward
+    panAngle = 90;    // Keep the tracking variable in sync with the servo
+
+    // Turn toward the direction with more clearance
     if (leftDistance > rightDistance) {
       left(255, 255);
     } else {
@@ -310,6 +338,7 @@ void runAvoidance() {
     }
     delay(500);
   } else {
+    // Path is clear: drive forward
     forward(150, 150);
   }
   delay(100);
@@ -319,42 +348,48 @@ void runAvoidance() {
 void setMode(String m) {
   if (m == "manual" || m == "line" || m == "avoid" || m == "follow") {
     carMode = m;
-    stopMotor();
+    stopMotor(); // Stop motors when switching modes
     if (m == "manual") {
-      myPan.write(90);
-      panAngle = 90;
+      myPan.write(90);  // Center pan servo in manual mode
+      panAngle = 90;    // Keep the tracking variable in sync with the servo
     }
   }
 }
 
 // ================= Web Server Request Handling =================
 void handleCmd() {
+  // Handle working mode switch requests
   if (server.hasArg("mode")) {
     setMode(server.arg("mode"));
     server.send(200, "text/plain", "OK");
     return;
   }
 
+  // Handle manual movement and servo commands
   String moveCommand = server.arg("move");
 
   if (moveCommand == "forward") forward(200, 200);
   else if (moveCommand == "backward") back(200, 200);
   else if (moveCommand == "left") left(200, 200);
   else if (moveCommand == "right") right(200, 200);
-  else if (moveCommand == "stop") setMode("manual");
+  else if (moveCommand == "stop") setMode("manual"); 
   else if (moveCommand == "servo_plus") {
+    // Increase pan angle: turn the ultrasonic pan servo to the left
     panAngle = min(180, panAngle + SERVO_STEP);
     myPan.write(panAngle);
   }
   else if (moveCommand == "servo_minus") {
+    // Decrease pan angle: turn the ultrasonic pan servo to the right
     panAngle = max(0, panAngle - SERVO_STEP);
     myPan.write(panAngle);
   }
   else if (moveCommand == "claw_open") {
+    // Open gripper fully
     servoAngle = CLAW_OPEN_ANGLE;
     myClaw.write(servoAngle);
   }
   else if (moveCommand == "claw_close") {
+    // Close gripper fully
     servoAngle = CLAW_CLOSE_ANGLE;
     myClaw.write(servoAngle);
   }
@@ -366,6 +401,7 @@ void handleCmd() {
 void setup() {
   Serial.begin(115200);
 
+  // 1. Initialize 8×16 dot matrix pins and display smiley face
   pinMode(CLK_Pin, OUTPUT);
   pinMode(DIN_Pin, OUTPUT);
   digitalWrite(CLK_Pin, HIGH);
@@ -373,12 +409,15 @@ void setup() {
   delay(10);
   matrix_display(smile);
 
+  // 2. Initialize I2C bus at 400kHz
   Wire.begin();
   Wire.setClock(400000);
 
+  // 3. Initialize ultrasonic sensor pins
   pinMode(trigPin, OUTPUT);
   pinMode(echoPin, INPUT);
 
+  // 4. Initialize motor direction and PWM pins
   pinMode(MOTOR_AIN, OUTPUT);
   pinMode(MOTOR_BIN, OUTPUT);
   pinMode(MOTOR_AEN, OUTPUT);
@@ -389,6 +428,7 @@ void setup() {
 
   stopMotor();
 
+  // 5. Initialize servo pins and positions
   myClaw.attach(SERVO_PIN);
   myClaw.write(servoAngle);
 
@@ -396,6 +436,7 @@ void setup() {
   myPan.attach(42, 500, 2400);
   myPan.write(90);
 
+  // 6. Initialize PCF8574 line tracking expansion board
   pcf8574.begin();
   pcf8574.pinMode(OUTA, INPUT);
   pcf8574.pinMode(OUTB, INPUT);
@@ -403,6 +444,7 @@ void setup() {
   pcf8574.pinMode(OUTD, INPUT);
   pcf8574.pinMode(OUTE, INPUT);
 
+  // 7. Initialize WiFi in Station mode and wait for connection
   Serial.print("Connecting to WiFi: ");
   Serial.println(ssid);
   WiFi.mode(WIFI_STA);
@@ -416,12 +458,13 @@ void setup() {
   Serial.print("IP Address: ");
   Serial.println(WiFi.localIP());
 
+  // 8. Configure web server routing endpoints
   server.on("/", []() {
     server.send_P(200, "text/html; charset=UTF-8", index_html);
   });
   server.on("/cmd", handleCmd);
   server.on("/distance", []() {
-    server.send(200, "text/plain", String(getDistance()));
+    server.send(200, "text/plain", String(getDistance())); 
   });
 
   server.begin();
@@ -430,8 +473,9 @@ void setup() {
 
 // ================= Main Loop =================
 void loop() {
-  server.handleClient();
+  server.handleClient(); // Handle incoming HTTP requests
 
+  // Execute selected autonomous mode logic
   if (carMode == "line") {
     runLine();
   }
@@ -444,6 +488,8 @@ void loop() {
 }
 
 // ================= AiP1640 Dot Matrix Communication Timing =================
+
+// I2C start condition: pull DIN low while CLK is high
 void IIC_start() {
   digitalWrite(DIN_Pin, HIGH);
   delayMicroseconds(5);
@@ -455,24 +501,29 @@ void IIC_start() {
   delayMicroseconds(5);
 }
 
+// Send one byte: change DIN on CLK low, latch on CLK high
 void IIC_send(unsigned char send_data) {
   for (int i = 0; i < 8; i++) {
     digitalWrite(CLK_Pin, LOW);
     delayMicroseconds(5);
+    
     if (send_data & 0x01) {
       digitalWrite(DIN_Pin, HIGH);
     } else {
       digitalWrite(DIN_Pin, LOW);
     }
     delayMicroseconds(5);
+    
     digitalWrite(CLK_Pin, HIGH);
     delayMicroseconds(5);
+    
     send_data = send_data >> 1;
   }
   digitalWrite(CLK_Pin, LOW);
   delayMicroseconds(5);
 }
 
+// I2C stop condition: pull DIN high while CLK is high
 void IIC_end() {
   digitalWrite(CLK_Pin, LOW);
   delayMicroseconds(5);
@@ -484,16 +535,22 @@ void IIC_end() {
   delayMicroseconds(5);
 }
 
+// Write display buffer and turn on screen
 void matrix_display(unsigned char matrix_value[]) {
+  // Set data command: automatic address increment mode
   IIC_start();
   IIC_send(0x40);
   IIC_end();
+  
+  // Set address command: start at display address 0xC0 and send 16 bytes
   IIC_start();
   IIC_send(0xC0);
   for (int i = 0; i < 16; i++) {
     IIC_send(matrix_value[i]);
   }
   IIC_end();
+  
+  // Display control command: turn on display with maximum brightness (0x8F)
   IIC_start();
   IIC_send(0x8F);
   IIC_end();
@@ -509,9 +566,9 @@ void matrix_display(unsigned char matrix_value[]) {
 Four points matter here:
 
 - **Web server**: `WiFi.mode(WIFI_STA)` + `WiFi.begin()` join your router; `server.on()` maps `/`, `/cmd` and `/distance` to handlers. The page itself is `index_html` in `webpage.h`, sent by `server.send_P()`.
-- **One "gear" variable**: `carMode` (`manual`/`line`/`avoid`/`follow`) is checked every `loop()`. A mode button changes it; `setMode()` only accepts the four legal values and stops the motors on every switch. `■` also goes through `setMode("manual")`, so stop always returns control to you.
+- **One "gear" variable**: `carMode` (`manual`/`line`/`avoid`/`follow`) is checked every `loop()`. A mode button changes it; `setMode()` only accepts the four legal values and stops the motors on every switch. `■` also goes through `setMode("manual")`, so stop always returns control to you. A direction button does not change `carMode`, so in an automatic mode the next `loop()` immediately overwrites that one-shot motor command.
 - **Signed motor speeds**: `driveMotors(left, right)` takes −255…255; a negative value flips the direction pin and uses the absolute value as PWM duty. That single function covers forward, backward and both spins.
-- **Reusing one distance number**: `getDistance()` returns **0 for an invalid reading** (no echo, or outside 2–300 cm). `runAvoidance()` treats 0 as "clear" and drives forward — keep the car propped up while testing. `runFollow()` uses 10/30/50 cm thresholds.
+- **Reusing one distance number**: `getDistance()` returns **0 for an invalid reading** (no echo, or outside 2–300 cm). `runAvoidance()` treats 0 as "clear" and drives forward — keep the car propped up while testing. `runFollow()` uses 10/30/50 cm thresholds; `distance == 0` matches none of its three branches, so it holds the previous motor state and a forward-moving car keeps going on a timeout.
 
 #### **9.5 Experiment 2: ESP32S3 WiFi Basics (reference):**
 
@@ -528,23 +585,42 @@ A small program connects to your router and prints `Connected to WiFi` plus the 
 Replace `ssid`/`password` with your own 2.4 GHz credentials.
 
 ```cpp
+/*
+  Project Name: Print WiFi IP Address
+  Author: Keyestudio
+  Description: Introduces how to use ESP32S3 to connect to WiFi and print the IP address of the ESP32S3
+*/
+
+// Import the WiFi library file
 #include <WiFi.h>
 
+// Please modify "your_SSID" to your WiFi name
 const char* ssid = "your_SSID";
+// Please modify "your_PASSWORD" to your WiFi password
 const char* password = "your_PASSWORD";
 
 void setup() {
+  // Initialize serial communication and set baud rate to 115200
   Serial.begin(115200);
+  
+  // Initialize WiFi connection, passing in SSID and password
   WiFi.begin(ssid, password);
+  
+  // Periodically check the WiFi connection status
+  // If not connected successfully (status is not WL_CONNECTED), keep looping in the connecting state
   while (WiFi.status() != WL_CONNECTED) {
-    delay(1000);
-    Serial.println("Connecting to WiFi...");
+    delay(1000); // Delay for 1 second
+    Serial.println("Connecting to WiFi..."); // Print connection prompt message
   }
-  Serial.println("Connected to WiFi");
-  Serial.println(WiFi.localIP());
+  
+  // Connection successful, exit the while loop
+  Serial.println("Connected to WiFi"); // Print connection success message
+  // Print the obtained local IP address
+  Serial.println(WiFi.localIP()); 
 }
 
 void loop() {
+  // The main loop is empty because the connection operation only needs to be executed once in setup
 }
 ```
 
@@ -578,15 +654,15 @@ Replace `ssid`/`password` with your own 2.4 GHz credentials.
 /*
   Project Name: Web Page Display
   Author: Keyestudio
-  Description: Introduces how to use ESP32S3 to connect to Wi-Fi and set up a web page displaying "Hello World"
+  Description: Introduces how to use ESP32S3 to connect to WiFi and set up a web page displaying "Hello World"
 */
 
 #include <WiFi.h>
 #include <esp_http_server.h> // Include the ESP32 HTTP server library
 
 // Please replace the following information with your network credentials
-const char *ssid = "your_SSID";          // Change to your Wi-Fi name
-const char *password = "your_PASSWORD";  // Change to your Wi-Fi password
+const char *ssid = "your_SSID";          // Change to your WiFi name
+const char *password = "your_PASSWORD";  // Change to your WiFi password
 
 httpd_handle_t web_httpd = NULL;  // HTTP server handle for starting and managing the server
 
@@ -635,15 +711,15 @@ void startWebServer() {
 void setup() {
   Serial.begin(115200);  // Start the serial monitor and set the baud rate to 115200
 
-  // Connect to the Wi-Fi network
-  WiFi.begin(ssid, password);  // Start Wi-Fi connection
-  // Wait continuously if Wi-Fi is not connected
+  // Connect to the WiFi network
+  WiFi.begin(ssid, password);  // Start WiFi connection
+  // Wait continuously if WiFi is not connected
   while (WiFi.status() != WL_CONNECTED) {  
     delay(500);  // Delay for 500ms each time
     Serial.print(".");  // Print a dot on the serial monitor to indicate connection attempt
   }
   Serial.println("");  // New line
-  Serial.println("WiFi connected");  // Print message when Wi-Fi is successfully connected
+  Serial.println("WiFi connected");  // Print message when WiFi is successfully connected
   Serial.print("IP Address: ");
   Serial.println(WiFi.localIP());   // Print the assigned IP address
   
@@ -694,6 +770,24 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
 - GPIO8/GPIO9 are shared by the line sensor (I2C) and the matrix (CLK/DIN). `setup()` calls `matrix_display(smile)` once and `loop()` does not refresh the matrix, so driving does not conflict; do not run the matrix example at the same time.
+
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/J3.png)
+
+![](./media/7201.png)
+
+![](./media/19e2b0fb-87c2-4747-a2e0-70aecfac057e-1789865026866-16.png)
+
+![](./media/PRO9.png)
+
+![](./media/19e2b0fb-87c2-4747-a2e0-70aecfac057e-1789868448953-24.png)
+
+![](./media/f0fa2181-9ec7-44bb-9a3a-2e99c1deae40.png)
 
 #### **9.9 Troubleshooting:**
 

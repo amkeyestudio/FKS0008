@@ -6,7 +6,7 @@
 
 The vision line-following car is a classic application project combining artificial intelligence and robotics technology.
 
-In this project, the **TinyVision module** acts as the "eyes" of the car, responsible for collecting track images in real time and performing AI vision algorithm processing to extract the center offset and angle information of the line; the **ESP32S3 main control board** serves as the "brain" and "nerve center" of the car. After receiving the data from the vision module, it calculates the target speeds for the left and right wheels through motion control algorithms, thereby driving the **4WD car** to achieve smooth and precise automatic line following.
+In this project, the **TinyVision module** acts as the "eyes" of the car, responsible for collecting track images in real time and performing AI vision algorithm processing to extract the center offset and angle information of the line; the **ESP32S3 development board** serves as the "brain" and "nerve center" of the car. After receiving the data from the vision module, it calculates the target speeds for the left and right wheels through motion control algorithms, thereby driving the **4WD car** to achieve smooth and precise automatic line tracking.
 
 ## 3.2 Parts List
 
@@ -313,7 +313,7 @@ Power off before touching any wire. **Common ground is mandatory.**
 
 | Module | Pin | ESP32S3 Pro | Note |
 | :-- | :-- | :-- | :-- |
-| Vision module | TX / RX | IO18 / IO17 | crossed serial |
+| Vision serial (ESP32S3) | TX / RX | IO17 / IO18 | cross-connected to module RX / TX |
 | Motors A/B | AIN/AEN, BIN/BEN | IO40/41, IO38/21 | H-bridge |
 
 ## 3.9 Troubleshooting

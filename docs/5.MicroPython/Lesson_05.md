@@ -18,13 +18,13 @@ The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a 
 
 #### **5.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | HC-SR04 Ultrasonic Sensor ×1 | Servo ×1 | Geared Motor with wheel ×4 |
 | ![](../media/wps4.jpg) | ![](../media/wps10.jpg) | ![](../media/wps20.jpg) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **5.4 Experiment 1: Ultrasonic Sensor**
 
@@ -34,7 +34,7 @@ Open Thonny's REPL and move your hand in front of the sensor:
 
 1. With a palm about 10 cm away, the REPL shows a value near `Distance: 10 cm`.
 2. Moving the hand away makes the value increase.
-3. With nothing in front (or beyond 3 m), it shows `0 cm` or a large random number — the echo timed out.
+3. With nothing in front (or beyond 3 m), it shows `0 cm` — the library returns 0 when the echo times out or is out of range.
 
 The numbers should track your hand smoothly.
 
@@ -282,6 +282,20 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Left motor (A) | AIN / AEN | GPIO 40 / 41 | Direction / PWM speed |
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
+
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/7201.png)
+
+![](./media/19e2b0fb-87c2-4747-a2e0-70aecfac057e-1789865026866-16.png)
+
+![](./media/19e2b0fb-87c2-4747-a2e0-70aecfac057e-1789868448953-24.png)
+
+![](./media/f0fa2181-9ec7-44bb-9a3a-2e99c1deae40.png)
 
 #### **5.9 Troubleshooting:**
 

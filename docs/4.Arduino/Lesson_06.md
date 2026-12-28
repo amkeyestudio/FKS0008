@@ -14,23 +14,23 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 ![Infrared reflection and line tracking](./media/pr6_line_tracking.svg)
 - **Infrared reflectivity**: each probe pairs an IR emitter with a receiver. A white surface reflects the infrared light back (logic HIGH); a black line absorbs it (logic LOW). Five probes therefore report a 5-bit pattern describing where the line sits under the sensor.
 - **I2C I/O expansion**: the PCF8574 is an 8-bit I/O expander at I2C address `0x20`. It turns two wires (`SDA`/`SCL`) into eight digital inputs, so all five probe states can be read over I2C.
-- **Pattern-to-action mapping**: the code packs the five inverted probe readings into a 5-bit `state` and switches on it — centre probe on the line means straight, an off-centre pattern slows or reverses the inner wheel to steer, and `00000` (line lost) keeps turning toward the side where the line was last seen.
+- **Pattern-to-action mapping**: in Experiment 2 the code inverts the five probe readings and packs them into a 5-bit `state` — centre probe on the line means straight, an off-centre pattern slows or reverses the inner wheel to steer, and `00000` (line lost) keeps turning toward the side where the line was last seen.
 
 #### **6.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery case ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | 5-Channel Line Tracking Sensor ×1 | Geared Motor with wheel ×4 | Car Track ×1 |
 | ![](../media/wps7.jpg) | ![](../media/wps20.jpg) | ![](../media/wps31.jpg) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **6.4 Experiment 1: 5-Channel Line Tracking Sensor**
 
 ##### **6.4.1 Expected Behavior:**
 
-Open the Serial Monitor at **115200** and hold the sensor over a black line: the corresponding probe reads as detected (LOW on black, inverted to 1 in the code), while probes over white read the opposite. Move the sensor across the line and watch all five readings change. The values are read over I2C at address 0x20.
+Open the Serial Monitor at **115200** and hold the sensor over a black line: the corresponding probe prints **0** (LOW on black), while probes over white print **1**. Move the sensor across the line and watch all five raw readings change. The values are read over I2C at address 0x20.
 
 ![Serial output of the five line-tracking probes](./media/6-1.jpg)
 
@@ -93,7 +93,7 @@ void loop()
 
 - **I2C expander**: the 5-channel sensor uses a PCF8574 at address `0x20`, so `Wire.h` + `PCF8574.h` read five probes over two pins (SDA GPIO8 / SCL GPIO9). `#define OUTA P4` … maps chip pins to readable names.
 - **One read per loop**: `pcf8574.digitalRead()` is called once for each of the five probes (`OUTA`–`OUTE`) every 500 ms, and the five values are printed to the Serial Monitor.
-- **Inverted logic**: the probes read LOW when they see the black line, so the code inverts each value into `A`–`E`.
+- **Raw readings**: the probes read LOW (`0`) on a black line and HIGH (`1`) on white; this sketch prints the five raw values directly without inverting them. Experiment 2 inverts them so `1` means "line detected".
 
 #### **6.5 Experiment 2: Line-Tracking Car**
 
@@ -290,13 +290,23 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Right motor (B) | BIN / BEN | GPIO 38 / 21 | Direction / PWM speed |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/19e2b0fb-87c2-4747-a2e0-70aecfac057e-1789865892220-22.png)
+
+![](./media/f0fa2181-9ec7-44bb-9a3a-2e99c1deae40.png)
+
 #### **6.8 Troubleshooting:**
 
 ##### **6.8.1 Experiment: 5-Channel Line Tracking Sensor**
 
 (1) All probes read the same value, or nothing changes: SDA/SCL are swapped or the I2C address is wrong. SDA = GPIO8, SCL = GPIO9, address 0x20.
 
-(2) The readings are inverted (black reads 0): expected — the sensor outputs LOW on black, and the code inverts it.
+(2) A black line reads 0: expected — this sketch prints the raw probe values, so black is 0 and white is 1.
 
 For library installation (`PCF8574.h` missing), see Section 4.4.
 

@@ -19,16 +19,16 @@ Start with the smallest building blocks: light an LED and fade it smoothly with 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 |
 | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) |
-| Battery case ×1 | Red LED Module ×1 |
+| Battery box ×1 | Red LED Module ×1 |
 | ![](../media/wps30.jpg) | ![](../media/wps8.jpg) |
 
-**⚠️Everything above is already fitted after assembly. The table is for reference only. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 #### **1.4 Experiment 1: Lighting Up an LED**
 
 ##### **1.4.1 Expected Behavior:**
 
-After uploading, the LED turns on and off repeatedly at a steady rate. Changing the `delay()` value changes how fast it blinks — a larger delay gives a slower blink. If the LED stays off, check its orientation and `LED_PIN`.
+After uploading, the LED turns on and off repeatedly at a steady rate. Changing the `delay()` value changes how fast it blinks — a larger delay gives a slower blink. If the LED stays off, check its orientation and `ledPin`.
 
 ![LED lighting demo](./media/1-1.gif)
 
@@ -72,8 +72,8 @@ void loop() {
 
 ##### **1.4.4 Code Explanation:**
 
-- **Pin setup**: `LED_PIN` names the GPIO the LED is on; `pinMode(LED_PIN, OUTPUT)` makes it an output.
-- **Blink**: `digitalWrite(LED_PIN, HIGH)` turns the LED on, `LOW` off; `delay()` holds each state. Longer delay = slower blink.
+- **Pin setup**: `ledPin` names the GPIO the LED is on; `pinMode(ledPin, OUTPUT)` makes it an output.
+- **Blink**: `digitalWrite(ledPin, HIGH)` turns the LED on, `LOW` off; `delay()` holds each state. Longer delay = slower blink.
 
 #### **1.5 Experiment 2: Breathing Light**
 
@@ -126,7 +126,7 @@ void loop() {
 
 ##### **1.5.4 Code Explanation:**
 
-- **PWM**: `ledcAttach(LED_PIN, freq, 8)` sets an 8-bit PWM channel (duty 0–255); 8-bit means 256 brightness levels.
+- **PWM**: `ledcAttach(ledPin, freq, 8)` sets an 8-bit PWM channel (duty 0–255); 8-bit means 256 brightness levels.
 - **Breathing**: `analogWrite()` / `ledcWrite()` ramps the duty up then down in a loop. Small steps with a short `delay()` make the fade smooth; fewer, larger steps make it jerky.
 - **Frequency**: a higher PWM frequency removes visible flicker but is less noticeable to the eye than the duty ramp.
 
@@ -148,9 +148,18 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 - **GPIO 11 is shared**: the gripper servo uses GPIO 11 after assembly. For this lesson, disconnect the gripper servo from GPIO 11 and connect the Red LED module there instead; reconnect the gripper from Lesson 8 onward.
 
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/image-20260918085332631.png)
+
+
 #### **1.8 Troubleshooting:**
 
-(1) The LED does not light: it is inserted backwards (long leg is +), or the pin does not match the code. Check the LED orientation and `LED_PIN`.
+(1) The LED does not light: it is inserted backwards (long leg is +), or the pin does not match the code. Check the LED orientation and `ledPin`.
 
 (2) The LED stays fully on or off: the PWM pin is wrong, or the duty is not ramping. Confirm `ledcAttach()` uses the LED pin and the loop changes the duty.
 

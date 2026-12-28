@@ -13,12 +13,12 @@ The car has a second servo on the front: the mechanical gripper. Lesson 9 will s
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Mechanical Gripper ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps32.png) |
-| Gripper Servo ×1 | Geared Motor with wheel ×4 | Battery case ×1 |
+| Gripper Servo ×1 | Geared Motor with wheel ×4 | Battery box ×1 |
 | ![](../media/wps10.jpg) | ![](../media/wps20.jpg) | ![](../media/wps30.jpg) |
 | 3D-printed soccer ball ×1 | Car Track ×1 |  |
 | ![](../media/wps34.jpg) | ![](../media/wps31.jpg) |  |
 
-**⚠️Everything above except the soccer ball is already fitted after assembly. The table is for reference only — nothing needs to be removed. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
+**⚠️The parts list above is for reference only — everything except the soccer ball was already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
 
 **⚠️Keep fingers clear of the gripper while it moves — the jaws can pinch. Power off before adjusting the linkage by hand.**
 
@@ -101,7 +101,7 @@ The gripper mechanism is reused in the soccer car experiment of this lesson and 
 
 Set `ssid` and `password` at the top of the sketch to your own **2.4 GHz** WiFi credentials, keep `webpage.h` beside `2_Soccer_Smart_Car.ino`, and upload. Power on and open the Serial Monitor at **115200**: dots print while it connects, then an `IP address:` — write it down.
 
-On a phone on the **same WiFi**, open a browser and enter that IP. The movement buttons (`↑`/`↓`/`←`/`→`/`■`) drive forward, backward, left, right and stop. To shoot, place a ball in the clamp, press `Open` then `Close` to squeeze and launch it, and `Open` again to reload.
+On a phone on the **same WiFi**, open a browser and enter that IP. The movement buttons (`↑`/`↓`/`←`/`→`/`■`) drive forward, backward, left, right and stop. To shoot, place a ball in the gripper, press `Open` then `Close` to squeeze and launch it, and `Open` again to reload.
 
 ![Soccer smart car demo](./media/8-2.gif)
 
@@ -176,6 +176,7 @@ void stop_Motor() {
   setMotor(0, 0); // Set speed to 0
 }
 
+
 // ================= Web Server Request Handling =================
 
 // Handle control commands
@@ -200,10 +201,10 @@ void handleCmd() {
     stop_Motor();
   } 
   else if (moveCommand == "claw_open") {
-    myServo.write(110);   // Mechanical claw opens (prepare to catch ball or reset)
+    myServo.write(110);   // Mechanical Gripper opens (prepare to catch ball or reset)
   } 
   else if (moveCommand == "claw_close") {
-    myServo.write(60);    // Mechanical claw closes (squeeze soccer ball, trigger shooting action)
+    myServo.write(60);    // Mechanical Gripper closes (squeeze soccer ball, trigger shooting action)
   }
 
   // Return success response to client
@@ -226,7 +227,7 @@ void setup() {
 
   // Initialize servo
   myServo.attach(SERVO_PIN);
-  myServo.write(servoAngle); // Set initial angle to ensure claw is open upon power-on
+  myServo.write(servoAngle); // Set initial angle to ensure gripper is open upon power-on
 
   // Start connecting to WiFi
   Serial.print("Connecting to WiFi: ");
@@ -276,7 +277,7 @@ void loop() {
 
 ##### **8.4.4 Code Explanation:**
 
-- **Libraries**: `WiFi.h` + `WebServer.h` join the router and serve HTTP; `ESP32Servo.h` drives the clamp servo on GPIO11; `webpage.h` holds the page HTML as `index_html`.
+- **Libraries**: `WiFi.h` + `WebServer.h` join the router and serve HTTP; `ESP32Servo.h` drives the Gripper Servo on GPIO11; `webpage.h` holds the page HTML as `index_html`.
 - **Web server**: `server(80)` opens port 80. `handleCmd()` reads the `move` parameter from `/cmd?move=...` and runs the matching action — four directions, `stop`, and `myServo.write(110)` / `write(60)` for `Open` / `Close`. Every branch ends with `server.send(200, ..., "OK")` to acknowledge the click.
 - **Shooting**: the servo parks at 110° (open) on power-on; `Close` writes 60° to squeeze and launch the ball. `/distance` returns a fixed `0` because this sketch does not read the ultrasonic sensor fitted on the car, so the `+`/`-` buttons and distance readout on the page are inactive.
 - **Loop**: `loop()` only calls `server.handleClient()` to keep answering requests.
@@ -305,6 +306,19 @@ All modules are pre-wired during assembly. This table is the reference for check
 
 - **GPIO 11 is shared**: reconnect the gripper servo to GPIO 11 for this lesson after removing the Red LED module used in Lesson 1.
 
+:::{admonition} Warning
+:class: warning
+The diagrams below show each component's wiring individually as a reference for pin order and ports; the car is already assembled, so use them to check connections rather than rewiring the whole car.
+:::
+
+
+![](./media/7201.png)
+
+![](./media/PRO9.png)
+
+![](./media/f0fa2181-9ec7-44bb-9a3a-2e99c1deae40.png)
+
+
 #### **8.7 Troubleshooting:**
 
 ##### **8.7.1 Experiment: Gripper Control and Grabbing**
@@ -325,6 +339,6 @@ For library installation (`ESP32Servo.h` missing), see Section 4.4.
 
 (6) The browser says "Cannot reach this site": phone and car are on different networks, mobile data is on, or the router has AP isolation enabled. Join the same SSID, turn off mobile data, and disable AP isolation.
 
-(7) Pressing `Close` does not launch the ball: the clamp does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn is not slipping.
+(7) Pressing `Close` does not launch the ball: the gripper does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn is not slipping.
 
 (8) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — the car has the ultrasonic sensor fitted, but this sketch does not read it and `/distance` returns a fixed `0`. Use `Open`/`Close` and the four arrows.

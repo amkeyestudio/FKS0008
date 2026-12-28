@@ -93,11 +93,11 @@ class Keyes_ESP32S3_4WD:
         self.Servo_Pin.duty_u16(duty)
 
     def Claw_Servo_init(self, claw_pin):
-        """Initialise the claw servo (usually GPIO11)"""
+        """Initialise the gripper servo (usually GPIO11)"""
         self.Claw_Servo_Pin = PWM(Pin(claw_pin), freq=50)
 
     def Claw_Servo_set_angle(self, angle):
-        """Set the claw servo angle (0-180 degrees)"""
+        """Set the gripper servo angle (0-180 degrees)"""
         angle = max(0, min(180, angle))
         pulse_us = 500 + (angle / 180) * 2000
         duty = int(pulse_us / 20000 * 65535)
