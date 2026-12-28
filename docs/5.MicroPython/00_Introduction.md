@@ -4,7 +4,7 @@ The MicroPython resource pack contains the sample programs and the board-level l
 
 Resource pack: [MicroPython Resources](./MicroPython_Resource.zip)
 
-Unzip it to find `codes/` (sample programs by lesson) and `lib/` (board libraries).
+Unzip it to find three folders: `codes/` (sample programs by lesson), `Extended Tutorial Codes/` (AI-vision extension projects), and `lib/` (board libraries).
 
 ### 5.1.1 For Windows
 

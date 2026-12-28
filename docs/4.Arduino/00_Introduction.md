@@ -4,7 +4,7 @@ The Arduino resource pack contains all the example code and libraries used in th
 
 Resource pack: [Arduino Resources](./Arduino_Resource.zip)
 
-Unzip it to find two folders: `Codes/` (sample programs grouped by lesson) and `lib/` (third-party libraries).
+Unzip it to find three folders: `Codes/` (sample programs grouped by lesson), `Extended Tutorial Codes/` (AI-vision extension projects), and `lib/` (third-party libraries).
 
 ## 4.2 Installing Arduino IDE
 
