@@ -18,7 +18,7 @@ The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets
 
 #### **4.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery holder ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | Servo ×1 | Geared Motor with wheel ×4 |  |
@@ -30,7 +30,7 @@ The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets
 
 ##### **4.4.1 Expected Behavior:**
 
-After power-on, the servo first moves to the centred 90° position, then sweeps smoothly from 0° to 180° and back, repeating continuously. The motion is step-by-step rather than a single jump; changing the per-step delay makes the sweep faster or slower. Keep the servo's travel unobstructed.
+After power-on, the servo first moves to the centered 90° position, then sweeps smoothly from 0° to 180° and back, repeating continuously. The motion is step-by-step rather than a single jump; changing the per-step delay makes the sweep faster or slower. Keep the servo's travel unobstructed.
 
 ![Servo control demo](./media/4-1.gif)
 
@@ -242,7 +242,7 @@ The diagrams below show each component's wiring individually as a reference for 
 
 (2) The servo jerks on power-on: it started at 0° and swept too fast. Park at 90° first, as in the code.
 
-For library installation (`ESP32Servo.h` missing), see Section 4.4.
+For library installation (`ESP32Servo.h` missing), see Chapter 4, Section 4.4 (`00_Introduction.md`).
 
 ##### **4.8.2 Experiment: Motor Driving and Speed Control**
 

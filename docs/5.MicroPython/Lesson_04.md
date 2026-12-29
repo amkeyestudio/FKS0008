@@ -18,7 +18,7 @@ The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets
 
 #### **4.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery holder ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | Servo ×1 | Geared Motor with wheel ×4 |  |
@@ -30,7 +30,7 @@ The control signal is a 50 Hz PWM with a 20 ms period. The high-level width sets
 
 ##### **4.4.1 Expected Behavior:**
 
-After power-on, the servo first moves to the centred 90° position, then sweeps smoothly from 0° to 180° and back, repeating continuously. The motion is step-by-step rather than a single jump; changing the per-step delay makes the sweep faster or slower. Keep the servo's travel unobstructed.
+After power-on, the servo first moves to the centered 90° position, then sweeps smoothly from 0° to 180° and back, repeating continuously. The motion is step-by-step rather than a single jump; changing the per-step delay makes the sweep faster or slower. Keep the servo's travel unobstructed.
 
 ![Servo control demo](./media/4-1.gif)
 
@@ -86,7 +86,7 @@ while True:
 ##### **4.4.4 Code Explanation:**
 
 - **PWM setup**: `PWM(Pin(SERVO_PIN), freq=50)` gives a 20 ms frame — the timing a servo expects. `Pin` selects the GPIO, `PWM` generates the pulse.
-- **Angle mapping**: `set_angle(angle)` clamps the input to 0–180°, converts it to a 500–2500 µs pulse (`500 + angle/180*2000`), then to a 16-bit duty (`pulse_us/20000*65535`) for `duty_u16()`.
+- **Angle mapping**: `Servo_set_angle(angle)` clamps the input to 0–180°, converts it to a 500–2500 µs pulse (`500 + angle/180*2000`), then to a 16-bit duty (`pulse_us/20000*65535`) for `duty_u16()`.
 - **Sweep**: a loop steps the angle with a small `time.sleep_ms()` per step for smooth motion.
 
 #### **4.5 Experiment 2: Motor Driving and Speed Control**
@@ -212,7 +212,7 @@ while True:
 | --- | --- |
 | Pan servo | IO42; 50 Hz, pulse 500–2500 µs |
 | Motor channels | A (left) IO40 / IO41, B (right) IO38 / IO21 |
-| Speed range | 0–255 (8-bit PWM duty; direction is set by the AIN/BIN pins) |
+| Speed range | 0–255 command range (mapped to 16-bit `duty_u16`; direction is set by the AIN/BIN pins) |
 
 #### **4.7 Wiring:**
 
@@ -245,7 +245,7 @@ The diagrams below show each component's wiring individually as a reference for 
 
 (1) The servo jitters or does not move: it is stalled at a limit, or the pin is not a PWM-capable output. Keep the angle within 0–180°.
 
-(2) The servo jerks on power-on: start at the centred 90° position rather than 0°.
+(2) The servo jerks on power-on: start at the centered 90° position rather than 0°.
 
 For library problems (`machine.PWM` missing), see Section 5.4.
 

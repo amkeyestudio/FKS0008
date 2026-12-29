@@ -1,10 +1,10 @@
-# 3. Vision Line-Following Car
+# 3. Vision Line-Tracking Car
 
 ![a4fgd5fg5ds1g](./media/a4fgd5fg5ds1g.jpg)
 
 ## 3.1 Introduction
 
-The vision line-following car is a classic application project combining artificial intelligence and robotics technology.
+The vision line-tracking car is a classic application project combining artificial intelligence and robotics technology.
 
 In this project, the **TinyVision module** acts as the "eyes" of the car, responsible for collecting track images in real time and performing AI vision algorithm processing to extract the center offset and angle information of the line; the **ESP32S3 development board** serves as the "brain" and "nerve center" of the car. After receiving the data from the vision module, it calculates the target speeds for the left and right wheels through motion control algorithms, thereby driving the **4WD car** to achieve smooth and precise automatic line tracking.
 
@@ -18,15 +18,15 @@ Parts used in this project:
 | Car Track ×1 | Geared Motor with wheel ×4 |  |
 | ![](../media/wps31.jpg) | ![](../media/wps20.jpg) |  |
 
-**⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own color items before starting — they are not supplied in the kit.**
+**⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately.**
 
 **Mounting**: see [1. Module Installation](./Extension_01_Module_Installation.md) for the TinyVision module installation and wiring.
 
 ## 3.3 Expected Behavior
 
-After power-on the car pauses briefly, then follows the black line: with the line centred it drives straight; on a curve it speeds the outer wheel and slows the inner one; at a sharp turn the inner wheel reverses slightly to pivot. If the line is lost, the car arcs toward the side where it was last seen and searches; when no line is found it stops. The Serial Monitor prints the mode, offset and direction every 100 ms.
+After power-on the car pauses briefly, then follows the black line: with the line centered it drives straight; on a curve it speeds the outer wheel and slows the inner one; at a sharp turn the inner wheel reverses slightly to pivot. If the line is lost, the car arcs toward the side where it was last seen and searches; when no line is found it stops. The Serial Monitor prints the mode, offset and direction every 100 ms.
 
-![Vision line-following car demo](./media/02.gif)
+![Vision line-tracking car demo](./media/02.gif)
 
 ## 3.4 Test Code
 
@@ -294,7 +294,7 @@ void loop() {
 
 ## 3.6 Code Explanation
 
-- **Vision module**: `AiCam.h` drives TinyVision; `cam.setMode(LINE)` returns the line's offset from image centre. `OFFSET_SIGN` and `MOTOR_SWAP` at the top let you correct a mirrored image or reversed motor wiring.
+- **Vision module**: `AiCam.h` drives TinyVision; `aiCam.setAiCamMode("line")` selects line mode, and `aiCam.getLineOffset()` and `aiCam.getLineAngle()` return the line's offset and angle from image centre. `OFFSET_SIGN` and `MOTOR_SWAP` at the top let you correct a mirrored image or reversed motor wiring.
 - **Steering**: the offset is fed to the motor drive functions — the further the line is from centre, the stronger the correction. `BASE_SPEED` sets the forward speed.
 - **Loop**: each cycle reads the offset and adjusts the two wheel speeds; the motor pins are the same as in the line-tracking lesson, while the vision module uses a serial connection (IO18 RX / IO17 TX) instead of I2C.
 

@@ -115,7 +115,7 @@ The board ships without MicroPython firmware, so it must be flashed once before 
 
 ## 5.4 Board-Level Libraries
 
-The tutorials import `ESP32S3_4WD_Car`, plus `aicam.py` and `ir_rx/` for the vision and infrared lessons. Copy these from the resource pack's `lib/` folder onto the board: in Thonny's Files panel, enter the board's `lib` directory and upload the files. The `ir_rx` folder must be uploaded whole, not expanded.
+The tutorials import `ESP32S3_4WD_Car`, plus `ESP32S3_4WD_Car_Football` for Lesson 8 Experiment 2, and `aicam.py` and `ir_rx/` for the vision and infrared lessons. Copy these from the resource pack's `lib/` folder onto the board: in Thonny's Files panel, enter the board's `lib` directory and upload the files. The `ir_rx` folder must be uploaded whole, not expanded.
 
 To make the board run your code on power-on, save it as `main.py` in the board root.
 

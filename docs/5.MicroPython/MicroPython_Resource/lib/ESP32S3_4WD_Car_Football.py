@@ -169,7 +169,7 @@ class Keyes_ESP32S3_4WD:
         
     
     """
-    8x16 LED matrix driver
+    8×16 LED matrix driver
     """
     def Matrix_init(self, CLK_PIN, DIN_PIN):
         # Create the CLK pin as an output, initially high

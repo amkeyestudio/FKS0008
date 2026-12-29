@@ -1,12 +1,12 @@
-# 3. Vision Line-Following Car
+# 3. Vision Line-Tracking Car
 
 ![a4fgd5fg5ds1g](./media/a4fgd5fg5ds1g.jpg)
 
 ## 3.1 Introduction
 
-The vision line-following smart car is a classic application project combining artificial intelligence and robotics technology.
+The vision line-tracking smart car is a classic application project combining artificial intelligence and robotics technology.
 
-In this project, the **TinyVision module** acts as the "eyes" of the car, responsible for capturing track images in real time and performing AI vision algorithm processing to extract the center offset and angle information of the line; the **ESP32S3 development board** acts as the "brain" and "nervous center" of the car. After receiving data from the vision module, it calculates the target rotational speeds of the left and right wheels through motion control algorithms, thereby driving the **4WD smart car** to achieve smooth and precise automatic line-following.
+In this project, the **TinyVision module** acts as the "eyes" of the car, responsible for capturing track images in real time and performing AI vision algorithm processing to extract the center offset and angle information of the line; the **ESP32S3 development board** acts as the "brain" and "nervous center" of the car. After receiving data from the vision module, it calculates the target rotational speeds of the left and right wheels through motion control algorithms, thereby driving the **4WD smart car** to achieve smooth and precise automatic line-tracking.
 
 ## 3.2 Parts List
 
@@ -18,15 +18,15 @@ Parts used in this project:
 | Car Track ×1 | Geared Motor with wheel ×4 |  |
 | ![](../media/wps31.jpg) | ![](../media/wps20.jpg) |  |
 
-**⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately. Prepare your own color items before starting — they are not supplied in the kit.**
+**⚠️The TinyVision AI vision module is not included in the FKS0008 kit and must be purchased separately.**
 
 **Mounting**: see [1. Module Installation](./Extension_01_Module_Installation.md) for the TinyVision module installation and wiring.
 
 ## 3.3 Expected Behavior
 
-After power-on the car pauses about 1.5 seconds, then follows the black line with the camera: when the line angle and offset are small it drives straight; on a curve it steers left or right by the wheel speed difference. If the line is lost, it drives forward briefly and then stops.
+After power-on the car initializes the camera briefly (about 0.35 s), then follows the black line with the camera: when the line angle and offset are small it drives straight; on a curve it steers left or right by the wheel speed difference. If the line is lost, it drives forward briefly and then stops.
 
-![Vision line-following car demo](./media/02.gif)
+![Vision line-tracking car demo](./media/02.gif)
 
 ## 3.4 Test Code
 
@@ -38,7 +38,7 @@ import time
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 from aicam import AiCam  # Assuming the AiCam class above is saved in aicam.py
 
-# Initialize AiCam, ESP32S3 pins GPIO17 (TX) and GPIO18 (RX), baud rate 9600
+# Initialize AiCam, camera connected to GPIO17 (TX) and GPIO18 (RX), baud rate 9600
 cam = AiCam()
 cam.begin(tx=17, rx=18, baud=9600)
 

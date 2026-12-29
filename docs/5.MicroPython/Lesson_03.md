@@ -4,14 +4,14 @@
 
 ![8×16 LED matrix car](./media/lesson_03.jpg)
 
-Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time over a two-wire clock/data link, turning 16 bytes into a smile, a heart, or a scrolling message.
+Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time over a two-wire clock/data link, turning 16 bytes into a smile, a heart, or a scrolling smile.
 
 #### **3.2 Principle:**
 
 
 ![8×16 matrix column bitmaps and two-wire link](./media/pr3_matrix.svg)
 - **Column bitmaps**: the 8×16 matrix has 8 rows and 16 columns of LEDs. Each column is encoded by one byte (8 bits, one bit per row), so a complete picture is a 16-byte array. Changing the bytes changes the displayed shape.
-- **Two-wire clock/data transfer**: `CLK` and `DIN` form a simple synchronous serial link. The sender changes the data bit while `CLK` is LOW, then pulses `CLK` HIGH to latch that bit. Sending all 16 bytes refreshes one full frame; a short `time.sleep()` between steps sets the transfer speed.
+- **Two-wire clock/data transfer**: `CLK` and `DIN` form a simple synchronous serial link. The sender changes the data bit while `CLK` is LOW, then pulses `CLK` HIGH to latch that bit. Sending all 16 bytes refreshes one full frame; a short `time.sleep_us(5)` between steps sets the transfer speed.
 - **Shared pins**: `CLK`/`DIN` use GPIO 9/8 — the same pins as the line-tracking sensor's I2C bus. Only one peripheral can be driven at a time, so do not run the matrix and line-sensor examples simultaneously.
 
 #### **3.3 Parts List:**
@@ -19,7 +19,7 @@ Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time o
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 |
 | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) |
-| Battery box ×1 | 8×16 LED Matrix ×1 |
+| Battery holder ×1 | 8×16 LED Matrix ×1 |
 | ![](../media/wps30.jpg) | ![](../media/wps9.jpg) |
 
 **⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
@@ -48,7 +48,7 @@ matrix = Keyes_ESP32S3_4WD()
 CLK_PIN = 9   # Clock pin, connects to the CLK pin on the module (conductor's baton)
 DIN_PIN = 8   # Data pin, connects to the DIN pin on the module (megaphone)
 
-# Tell the "magic book" which two pins we want to use to communicate with the dot matrix module
+# Tell the "magic book" which two pins we want to use to communicate with the 8×16 LED matrix module
 matrix.Matrix_init(CLK_PIN, DIN_PIN)
 
 
@@ -72,11 +72,11 @@ matrix.Matrix_display(bytes(16))
 # Main loop: makes the code run in circles, continuously repeating the following content
 while True:
     # 1. Display the heart pattern for 3 seconds
-    matrix.Matrix_display(heart)       # Send the "heart password" to the dot matrix module to display a heart
+    matrix.Matrix_display(heart)       # Send the "heart password" to the 8×16 LED matrix module to display a heart
     time.sleep(3)               # Make the program "sleep" for 3 seconds (during which the heart stays lit)
 
     # 2. Display the smile pattern for 2 seconds
-    matrix.Matrix_display(smile)       # Send the "smile password" to the dot matrix module, replacing the heart
+    matrix.Matrix_display(smile)       # Send the "smile password" to the 8×16 LED matrix module, replacing the heart
     time.sleep(2)               # Make the program "sleep" for 2 seconds (during which the smile stays lit)
 
     # 3. Simple scrolling effect demonstration (calls the built-in scroll function to cyclically shift the smile data to the left)
@@ -89,7 +89,7 @@ while True:
 
 ##### **3.4.4 Code Explanation:**
 
-- **Interface**: the dot matrix uses a clock/data interface; `CLK` (GPIO9) and `DIN` (GPIO8) are toggled to shift bytes in.
+- **Interface**: the 8×16 LED matrix uses a clock/data interface; `CLK` (GPIO9) and `DIN` (GPIO8) are toggled to shift bytes in.
 - **Bitmap**: the smile is 16 bytes, one per column; a helper sends each byte. Change the bytes to change the picture.
 - **Timing**: a short delay between clock transitions sets the shift speed.
 - **Shared pins**: GPIO8/9 are also the line sensor's I2C. Only one is active at a time — do not run both examples together.

@@ -19,7 +19,7 @@ Start with the smallest building blocks: light an LED and fade it smoothly with 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 |
 | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) |
-| Battery box ×1 | Red LED Module ×1 |
+| Battery holder ×1 | Red LED Module ×1 |
 | ![](../media/wps30.jpg) | ![](../media/wps8.jpg) |
 
 **⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
@@ -126,7 +126,7 @@ void loop() {
 
 ##### **1.5.4 Code Explanation:**
 
-- **PWM**: `ledcAttach(ledPin, freq, 8)` sets an 8-bit PWM channel (duty 0–255); 8-bit means 256 brightness levels.
+- **PWM**: `analogWrite()` outputs an 8-bit PWM duty (0–255) on GPIO11; 8-bit means 256 brightness levels.
 - **Breathing**: `analogWrite()` / `ledcWrite()` ramps the duty up then down in a loop. Small steps with a short `delay()` make the fade smooth; fewer, larger steps make it jerky.
 - **Frequency**: a higher PWM frequency removes visible flicker but is less noticeable to the eye than the duty ramp.
 
@@ -161,6 +161,6 @@ The diagrams below show each component's wiring individually as a reference for 
 
 (1) The LED does not light: it is inserted backwards (long leg is +), or the pin does not match the code. Check the LED orientation and `ledPin`.
 
-(2) The LED stays fully on or off: the PWM pin is wrong, or the duty is not ramping. Confirm `ledcAttach()` uses the LED pin and the loop changes the duty.
+(2) The LED stays fully on or off: the PWM pin is wrong, or the duty is not ramping. Confirm `pinMode(ledPin, OUTPUT)` and that the loop changes `brightness` passed to `analogWrite()`.
 
 (3) The fade is jerky: use smaller duty steps and a shorter delay.

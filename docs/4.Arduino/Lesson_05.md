@@ -14,11 +14,11 @@ The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a 
 ![HC-SR04 echo time-of-flight](./media/pr5_ultrasonic.svg)
 - **Echo time-of-flight**: pulling `Trig` HIGH for 10 µs makes the HC-SR04 emit an ultrasonic burst. The `Echo` pin then stays HIGH for the time the sound takes to travel out, reflect off an object, and return. `pulseIn()` measures that round-trip duration.
 - **Distance formula**: `distance = duration × 0.034 / 2` cm. The factor 0.034 cm/µs is the speed of sound (~340 m/s), and dividing by 2 removes the outbound-and-return round trip. Readings outside 2–300 cm are unreliable (echo too weak or timed out) and are discarded.
-- **Threshold control**: following and obstacle avoidance are simple feedback loops built on that one distance number. Following compares it against the 10 / 30 / 50 cm bands (forward / stop / reverse); avoidance watches the 15 cm danger distance and scans left and right with the pan servo before choosing a direction.
+- **Threshold control**: following and obstacle avoidance are simple feedback loops built on that one distance number. Following uses the 30–50 cm forward, 10–30 cm stop, and below 10 cm reverse bands; avoidance watches the 15 cm danger distance and scans left and right with the pan servo before choosing a direction.
 
 #### **5.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery holder ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | HC-SR04 Ultrasonic Sensor ×1 | Servo ×1 | Geared Motor with wheel ×4 |
@@ -102,7 +102,7 @@ void loop() {
 
 ##### **5.5.1 Expected Behavior:**
 
-Open the Serial Monitor at **115200**: scrolling numbers show the current distance, e.g. `Current distance: 45 cm`. Then test the follow behaviour:
+Open the Serial Monitor at **115200**: scrolling numbers show the current distance, e.g. `Current Distance: 45 cm`. Then test the follow behaviour:
 
 1. Block the sensor at about 40 cm — the wheels turn forward to approach you.
 2. Move your hand closer; below about 30 cm the car stops. Move beyond 50 cm and it also stops (so it does not run away).
@@ -258,7 +258,7 @@ void stopMotor() {
 ##### **5.5.4 Code Explanation:**
 
 - **Thresholds**: `safeDistance` (30), `closeDistance` (10), `maxDistance` (50) set the follow bands. Change these to retune following; the ranging code from Experiment 1 is reused unchanged.
-- **Three bands**: 30–50 cm → forward; 10–30 cm (or beyond 50) → stop; under 10 cm → back. The `if/else if/else` chain covers each band exactly once.
+- **Three bands**: 30–50 cm → forward; 10–30 cm (or beyond 50) → stop; under 10 cm → back. The `if/else if/else if` chain covers each band exactly once.
 - **Motor output**: `forward()`/`back()` set the direction pins (AIN/BIN) and `ledcWrite()` sets PWM speed (0–255). `delay(100)` at the loop end limits how often the car reacts.
 
 #### **5.6 Experiment 3: Ultrasonic Obstacle-Avoidance Car**
@@ -466,7 +466,7 @@ void stopMotor() {
 
 - **Trigger**: `closeDistance` is 15 cm here — when something is within 15 cm the car brakes and scans. Unlike following, there is no upper band; beyond 15 cm it just drives forward. Note that `distance <= closeDistance` does not exclude `0`, so an invalid (timed-out) reading of 0 also triggers the brake-and-scan branch.
 - **Scan and choose**: the servo sweeps to 180° (measure left), then 0° (measure right), then back to 90°. Each turn waits 300 ms so the servo settles before measuring. The car turns toward the side with the larger distance (more room).
-- **Safe start**: `setup()` calls `stopMotor()` and centres the servo at 90° so the car does not lurch on power-on. Ranging uses the same `getDistance()` as Experiment 1.
+- **Safe start**: `setup()` calls `stopMotor()` and centres the servo at 90° so the car does not lurch on power-on. Ranging uses the same `getDistance()` helper introduced in Experiment 2.
 
 #### **5.7 Parameters:**
 
@@ -513,7 +513,7 @@ The diagrams below show each component's wiring individually as a reference for 
 
 (3) The value never changes: Trig/Echo are swapped or disconnected. Trig = GPIO13, Echo = GPIO12.
 
-For baud-rate or upload problems, see Section 4.5.
+For baud-rate or upload problems, see Chapter 4, Section 4.5 (`00_Introduction.md`).
 
 ##### **5.9.2 Experiment: Ultrasonic Following Car**
 

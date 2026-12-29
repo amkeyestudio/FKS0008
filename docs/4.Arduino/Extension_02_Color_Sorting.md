@@ -4,7 +4,7 @@
 
 ## 2.1 Introduction
 
-This project aims to build an intelligent color sorting car by utilizing the powerful color recognition capabilities of the TinyVision module, combined with the football gripper mechanical structure of the car. The system can capture and recognize specific color targets within its field of view in real time, autonomously plan its movement trajectory based on the recognition results, and accurately transport items of different colors to designated locations: red items are sorted to the left area, and yellow items are sorted to the right area.
+This project aims to build an intelligent color sorting car by utilizing the powerful color recognition capabilities of the TinyVision module, combined with the car's Gripper Servo mechanism. The system can capture and recognize specific color targets within its field of view in real time, autonomously plan its movement trajectory based on the recognition results, and accurately transport items of different colors to designated locations: red items are sorted to the left area, and yellow items are sorted to the right area.
 
 ## 2.2 Parts List
 
@@ -34,7 +34,7 @@ See the resource pack for this project's source.
 #include "AiCam.h"
 #include <ESP32Servo.h>
 
-Servo myServo;  // Create a servo object to control the opening and closing of the football gripper
+Servo myServo;  // Create a servo object to control the opening and closing of the Gripper Servo
 
 // Create a TinyVision vision module instance, parameters 18 and 17 correspond to the RX and TX pins of the ESP32 respectively
 AiCam aiCam(18, 17);
@@ -47,7 +47,7 @@ AiCam aiCam(18, 17);
 
 // ================= Servo Pin and Status =================
 const int SERVO_PIN = 11;  // Servo signal pin, connected to GPIO 11 of the ESP32
-int servoAngle = 110;      // Initial servo angle, at 110 degrees the football gripper is open
+int servoAngle = 110;      // Initial servo angle, at 110 degrees the Gripper Servo is open
 
 // ================= Motor Control Functions =================
 
@@ -114,7 +114,7 @@ void setup() {
 
   // Initialize servo, bind signal pin
   myServo.attach(SERVO_PIN);
-  // Set the initial angle of the servo to 110 degrees to keep the football gripper open and ready for gripping
+  // Set the initial angle of the servo to 110 degrees to keep the Gripper Servo open and ready for gripping
   myServo.write(servoAngle);  
 }
 
@@ -128,7 +128,7 @@ void loop() {
 
   // Check if a red or yellow target is recognized
   if (strColor == "RED" || strColor == "YELLOW") {
-    // 1. Close the football gripper to grip the item (60 degrees is the clamped state)
+    // 1. Close the Gripper Servo to grip the item (60 degrees is the clamped state)
     myServo.write(60);
     delay(300); // Wait for the servo action to complete
     
@@ -148,7 +148,7 @@ void loop() {
     stop_Motor();
     delay(300); 
     
-    // 5. Open the football gripper to release the item
+    // 5. Open the Gripper Servo to release the item
     myServo.write(110); // Restore to 110 degrees open state
     delay(200); 
     
@@ -179,7 +179,7 @@ void loop() {
 
 ## 2.6 Code Explanation
 
-- **Vision module**: `AiCam.h` drives the TinyVision camera; `cam.setMode(COLOR)` puts it in color-recognition mode. The module reports the detected color over serial.
+- **Vision module**: `AiCam.h` drives the TinyVision camera; `aiCam.setAiCamMode("color")` selects color recognition, and `aiCam.getColor()` returns the detected color over serial.
 - **Actuation**: on a red result the car turns one way, on yellow the other; `myServo` (GPIO11) opens and closes the gripper to hold the item while the motors (GPIO40/41/38/21) move it to the target area.
 - **Loop**: the main loop reads the camera result and maps it to a motor direction — the same drive functions used in the earlier lessons.
 

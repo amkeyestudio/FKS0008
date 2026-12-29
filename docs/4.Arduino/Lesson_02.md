@@ -16,7 +16,7 @@ Sound is the second output channel. A passive buzzer turns an electrical frequen
 
 #### **2.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery holder ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 
@@ -188,7 +188,7 @@ Use the chart above to identify the pitch, then use the number with its pitch to
 | Low 2 Re | 294 | Mid 2 Re | 587 | High 2 Re | 1175 |
 | Low 3 Mi | 330 | Mid 3 Mi | 659 | High 3 Mi | 1319 |
 | Low 4 Fa | 349 | Mid 4 Fa | 698 | High 4 Fa | 1397 |
-| Low 5 So | 392 | Mid 5 So | 784 | High 5 So | 1568 |
+| Low 5 Sol | 392 | Mid 5 Sol | 784 | High 5 Sol | 1568 |
 | Low 6 La | 440 | Mid 6 La | 880 | High 6 La | 1760 |
 | Low 7 Si | 494 | Mid 7 Si | 988 | High 7 Si | 1967 |
 

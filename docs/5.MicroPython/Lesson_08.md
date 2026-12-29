@@ -13,7 +13,7 @@ The car has a second servo on the front: the mechanical gripper. Lesson 9 will s
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Mechanical Gripper ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps32.png) |
-| Gripper Servo ×1 | Geared Motor with wheel ×4 | Battery box ×1 |
+| Gripper Servo ×1 | Geared Motor with wheel ×4 | Battery holder ×1 |
 | ![](../media/wps10.jpg) | ![](../media/wps20.jpg) | ![](../media/wps30.jpg) |
 | 3D-printed soccer ball ×1 | Car Track ×1 |  |
 | ![](../media/wps34.jpg) | ![](../media/wps31.jpg) |  |
@@ -52,7 +52,7 @@ CLAW_CLOSE = 60            # Gripper closed
 # Create the car object
 car = Keyes_ESP32S3_4WD()
 
-# Keep the motors still and the pan servo centred: a floating motor input makes
+# Keep the motors still and the pan servo centered: a floating motor input makes
 # the wheels creep, and a floating pan signal picks up noise from the gripper PWM
 car.Motor_init(40, 41, 38, 21)
 car.stop_motor()
@@ -301,7 +301,7 @@ while True:
 - **Libraries**: `network` joins WiFi, `socket` builds the web server, and the soccer-specific car library supplies both the control class and the page HTML (`INDEX_HTML`) — the difference from Lesson 9's standard library.
 - **Command handling**: `handle_cmd()` reads the `move` string from `/cmd?move=...` and calls the matching helper — four directions, `stop`, and `Servo_set_angle(110)` / `(60)` for `Open` / `Close`.
 - **Web server**: a TCP socket binds port 80 and handles one request per loop; `/` serves the page, `/cmd` runs a command, `/distance` returns `0` (this sketch does not read the ultrasonic sensor fitted on the car). Each request closes in `finally`.
-- **Shooting**: the gripper parks at 110° on power-on; `Close` writes 60° to launch the ball.
+- **Shooting**: press `Open` to park the gripper at 110°; `Close` writes 60° to launch the ball.
 
 #### **8.5 Parameters:**
 
@@ -359,4 +359,4 @@ For `ImportError` on the car library, see Section 5.4.
 
 (6) Pressing `Close` does not launch the ball: the gripper does not open fully, the ball is the wrong size, or the linkage is blocked. Press `Open` first, use a fitting ball, and check the servo horn.
 
-(7) The `+`/`-` buttons and the `ultrasonic: 0 cm` readout do nothing: expected — the car has the ultrasonic sensor fitted, but this program does not read it and `/distance` returns a fixed `0`. Use `Open`/`Close` and the four arrows.
+(7) The `Ultrasonic:0 cm` readout does nothing: expected — the car has the ultrasonic sensor fitted, but this program does not read it and `/distance` returns a fixed `0`. Use `Open`/`Close` and the four arrows.

@@ -4,7 +4,7 @@
 
 ## 2.1 Introduction
 
-This project aims to build an intelligent color sorting smart car by leveraging the powerful color recognition features of the TinyVision module, combined with the football gripper mechanical structure of the car. The system can capture and recognize specific color targets within its field of view in real time, autonomously plan its movement trajectory based on the recognition results, and precisely deliver items of different colors to designated locations: red items are sorted to the left area, and yellow items to the right area.
+This project aims to build an intelligent color sorting smart car by leveraging the powerful color recognition features of the TinyVision module, combined with the car's Gripper Servo mechanism. The system can capture and recognize specific color targets within its field of view in real time, autonomously plan its movement trajectory based on the recognition results, and precisely deliver items of different colors to designated locations: red items are sorted to the left area, and yellow items to the right area.
 
 ## 2.2 Parts List
 
@@ -36,7 +36,7 @@ import time
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 from aicam import AiCam  # Assuming the AiCam class above is saved in aicam.py
 
-# Initialize AiCam, ESP32S3 pins GPIO17 (TX) and GPIO18 (RX), baud rate 9600
+# Initialize AiCam, camera connected to GPIO17 (TX) and GPIO18 (RX), baud rate 9600
 cam = AiCam()
 cam.begin(tx=17, rx=18, baud=9600)
 
@@ -128,7 +128,7 @@ Power off before touching any wire. **Common ground is mandatory.**
 | Module | Pin | ESP32S3 Pro | Note |
 | :-- | :-- | :-- | :-- |
 | Vision serial (ESP32S3) | TX / RX | IO17 / IO18 | cross-connected to module RX / TX |
-| Gripper servo | Signal | GPIO 11 | library `set_angle()` |
+| Gripper servo | Signal | GPIO 11 | library `Servo_set_angle()` |
 | Motors A/B | AIN/AEN, BIN/BEN | IO40/41, IO38/21 | motor library |
 
 ## 2.9 Troubleshooting

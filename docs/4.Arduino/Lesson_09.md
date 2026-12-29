@@ -6,7 +6,7 @@
 
 Turn your phone into a remote control and drive the car from a web browser — no app, no pairing. In this lesson the ESP32S3 Pro becomes a tiny web server: open its IP address, and a control page lets you drive forward/backward/left/right, pan the ultrasonic sensor, open the mechanical gripper, and switch into three self-driving modes (Line Track, Avoidance, Follow). This is the moment the car becomes genuinely fun.
 
-A second, shorter part at the end covers the WiFi basics behind the scenes (how the board joins your network and prints its IP). It is reference material — you do not need to read it to drive the car, so come back to it whenever you want to understand what `WiFi.begin()` is doing.
+The last two shorter experiments cover WiFi basics and a minimal Hello World web page as reference material — you do not need them to drive the car, so come back to them whenever you want to understand what `WiFi.begin()` is doing.
 
 #### **9.2 Principle:**
 
@@ -26,7 +26,7 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 | Geared Motor with wheel ×4 |  |  |
 | ![](../media/wps20.jpg) |  |  |
 
-**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. This lesson needs a 2.4 GHz WiFi hotspot (Experiments 1–3). Batteries are supplied by the user.**
 
 - **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
 
@@ -96,7 +96,7 @@ const int SERVO_STEP = 10;         // Servo adjustment step
 int servoAngle = CLAW_CLOSE_ANGLE;  // Current gripper angle, default closed
 int panAngle = 90;                  // Current pan servo angle, default centered
 
-// ================= 8×16 Dot Matrix Parameters (AiP1640) =================
+// ================= 8×16 LED Matrix Parameters (AiP1640) =================
 #define CLK_Pin 9   // Clock pin (IO9)
 #define DIN_Pin 8   // Data pin (IO8)
 
@@ -401,7 +401,7 @@ void handleCmd() {
 void setup() {
   Serial.begin(115200);
 
-  // 1. Initialize 8×16 dot matrix pins and display smiley face
+  // 1. Initialize 8×16 LED matrix pins and display smiley face
   pinMode(CLK_Pin, OUTPUT);
   pinMode(DIN_Pin, OUTPUT);
   digitalWrite(CLK_Pin, HIGH);
@@ -487,7 +487,7 @@ void loop() {
   }
 }
 
-// ================= AiP1640 Dot Matrix Communication Timing =================
+// ================= AiP1640 LED Matrix Communication Timing =================
 
 // I2C start condition: pull DIN low while CLK is high
 void IIC_start() {
@@ -766,7 +766,7 @@ All modules are pre-wired during assembly. This table is the reference for check
 | Pan servo | Signal | GPIO 42 | `myPan`, carries the ultrasonic |
 | Ultrasonic | TRIG / ECHO | GPIO 13 / 12 | Range finding |
 | Line tracking (PCF8574) | SDA / SCL | GPIO 8 / 9 | I2C address 0x20 |
-| 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Initialised in `setup()` to show a smile; shares pins with I2C |
+| 8×16 LED matrix | DIN / CLK | GPIO 8 / 9 | Initialized in `setup()` to show a smile; shares pins with I2C |
 | Motor driver | VM / GND | Battery + / battery − and board GND | **Common ground is mandatory** |
 
 - GPIO8/GPIO9 are shared by the line sensor (I2C) and the matrix (CLK/DIN). `setup()` calls `matrix_display(smile)` once and `loop()` does not refresh the matrix, so driving does not conflict; do not run the matrix example at the same time.

@@ -58,7 +58,7 @@ void runLine() {
   uint8_t state = (A << 4) | (B << 3) | (C << 2) | (D << 1) | E;
 
   switch (state) {
-    case 0b00100:  // centred
+    case 0b00100:  // centered
     case 0b01110:  // wide line
     case 0b11111:  // crossing or finish line
       driveMotors(BASE_SPEED, BASE_SPEED);

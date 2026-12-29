@@ -8,7 +8,7 @@
 
 Turn your phone into a remote control and drive the car from a web browser — no app, no pairing. In this lesson the ESP32S3 Pro becomes a tiny web server: open its IP address, and a control page lets you drive forward/backward/left/right, pan the ultrasonic sensor, open the mechanical gripper, and switch into three self-driving modes (Line Track, Avoidance, Follow). This is the moment the car becomes genuinely fun.
 
-A second, shorter part at the end covers the WiFi basics behind the scenes (how the board joins your network and prints its IP). It is reference material — you do not need it to drive the car, so come back whenever you want to understand `wlan.connect()`.
+The last two shorter experiments cover WiFi basics and a minimal Hello World web page as reference material — you do not need them to drive the car, so come back to them whenever you want to understand `wlan.connect()`.
 
 #### **9.2 Principle:**
 
@@ -28,7 +28,7 @@ A second, shorter part at the end covers the WiFi basics behind the scenes (how 
 | Geared Motor with wheel ×4 |  |  |
 | ![](../media/wps20.jpg) |  |  |
 
-**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Experiment 2 also needs a 2.4 GHz WiFi hotspot. Batteries are supplied by the user.**
+**⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. This lesson needs a 2.4 GHz WiFi hotspot (Experiments 1–3). Batteries are supplied by the user.**
 
 - **WiFi band**: the ESP32S3 only supports **2.4 GHz**. A 5 GHz-only router will not work.
 
@@ -563,7 +563,7 @@ while True:
 
 | Item | Parameter |
 | --- | --- |
-| Speed range | 0–255 (8-bit PWM duty; direction is set by the AIN/BIN pins) |
+| Speed range | 0–255 command range (mapped to 16-bit `duty_u16`; direction is set by the AIN/BIN pins) |
 | Gripper Servo | opens 110°, closes 60° |
 | Pan servo | centered at 90°, 10° per tap |
 | Ultrasonic thresholds | follow 10/30/50 cm, avoid 15 cm |

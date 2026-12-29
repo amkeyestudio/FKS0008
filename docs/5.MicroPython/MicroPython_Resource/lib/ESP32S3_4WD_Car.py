@@ -93,11 +93,11 @@ class Keyes_ESP32S3_4WD:
         self.Servo_Pin.duty_u16(duty)
 
     def Claw_Servo_init(self, claw_pin):
-        """Initialise the gripper servo (usually GPIO11)"""
+        """Initialise the Gripper Servo (usually GPIO11)"""
         self.Claw_Servo_Pin = PWM(Pin(claw_pin), freq=50)
 
     def Claw_Servo_set_angle(self, angle):
-        """Set the gripper servo angle (0-180 degrees)"""
+        """Set the Gripper Servo angle (0-180 degrees)"""
         angle = max(0, min(180, angle))
         pulse_us = 500 + (angle / 180) * 2000
         duty = int(pulse_us / 20000 * 65535)
@@ -165,7 +165,7 @@ class Keyes_ESP32S3_4WD:
             if 1 <= notes[i] <= len(self.NOTES):
                 self.Buzzer_play(self.NOTES[notes[i] - 1], meter[i] * 200)
 
-    # ==================== 8x16 LED Matrix Driver (AiP1640) ====================
+    # ==================== 8×16 LED Matrix Driver (AiP1640) ====================
     def Matrix_init(self, CLK_PIN, DIN_PIN):
         self.clk = Pin(CLK_PIN, Pin.OUT, value=1)
         self.din = Pin(DIN_PIN, Pin.OUT, value=1)

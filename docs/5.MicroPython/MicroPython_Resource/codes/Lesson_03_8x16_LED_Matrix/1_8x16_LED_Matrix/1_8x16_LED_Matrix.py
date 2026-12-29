@@ -11,7 +11,7 @@ matrix = Keyes_ESP32S3_4WD()
 CLK_PIN = 9   # Clock pin, connects to the CLK pin on the module (conductor's baton)
 DIN_PIN = 8   # Data pin, connects to the DIN pin on the module (megaphone)
 
-# Tell the "magic book" which two pins we want to use to communicate with the dot matrix module
+# Tell the "magic book" which two pins we want to use to communicate with the 8×16 LED matrix module
 matrix.Matrix_init(CLK_PIN, DIN_PIN)
 
 
@@ -35,11 +35,11 @@ matrix.Matrix_display(bytes(16))
 # Main loop: makes the code run in circles, continuously repeating the following content
 while True:
     # 1. Display the heart pattern for 3 seconds
-    matrix.Matrix_display(heart)       # Send the "heart password" to the dot matrix module to display a heart
+    matrix.Matrix_display(heart)       # Send the "heart password" to the 8×16 LED matrix module to display a heart
     time.sleep(3)               # Make the program "sleep" for 3 seconds (during which the heart stays lit)
 
     # 2. Display the smile pattern for 2 seconds
-    matrix.Matrix_display(smile)       # Send the "smile password" to the dot matrix module, replacing the heart
+    matrix.Matrix_display(smile)       # Send the "smile password" to the 8×16 LED matrix module, replacing the heart
     time.sleep(2)               # Make the program "sleep" for 2 seconds (during which the smile stays lit)
 
     # 3. Simple scrolling effect demonstration (calls the built-in scroll function to cyclically shift the smile data to the left)

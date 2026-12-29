@@ -4,7 +4,7 @@
 
 ![8×16 LED matrix car](./media/lesson_03.jpg)
 
-Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time over a two-wire clock/data link, turning 16 bytes into a smile, a heart, or a scrolling message.
+Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time over a two-wire clock/data link, turning 16 bytes into a smile, a heart, or a scrolling smile.
 
 #### **3.2 Principle:**
 
@@ -19,7 +19,7 @@ Give the car a face. An 8×16 LED matrix displays bitmaps one column at a time o
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 |
 | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) |
-| Battery box ×1 | 8×16 LED Matrix ×1 |
+| Battery holder ×1 | 8×16 LED Matrix ×1 |
 | ![](../media/wps30.jpg) | ![](../media/wps9.jpg) |
 
 **⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**
@@ -168,8 +168,8 @@ void IIC_end() {
 
 | Item | Parameter |
 | --- | --- |
-| Clock pin | GPIO 9 (`CLK_Pin` / `CLK_PIN`) |
-| Data pin | GPIO 8 (`DIN_Pin` / `DIN_PIN`) |
+| Clock pin | GPIO 9 (`CLK_Pin`) |
+| Data pin | GPIO 8 (`DIN_Pin`) |
 | Display data | 16 bytes, one byte per column (8 bits = 8 rows) |
 | Protocol | Two-wire simulated I2C-like serial transfer (CLK high latches data) |
 

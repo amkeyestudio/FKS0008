@@ -16,7 +16,7 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 #### **7.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery holder ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | 17-Key Infrared Remote ×1 | Geared Motor with wheel ×4 |  |
@@ -89,7 +89,7 @@ Upload the code, open the Serial Monitor at **115200**, and point the remote at 
 2. `↓` — `Status: Backward`; the car reverses.
 3. `←` — `Status: Turn left`; the left wheel reverses and the right wheel goes forward.
 4. `→` — `Status: Turn right`; the left wheel goes forward and the right wheel reverses.
-5. `■` — `Status: Stop`; the car stops immediately.
+5. `OK` — `Status: Stop`; the car stops immediately.
 
 Hold a direction key and the car keeps moving; release it and the car stops by itself within about 1.5 seconds. If the printed values match the keys and the car makes the corresponding moves, the infrared control works.
 
@@ -270,7 +270,7 @@ void stopMotor() {
 
 - **Libraries and pins**: `IRremote.hpp` decodes the remote; `IR_RECEIVE_PIN` is GPIO48. The four motor pins and five key codes are `#define`d at the top — the only values tied to this specific remote.
 - **Key codes**: `KEY_UP` (70), `KEY_DOWN`, `KEY_LEFT`, `KEY_RIGHT`, `KEY_STOP` (64) are the 17-key remote's codes. `handleKey()` uses a `switch` on `decodedIRData.command` to pick the action. If you change remotes, re-read the codes with Experiment 1 and edit only these five lines.
-- **Loop**: `IrReceiver.decode()` waits for a code, then `handleKey()` drives the motors for as long as the button is interpreted; no code runs while idle.
+- **Loop**: `IrReceiver.decode()` waits for a code, then `handleKey()` drives the motors for as long as the button is interpreted; the stop-timeout check still runs each loop.
 
 #### **7.6 Parameters:**
 
@@ -316,6 +316,6 @@ For library installation (`IRremote.hpp` missing), see Section 4.4.
 
 (4) The car moves the wrong way: the motor AIN/BIN pins are reversed. See Section 2.6.
 
-(5) The car will not stop: `KEY_STOP` (64) is not mapped, or `stop` is not reached in `handleKey()`. Check the `switch` branches.
+(5) The car will not stop: `KEY_STOP` (64) is not mapped, or `stopMotor()` is not reached in `handleKey()`. Check the `switch` branches.
 
 (6) It responds only at very short range: the remote battery is weak or the receiver is obstructed. Replace the battery and clear the line of sight.

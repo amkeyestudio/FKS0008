@@ -32,7 +32,7 @@ const int SERVO_STEP = 10;         // Servo adjustment step
 int servoAngle = CLAW_CLOSE_ANGLE;  // Current gripper angle, default closed
 int panAngle = 90;                  // Current pan servo angle, default centered
 
-// ================= 8×16 Dot Matrix Parameters (AiP1640) =================
+// ================= 8×16 LED Matrix Parameters (AiP1640) =================
 #define CLK_Pin 9   // Clock pin (IO9)
 #define DIN_Pin 8   // Data pin (IO8)
 
@@ -337,7 +337,7 @@ void handleCmd() {
 void setup() {
   Serial.begin(115200);
 
-  // 1. Initialize 8×16 dot matrix pins and display smiley face
+  // 1. Initialize 8×16 LED matrix pins and display smiley face
   pinMode(CLK_Pin, OUTPUT);
   pinMode(DIN_Pin, OUTPUT);
   digitalWrite(CLK_Pin, HIGH);
@@ -423,7 +423,7 @@ void loop() {
   }
 }
 
-// ================= AiP1640 Dot Matrix Communication Timing =================
+// ================= AiP1640 LED Matrix Communication Timing =================
 
 // I2C start condition: pull DIN low while CLK is high
 void IIC_start() {

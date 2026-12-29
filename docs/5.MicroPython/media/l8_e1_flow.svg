@@ -9,17 +9,17 @@
   </defs>
 
   <rect x="175" y="44" width="290" height="52" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
-  <text x="320" y="64" text-anchor="middle" font-size="14" fill="#1d4ed8">setup(): allocate 4 timers</text>
-  <text x="320" y="82" text-anchor="middle" font-size="11" fill="#374151">attach servo to GPIO11, 50 Hz, park at 60°</text>
+  <text x="320" y="64" text-anchor="middle" font-size="12" fill="#1d4ed8">setup(): Motor_init, Servo_init(42), Claw_Servo_init(11)</text>
+  <text x="320" y="82" text-anchor="middle" font-size="11" fill="#374151">stop_motor(), park pan 90°, Claw_Servo_set_angle(60°)</text>
   <line x1="320" y1="96" x2="320" y2="118" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
 
   <rect x="230" y="120" width="180" height="40" rx="8" fill="#f0fdf4" stroke="#22c55e" stroke-width="1.5"/>
-  <text x="320" y="140" text-anchor="middle" font-size="14" fill="#15803d">loop() repeats forever</text>
-  <line x1="320" y1="110" x2="320" y2="182" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
+  <text x="320" y="140" text-anchor="middle" font-size="14" fill="#15803d">while True:</text>
+  <line x1="320" y1="160" x2="320" y2="182" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
 
   <rect x="205" y="184" width="230" height="52" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
   <text x="320" y="204" text-anchor="middle" font-size="13" fill="#1d4ed8">Open: pos 60 → 110</text>
-  <text x="320" y="222" text-anchor="middle" font-size="11" fill="#374151">write(pos) + delay(15 ms) each step</text>
+  <text x="320" y="222" text-anchor="middle" font-size="11" fill="#374151">Claw_Servo_set_angle(pos) + sleep_ms(15)</text>
   <line x1="320" y1="236" x2="320" y2="258" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
 
   <rect x="245" y="260" width="150" height="40" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>
@@ -28,7 +28,7 @@
 
   <rect x="205" y="324" width="230" height="52" rx="8" fill="#fff7ed" stroke="#f97316" stroke-width="1.5"/>
   <text x="320" y="344" text-anchor="middle" font-size="13" fill="#c2410c">Close: pos 110 → 60</text>
-  <text x="320" y="362" text-anchor="middle" font-size="11" fill="#374151">write(pos) + delay(15 ms) each step</text>
+  <text x="320" y="362" text-anchor="middle" font-size="11" fill="#374151">Claw_Servo_set_angle(pos) + sleep_ms(15)</text>
   <line x1="320" y1="376" x2="320" y2="398" stroke="#6b7280" stroke-width="1.6" marker-end="url(#arrow)"/>
 
   <rect x="245" y="400" width="150" height="40" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1.5"/>

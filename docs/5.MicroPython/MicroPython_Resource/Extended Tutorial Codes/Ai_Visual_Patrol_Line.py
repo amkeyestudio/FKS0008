@@ -3,7 +3,7 @@ import time
 from ESP32S3_4WD_Car import Keyes_ESP32S3_4WD
 from aicam import AiCam  # Assuming the AiCam class above is saved in aicam.py
 
-# Initialize AiCam, camera connected to GPIO17 (TX) and GPIO16 (RX), baud rate 9600
+# Initialize AiCam, camera connected to GPIO17 (TX) and GPIO18 (RX), baud rate 9600
 cam = AiCam()
 cam.begin(tx=17, rx=18, baud=9600)
 

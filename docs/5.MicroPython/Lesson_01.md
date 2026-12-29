@@ -19,7 +19,7 @@ Start with the smallest building blocks: light an LED and fade it smoothly with 
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 |
 | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) |
-| Battery box ×1 | Red LED Module ×1 |
+| Battery holder ×1 | Red LED Module ×1 |
 | ![](../media/wps30.jpg) | ![](../media/wps8.jpg) |
 
 **⚠️The parts list above is for reference only — all components were already installed during the assembly steps (Chapter 2), so there is no need to disassemble the car. Batteries are supplied by the user. For the complete kit, see the parts list in Section 1.4.**

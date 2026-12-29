@@ -16,7 +16,7 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 #### **7.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery holder ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | 17-Key Infrared Remote ×1 | Geared Motor with wheel ×4 |  |
@@ -28,7 +28,7 @@ A 17-key infrared remote gives the car a classic remote-control link — no app,
 
 ##### **7.4.1 Expected Behavior:**
 
-Open Thonny's REPL and press keys on the remote. Each press prints an 8-bit key code (e.g. `70` for Up, `64` for Stop) with a header line. Note the codes — Experiment 2 uses them to drive the car. Nothing prints until a key is pressed.
+Open Thonny's REPL and press keys on the remote. It prints `Infrared reception started, please press a remote control button...` at startup. Each press prints `Key value: ` followed by the 8-bit code (e.g. `70` for Up, `64` for Stop); holding a key prints `Holding down...`. Note the codes — Experiment 2 uses them to drive the car.
 
 ![Serial output of decoded infrared key codes](./media/P7-1.jpg)
 
@@ -82,7 +82,7 @@ while True:
 ##### **7.4.4 Code Explanation:**
 
 - **Receiver pin**: `IR_RX_PIN` is GPIO48, set as `Pin.IN`. `NEC_8(Pin(...), ir_callback)` starts the NEC decoder and calls `ir_callback` on each received code.
-- **Callback**: `ir_callback(data, addr, ctrl)` receives the key value in `data`; the code prints and long-press state. `while True` keeps the program alive.
+- **Callback**: `ir_callback(data, addr, ctrl)` receives the key value in `data`; the code prints the key value and long-press state. `while True` keeps the program alive.
 
 #### **7.5 Experiment 2: Infrared Remote Control Car**
 
@@ -94,9 +94,9 @@ Run the code in Thonny. It prints `Infrared reception started, please press a re
 2. `↓` — the car moves backward.
 3. `←` — the car turns left (left wheel reverses, right wheel goes forward).
 4. `→` — the car turns right (left wheel goes forward, right wheel reverses).
-5. `■` — the car stops immediately.
+5. `OK` — the car stops immediately.
 
-If the printed values match the keys and the car makes the corresponding moves, the infrared control works. Unlike the Arduino version, this program has no automatic stop timer: after a direction key the car keeps moving in that direction until you press `■` (64) or cut power.
+If the printed values match the keys and the car makes the corresponding moves, the infrared control works. Unlike the Arduino version, this program has no automatic stop timer: after a direction key the car keeps moving in that direction until you press `OK` (64) or cut power.
 
 ![Infrared remote control car demo](./media/7-2.gif)
 
@@ -141,9 +141,9 @@ def ir_callback(data, addr, ctrl):
         # If it is a normal button press, print the decoded button password and address
         print("Button value: ", data) # Display which password you pressed on the computer
         if data == 70:
-            car.forward(BASE_SPEED, BASE_SPEED) # If the password is 70 (usually the "Up" button), the car moves forward at full speed
+            car.forward(BASE_SPEED, BASE_SPEED) # If the password is 70 (usually the "Up" button), the car moves forward at base speed
         elif data == 21:
-            car.back(BASE_SPEED, BASE_SPEED)    # If the password is 21 (usually the "Down" button), the car moves backward at full speed
+            car.back(BASE_SPEED, BASE_SPEED)    # If the password is 21 (usually the "Down" button), the car moves backward at base speed
         elif data == 68:
             car.left(BASE_SPEED, BASE_SPEED)    # If the password is 68 (usually the "Left" button), the car turns left
         elif data == 67:

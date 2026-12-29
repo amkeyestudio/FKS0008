@@ -14,11 +14,11 @@ The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a 
 ![HC-SR04 echo time-of-flight](./media/pr5_ultrasonic.svg)
 - **Echo time-of-flight**: pulling `Trig` HIGH for 10 µs makes the HC-SR04 emit an ultrasonic burst. The `Echo` pin then stays HIGH for the time the sound takes to travel out, reflect off an object, and return. `ultrasonic.Ultrasonic_measure_distance()` returns the distance in centimetres from that round-trip time.
 - **Distance formula**: distance = speed of sound (~340 m/s) × round-trip time ÷ 2. The library returns centimetres; readings outside 2–300 cm are unreliable (echo too weak or timed out) and are discarded.
-- **Threshold control**: following and obstacle avoidance are simple feedback loops built on that one distance number. Following compares it against the 10 / 30 / 50 cm bands (forward / stop / reverse); avoidance watches the 15 cm danger distance and scans left and right with the pan servo before choosing a direction.
+- **Threshold control**: following and obstacle avoidance are simple feedback loops built on that one distance number. Following uses the 30–50 cm forward, 10–30 cm stop, and below 10 cm reverse bands; avoidance watches the 15 cm danger distance and scans left and right with the pan servo before choosing a direction.
 
 #### **5.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery holder ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | HC-SR04 Ultrasonic Sensor ×1 | Servo ×1 | Geared Motor with wheel ×4 |
@@ -83,7 +83,7 @@ while True:
 
 ##### **5.5.1 Expected Behavior:**
 
-Open Thonny's REPL: scrolling numbers show the current distance, e.g. `Current distance: 45 cm`. Then test the follow behaviour:
+Open Thonny's REPL: scrolling numbers show the current distance, e.g. `Distance: 45 cm`. Then test the follow behaviour:
 
 1. Block the sensor at about 40 cm — the wheels turn forward to approach you.
 2. Move your hand closer; below about 30 cm the car stops. Move beyond 50 cm and it also stops (so it does not run away).
@@ -260,7 +260,7 @@ while True:
 
 - **Trigger**: the avoidance threshold is 15 cm here — within 15 cm the car brakes and scans; beyond it, it drives forward. Note that `distance <= 15` does not exclude `0`, so an invalid (timed-out) reading of 0 also triggers the brake-and-scan branch.
 - **Scan and choose**: the servo sweeps 180° (left), 0° (right), back to 90°. Each turn waits 300 ms so the servo settles before measuring; the car turns toward the side with more room.
-- **Safe start**: `car.stop_motor()` and a centred servo on startup prevent a lurch. Ranging reuses Experiment 1's function.
+- **Safe start**: `car.stop_motor()` and a centered servo on startup prevent a lurch. Ranging reuses Experiment 1's function.
 
 #### **5.7 Parameters:**
 
@@ -307,7 +307,7 @@ The diagrams below show each component's wiring individually as a reference for 
 
 (3) The value never changes: Trig/Echo are swapped or disconnected. Trig = GPIO13, Echo = GPIO12.
 
-For library or REPL problems, see Section 5.5.
+For library or REPL problems, see Chapter 5, Section 5.5 (`00_Introduction.md`).
 
 ##### **5.9.2 Experiment: Ultrasonic Following Car**
 

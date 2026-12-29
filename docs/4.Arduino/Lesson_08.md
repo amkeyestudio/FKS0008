@@ -13,7 +13,7 @@ The car has a second servo on the front: the mechanical gripper. Lesson 9 will s
 | ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Mechanical Gripper ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps32.png) |
-| Gripper Servo ×1 | Geared Motor with wheel ×4 | Battery box ×1 |
+| Gripper Servo ×1 | Geared Motor with wheel ×4 | Battery holder ×1 |
 | ![](../media/wps10.jpg) | ![](../media/wps20.jpg) | ![](../media/wps30.jpg) |
 | 3D-printed soccer ball ×1 | Car Track ×1 |  |
 | ![](../media/wps34.jpg) | ![](../media/wps31.jpg) |  |
@@ -287,7 +287,7 @@ void loop() {
 | Item | Parameter |
 | --- | --- |
 | Gripper servo | GPIO11; closed 60°, open 110° |
-| Servo signal | 50 Hz, pulse 500–2500 µs |
+| Servo signal | 50 Hz; Experiment 1: 500–2500 µs; Experiment 2: ESP32Servo default 544–2400 µs |
 | Sweep step | 1° per write, 15 ms delay |
 | Motor channels | A (left) IO40 / IO41, B (right) IO38 / IO21 |
 

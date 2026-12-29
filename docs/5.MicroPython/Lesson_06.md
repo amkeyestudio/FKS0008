@@ -18,7 +18,7 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 
 #### **6.3 Parts List:**
 
-| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery box ×1 |
+| ESP32S3 Pro Development Board ×1 | ESP32S3 Pro Expansion Board ×1 | Battery holder ×1 |
 | :---: | :---: | :---: |
 | ![](../media/wps2.jpg) | ![](../media/wps3.jpg) | ![](../media/wps30.jpg) |
 | 5-Channel Line Tracking Sensor ×1 | Geared Motor with wheel ×4 | Car Track ×1 |
@@ -81,7 +81,7 @@ while True:
 
 ##### **6.5.1 Expected Behavior:**
 
-Place the car on a black line on white paper. It drives forward along the line; if the line curves under the left probes the car steers left, and under the right probes it steers right. With no line detected it keeps turning toward the side where the line was last seen (or stops if no side was recorded yet). The car should follow a gentle curve without leaving the track.
+Place the car on a black line on white paper. It stays stopped for about 2 seconds (`START_DELAY_MS`) so you can place it on the line, then drives forward along the line; if the line curves under the left probes the car steers left, and under the right probes it steers right. With no line detected it keeps turning toward the side where the line was last seen (or stops if no side was recorded yet). The car should follow a gentle curve without leaving the track.
 
 ![Line-tracking car demo](./media/6-2.gif)
 

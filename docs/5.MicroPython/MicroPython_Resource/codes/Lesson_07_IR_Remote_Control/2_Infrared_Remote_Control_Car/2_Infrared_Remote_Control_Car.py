@@ -36,9 +36,9 @@ def ir_callback(data, addr, ctrl):
         # If it is a normal button press, print the decoded button password and address
         print("Button value: ", data) # Display which password you pressed on the computer
         if data == 70:
-            car.forward(BASE_SPEED, BASE_SPEED) # If the password is 70 (usually the "Up" button), the car moves forward at full speed
+            car.forward(BASE_SPEED, BASE_SPEED) # If the password is 70 (usually the "Up" button), the car moves forward at base speed
         elif data == 21:
-            car.back(BASE_SPEED, BASE_SPEED)    # If the password is 21 (usually the "Down" button), the car moves backward at full speed
+            car.back(BASE_SPEED, BASE_SPEED)    # If the password is 21 (usually the "Down" button), the car moves backward at base speed
         elif data == 68:
             car.left(BASE_SPEED, BASE_SPEED)    # If the password is 68 (usually the "Left" button), the car turns left
         elif data == 67:

@@ -10,7 +10,7 @@ CLAW_CLOSE = 60            # Gripper closed
 # Create the car object
 car = Keyes_ESP32S3_4WD()
 
-# Keep the motors still and the pan servo centred: a floating motor input makes
+# Keep the motors still and the pan servo centered: a floating motor input makes
 # the wheels creep, and a floating pan signal picks up noise from the gripper PWM
 car.Motor_init(40, 41, 38, 21)
 car.stop_motor()
