@@ -11,7 +11,7 @@ The car gets eyes. An HC-SR04 module measures distance by timing an echo, and a 
 #### **5.2 Principle:**
 
 
-![HC-SR04 echo time-of-flight](./media/pr5_ultrasonic.svg)
+![HC-SR04 echo time-of-flight](./media/pr5_ultrasonic.png)
 - **Echo time-of-flight**: pulling `Trig` HIGH for 10 µs makes the HC-SR04 emit an ultrasonic burst. The `Echo` pin then stays HIGH for the time the sound takes to travel out, reflect off an object, and return. `ultrasonic.Ultrasonic_measure_distance()` returns the distance in centimetres from that round-trip time.
 - **Distance formula**: distance = speed of sound (~340 m/s) × round-trip time ÷ 2. The library returns centimetres; readings outside 2–300 cm are unreliable (echo too weak or timed out) and are discarded.
 - **Threshold control**: following and obstacle avoidance are simple feedback loops built on that one distance number. Following uses the 30–50 cm forward, 10–30 cm stop, and below 10 cm reverse bands; avoidance watches the 15 cm danger distance and scans left and right with the pan servo before choosing a direction.
@@ -72,7 +72,7 @@ while True:
 
 ##### **5.4.3 Flowchart:**
 
-![Experiment 1 flowchart](./media/l5_e1_flow.svg)
+![Experiment 1 flowchart](./media/l5_e1_flow.png)
 
 ##### **5.4.4 Code Explanation:**
 
@@ -142,7 +142,7 @@ while True:  # Start an infinite loop; as long as power is on, the car will keep
 
 ##### **5.5.3 Flowchart:**
 
-![Experiment 2 flowchart](./media/l5_e2_flow.svg)
+![Experiment 2 flowchart](./media/l5_e2_flow.png)
 
 ##### **5.5.4 Code Explanation:**
 
@@ -254,7 +254,7 @@ while True:
 
 ##### **5.6.3 Flowchart:**
 
-![Experiment 3 flowchart](./media/l5_e3_flow.svg)
+![Experiment 3 flowchart](./media/l5_e3_flow.png)
 
 ##### **5.6.4 Code Explanation:**
 

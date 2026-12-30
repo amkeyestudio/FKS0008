@@ -13,7 +13,7 @@ The last two shorter experiments cover WiFi basics and a minimal Hello World web
 #### **9.2 Principle:**
 
 
-![WiFi STA and HTTP request/response](./media/pr9_http.svg)
+![WiFi STA and HTTP request/response](./media/pr9_http.png)
 - **WiFi STA mode**: in station mode the ESP32S3 joins an existing 2.4 GHz router as a client and receives an IP address on the same local network as your phone. ESP32 does not support 5 GHz networks, so the router must be 2.4 GHz.
 - **HTTP request/response on port 80**: the board runs an HTTP server on the default port 80. Opening its IP sends a `GET /` request, and the server replies with the control page stored in `INDEX_HTML`. Pressing a button sends `GET /cmd?move=...`, which the server maps to a handler that drives the motors or servos and returns "OK".
 - **State between requests**: HTTP is request-driven, so the page does not continuously stream commands. The `while True` loop keeps applying the current `carMode` (`manual`, `line`, `avoid`, `follow`) and motor state between requests; each button press or mode switch updates that state.
@@ -370,7 +370,7 @@ while True:
 
 ##### **9.4.3 Flowchart:**
 
-![WiFi controlled car flowchart](./media/wifi_car_flow.svg)
+![WiFi controlled car flowchart](./media/wifi_car_flow.png)
 
 ##### **9.4.4 Code Explanation:**
 
@@ -441,7 +441,7 @@ print("IP Address:", ip_address)
 
 ##### **9.5.3 Flowchart:**
 
-![WiFi basics flowchart](./media/wifi_basic_flow.svg)
+![WiFi basics flowchart](./media/wifi_basic_flow.png)
 
 ##### **9.5.4 Code Explanation:**
 
@@ -550,7 +550,7 @@ while True:
 
 ##### **9.6.3 Flowchart:**
 
-![Web page display flowchart](./media/l9_e3_flow.svg)
+![Web page display flowchart](./media/l9_e3_flow.png)
 
 ##### **9.6.4 Code Explanation:**
 

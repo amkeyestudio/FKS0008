@@ -9,7 +9,7 @@ Sound is the second output channel. A passive buzzer turns an electrical frequen
 #### **2.2 Principle:**
 
 
-![Buzzer square-wave frequency and pitch](./media/pr2_buzzer.svg)
+![Buzzer square-wave frequency and pitch](./media/pr2_buzzer.png)
 - **Sound from a square wave**: a passive buzzer has a diaphragm driven by an electrical oscillation. The **frequency** (Hz) determines the pitch — higher frequency means a higher note — and the time the signal stays on determines the note's duration. `car.Buzzer_play(frequency, duration)` produces this square wave for the given time.
 - **Encoding a melody**: a tune is a sequence of (frequency, duration) pairs. The library provides `car.Buzzer_play_*()` helpers for individual Do–Si notes and `car.Buzzer_play_Music()` to play a melody from its note and beat tables (`HAPPY_BIRTHDAY` and `METER`).
 - **Active vs passive buzzers**: a passive buzzer needs an external oscillating signal such as `car.Buzzer_play()`, so it can play different notes. An active buzzer contains its own oscillator and only sounds at one fixed pitch — if you hear a steady buzz instead of a melody, the buzzer is an active type.
@@ -89,7 +89,7 @@ while True:
 
 ##### **2.4.3 Flowchart:**
 
-![Experiment 1 flowchart](./media/l2_e1_flow.svg)
+![Experiment 1 flowchart](./media/l2_e1_flow.png)
 
 ##### **2.4.4 Code Explanation:**
 
@@ -153,7 +153,7 @@ while True:
 
 ##### **2.5.3 Flowchart:**
 
-![Birthday song flowchart](./media/l2_e2_flow.svg)
+![Birthday song flowchart](./media/l2_e2_flow.png)
 
 ##### **2.5.4 Code Explanation:**
 

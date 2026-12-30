@@ -104,7 +104,7 @@ while True:
 
 ## 2.5 Flowchart
 
-![Flowchart](./media/ext4_1_flow.svg)
+![Flowchart](./media/ext4_1_flow.png)
 
 ## 2.6 Code Explanation
 

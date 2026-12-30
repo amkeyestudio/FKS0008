@@ -290,7 +290,7 @@ void loop() {
 
 ## 3.5 Flowchart
 
-![Flowchart](./media/ext3_2_flow.svg)
+![Flowchart](./media/ext3_2_flow.png)
 
 ## 3.6 Code Explanation
 

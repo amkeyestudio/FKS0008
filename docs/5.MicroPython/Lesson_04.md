@@ -8,7 +8,7 @@ This is where the car learns to move. A servo holds an exact angle; four DC moto
 
 #### **4.2 Principle:**
 
-![Servo angle vs. pulse width](./media/pr4_servo.svg)
+![Servo angle vs. pulse width](./media/pr4_servo.png)
 
 A servo is a closed-loop positioning device rather than a plain motor: give it a pulse width and it turns to the matching angle and stays there. Closed loop means it senses and holds its own position — the controller never has to read the angle back.
 
@@ -81,7 +81,7 @@ while True:
 
 ##### **4.4.3 Flowchart:**
 
-![Experiment 1 flowchart](./media/l4_e1_flow.svg)
+![Experiment 1 flowchart](./media/l4_e1_flow.png)
 
 ##### **4.4.4 Code Explanation:**
 
@@ -199,7 +199,7 @@ while True:
 
 ##### **4.5.3 Flowchart:**
 
-![Experiment 2 flowchart](./media/l4_e2_flow.svg)
+![Experiment 2 flowchart](./media/l4_e2_flow.png)
 
 ##### **4.5.4 Code Explanation:**
 

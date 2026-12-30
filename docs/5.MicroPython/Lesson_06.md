@@ -11,7 +11,7 @@ A black line on a white floor becomes a road the car can follow on its own. The 
 #### **6.2 Principle:**
 
 
-![Infrared reflection and line tracking](./media/pr6_line_tracking.svg)
+![Infrared reflection and line tracking](./media/pr6_line_tracking.png)
 - **Infrared reflectivity**: each probe pairs an IR emitter with a receiver. A white surface reflects the infrared light back (logic HIGH); a black line absorbs it (logic LOW). Five probes therefore report a 5-bit pattern describing where the line sits under the sensor.
 - **I2C I/O expansion**: the PCF8574 is an 8-bit I/O expander at I2C address `0x20`. It turns two wires (`SDA`/`SCL`) into eight digital inputs, so all five probe states can be read over I2C with `Line_init(SCL, SDA)` and `Line_get_data()`.
 - **Pattern-to-action mapping**: in Experiment 2 the code packs the five probe readings (1 = black line) into a 5-bit `state` and switches on it — centre probe on the line means straight, an off-centre pattern slows or reverses the inner wheel to steer, and `00000` (line lost) keeps turning toward the side where the line was last seen.
@@ -70,7 +70,7 @@ while True:
 
 ##### **6.4.3 Flowchart:**
 
-![Experiment 1 flowchart](./media/l6_e1_flow.svg)
+![Experiment 1 flowchart](./media/l6_e1_flow.png)
 
 ##### **6.4.4 Code Explanation:**
 
@@ -184,7 +184,7 @@ while True:
 
 ##### **6.5.3 Flowchart:**
 
-![Experiment 2 flowchart](./media/l6_e2_flow.svg)
+![Experiment 2 flowchart](./media/l6_e2_flow.png)
 
 ##### **6.5.4 Code Explanation:**
 

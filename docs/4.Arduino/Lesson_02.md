@@ -9,7 +9,7 @@ Sound is the second output channel. A passive buzzer turns an electrical frequen
 #### **2.2 Principle:**
 
 
-![Buzzer square-wave frequency and pitch](./media/pr2_buzzer.svg)
+![Buzzer square-wave frequency and pitch](./media/pr2_buzzer.png)
 - **Sound from a square wave**: a passive buzzer has a diaphragm driven by an electrical oscillation. The **frequency** (Hz) determines the pitch — higher frequency means a higher note — and the time the signal stays on determines the note's duration. `tone()` produces this square wave; `noTone()` stops it.
 - **Encoding a melody**: a tune is a sequence of (frequency, duration) pairs. `doremi[]` maps numbered musical notation (Do–Si in three octaves) to frequencies, `happybirthday[]` stores the note indices, and `meter[]` × 200 ms sets each beat length.
 - **Active vs passive buzzers**: a passive buzzer needs an external oscillating signal such as `tone()`, so it can play different notes. An active buzzer contains its own oscillator and only sounds at one fixed pitch — if you hear a steady buzz instead of a melody, the buzzer is an active type.
@@ -85,7 +85,7 @@ void loop() {
 
 ##### **2.4.3 Flowchart:**
 
-![Experiment 1 flowchart](./media/l2_e1_flow.svg)
+![Experiment 1 flowchart](./media/l2_e1_flow.png)
 
 ##### **2.4.4 Code Explanation:**
 
@@ -163,7 +163,7 @@ void loop() {
 
 ##### **2.5.3 Flowchart:**
 
-![Birthday song flowchart](./media/l2_e2_flow.svg)
+![Birthday song flowchart](./media/l2_e2_flow.png)
 
 ##### **2.5.4 Code Explanation:**
 

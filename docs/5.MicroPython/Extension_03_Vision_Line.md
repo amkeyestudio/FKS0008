@@ -83,7 +83,7 @@ while True:
 
 ## 3.5 Flowchart
 
-![Flowchart](./media/ext4_2_flow.svg)
+![Flowchart](./media/ext4_2_flow.png)
 
 ## 3.6 Code Explanation
 

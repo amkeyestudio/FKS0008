@@ -85,7 +85,7 @@ void loop() {
 
 ##### **8.3.3 Flowchart:**
 
-![Experiment 1 flowchart](./media/l8_e1_flow.svg)
+![Experiment 1 flowchart](./media/l8_e1_flow.png)
 
 ##### **8.3.4 Code Explanation:**
 
@@ -273,7 +273,7 @@ void loop() {
 
 ##### **8.4.3 Flowchart:**
 
-![Experiment 2 flowchart](./media/l8_e2_flow.svg)
+![Experiment 2 flowchart](./media/l8_e2_flow.png)
 
 ##### **8.4.4 Code Explanation:**
 

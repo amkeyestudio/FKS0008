@@ -9,7 +9,7 @@ Start with the smallest building blocks: light an LED and fade it smoothly with 
 #### **1.2 Principle:**
 
 
-![PWM duty cycle and LED brightness](./media/pr1_pwm.svg)
+![PWM duty cycle and LED brightness](./media/pr1_pwm.png)
 - **Digital output**: setting a GPIO HIGH (3.3 V) sources current through the current-limiting resistor and lights the LED; setting it LOW (0 V) turns the LED off. The resistor protects both the LED and the GPIO from excessive current.
 - **PWM (pulse-width modulation)**: instead of holding the pin steadily HIGH, the chip switches it between HIGH and LOW very quickly. The **duty cycle** is the fraction of each period spent HIGH — 0% is off, 100% is full brightness. The eye averages the rapid pulses into a perceived brightness.
 - **Bit depth and frequency**: Arduino's 8-bit `analogWrite()` gives 256 duty steps (0–255), so brightness has 256 levels. A PWM frequency high enough to be invisible makes the fade look smooth instead of flickering.
@@ -68,7 +68,7 @@ void loop() {
 
 ##### **1.4.3 Flowchart:**
 
-![Experiment 1 flowchart](./media/l1_e1_flow.svg)
+![Experiment 1 flowchart](./media/l1_e1_flow.png)
 
 ##### **1.4.4 Code Explanation:**
 
@@ -122,7 +122,7 @@ void loop() {
 
 ##### **1.5.3 Flowchart:**
 
-![Experiment 2 flowchart](./media/l1_e2_flow.svg)
+![Experiment 2 flowchart](./media/l1_e2_flow.png)
 
 ##### **1.5.4 Code Explanation:**
 
